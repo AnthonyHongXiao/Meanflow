@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+data/
+work_dir/
+samples/
+*.pt
+*.pth
+*.log

@@ -1,0 +1,61 @@
+\section{What Is the Best-Supported Direction?}
+\label{sec:recommendation}
+
+The word ``best'' has two meanings here.  The local archive can rank methods
+under one controlled CIFAR-10 protocol; current literature can identify
+promising mechanisms at ImageNet scale.  It cannot make those evidence sources
+interchangeable.
+
+\begin{table}[t]
+\centering
+\caption{Decision audit at the present project state. ``Local'' means backed by
+the retained matched run; ``external'' means reported by another paper but not
+reproduced here.}
+\label{tab:decision}
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{p{0.17\textwidth}p{0.39\textwidth}p{0.35\textwidth}}
+\toprule
+Candidate & Target and evidence & Current judgment \\
+\midrule
+Plain MF & MeanFlow identity; \textbf{best local FID}; no added cost & \textbf{Use as local default and control.} \\
+Original \BellMF & Selected conditional endpoint; worse local FID despite a better local metric; $\sim12\%$ overhead & Reject as a generator improvement under present evidence. \\
+Reweighted Bellman & Exact MF loss with selected weights; untested; extra branch calls & Safer fixed point, but still selection-biased; ablation only. \\
+iMF & Stable velocity regression; external FID $1.72$ & Strong baseline for the next large-scale study. \\
+FlowConsist & Learned marginal trajectory; external FID $1.52$ & Best-aligned response to the diagnosed mismatch. \\
+AlignFlow+MF & Quadratic SDOT coupling; external $3.43\to3.23$; reported $<1\%$ coupling overhead & Principled coupling improvement; not a path-selection fix. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Best local algorithm.}
+Among methods supported by complete local artifacts, plain MF has the best
+balance: lower FID, lower training time, the same one-step sampler, and no
+self-teacher selection bias.  This conclusion is narrow but evidence-backed.
+
+\paragraph{Best literature-backed mechanism.}
+Among recent reports, FlowConsist has the lowest stated 1-NFE ImageNet-$256$
+FID and directly addresses conditional-versus-marginal trajectory drift
+\cite{zhang2026flowconsist}.  iMF offers a simpler stable regression
+reformulation with strong performance \cite{geng2025improved}.  These are the
+right comparison points for future experiments, not evidence that our code
+already attains their results.
+
+\paragraph{Role of OT.}
+Quadratic OT is theoretically coherent because it changes the coupling before
+the conditional expectation.  AlignFlow already demonstrates semi-discrete OT
+as a plug-in for MF \cite{kong2025alignflow}, while OT--MeanFlow3D covers
+minibatch OT in point-cloud generation \cite{akbari2026otmeanflow3d}.  Therefore
+``OT+MeanFlow'' alone is not a defensible novelty claim.  A new OT paper would
+need a controlled advantage beyond AlignFlow---for example, an image-relevant
+cost with a justified population target and reproducible gains across seeds.
+
+The current result supports a theory-and-audit paper, but the experiment section
+still requires the multi-seed and matched-baseline study listed in
+Appendix~\ref{sec:submission-plan}.
+
+If the multi-seed result persists, the contribution is a useful negative
+principle: \emph{do not validate a finite marginal flow map with a hard minimum
+over paired conditional endpoints}.  If a marginal-teacher version reverses
+the result, that contrast yields a genuinely motivated algorithm rather than an
+ad hoc gate.

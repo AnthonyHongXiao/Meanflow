@@ -1,0 +1,127 @@
+\section{Why Local Path Selection Can Fail}
+\label{sec:analysis}
+
+\subsection{Exact partitions are not alternative paths}
+
+\begin{proposition}[Flow-map cocycle]
+\label{prop:cocycle}
+For every regular deterministic ODE and $r<k<t$,
+\begin{equation}
+  \Phi_{t\to r}=\Phi_{k\to r}\circ\Phi_{t\to k}.
+  \label{eq:cocycle}
+\end{equation}
+Equivalently, with $z_k=\Phi_{t\to k}(z_t)$,
+\begin{align}
+  (t-r)u(z_t,r,t)
+  ={}&(t-k)u(z_t,k,t) \nonumber\\
+    &+(k-r)u(z_k,r,k).
+  \label{eq:average-cocycle}
+\end{align}
+\end{proposition}
+\begin{proof}
+Uniqueness of ODE solutions implies Eq.~\eqref{eq:cocycle}.  Expanding each map
+using Eq.~\eqref{eq:flow-map} and cancelling states gives
+Eq.~\eqref{eq:average-cocycle}.
+\end{proof}
+
+Thus a time partition does not choose a different exact geometric path.  It is
+another factorization of the same path.  Graph costs become nontrivial only
+because learned edge maps are approximate.  The ``shortest'' path then means
+the path that scores best under an estimator of model error, not an intrinsically
+shorter transport.  SplitMeanFlow exploits Eq.~\eqref{eq:average-cocycle} as an
+algebraic consistency identity \cite{guo2025splitmeanflow}; it does not perform
+per-example winner selection.
+
+\subsection{Conditional reconstruction targets an Euler map}
+
+The next result identifies the population object measured by
+Eq.~\eqref{eq:path-cost}.  Let $h=t-r$.
+
+\begin{proposition}[Paired endpoint regression]
+\label{prop:euler}
+For any deterministic map $F(Z_t)$ with finite second moment,
+\begin{align}
+  \E\|F(Z_t)-Z_r\|^2
+  ={}&\E\|F(Z_t)-[Z_t-hv(Z_t,t)]\|^2 \nonumber\\
+  &+h^2\E\operatorname{tr}\Cov(V\mid Z_t).
+  \label{eq:endpoint-decomp}
+\end{align}
+Consequently, the unique population minimizer is
+\begin{equation}
+  F_{\rm Euler}(z)=z-hv(z,t),
+  \label{eq:euler-map}
+\end{equation}
+whereas the desired finite-time flow map is
+$\Phi_{t\to r}(z)=z-hu(z,r,t)$.  They coincide only when
+$u(z,r,t)=v(z,t)$ along the relevant states, for example under constant
+velocity on the interval.
+\end{proposition}
+\begin{proof}
+By Eq.~\eqref{eq:conditional-endpoint} and the conditional expectation identity,
+\begin{equation}
+  \E[Z_r\mid Z_t]=Z_t-h\E[V\mid Z_t]
+  =Z_t-hv(Z_t,t).
+\end{equation}
+Apply the orthogonal decomposition of squared error around
+$\E[Z_r\mid Z_t]$.  The conditional variance term is
+$h^2\operatorname{tr}\Cov(V\mid Z_t)$ and is independent of $F$.
+\end{proof}
+
+Proposition~\ref{prop:euler} does not say conditional FM is incorrect.  In FM,
+the squared velocity regression is averaged before the marginal field is used
+to define an ODE.  MeanFlow similarly derives a conditional stochastic
+estimator of a marginal differential identity.  The issue is using a
+\emph{realized conditional endpoint} to rank finite-time marginal-map
+candidates.  On curved marginal trajectories, the ranking is biased toward a
+single Euler displacement.  FlowConsist reaches a complementary conclusion:
+conditional velocities in fast-flow consistency introduce trajectory drift,
+and replacing the JVP direction with a learned marginal velocity improves
+alignment \cite{zhang2026flowconsist}.
+
+\subsection{The minimum and expectation do not commute}
+
+Even if every candidate cost were an unbiased estimate of a useful population
+cost, hard selection produces optimism.
+
+\begin{proposition}[Hard-selection optimism]
+\label{prop:winner}
+Let $\widehat c_j=c_j+\xi_j$, where each $\xi_j$ is zero-mean and
+$\sigma$-sub-Gaussian (independence is unnecessary).  For
+$j^*=\argmin_{1\le j\le K}\widehat c_j$,
+\begin{equation}
+  \E[c_{j^*}-\widehat c_{j^*}]
+  \le \sigma\sqrt{2\log K}.
+  \label{eq:optimism-bound}
+\end{equation}
+Moreover,
+\begin{equation}
+  \E\min_j\widehat c_j\le \min_j\E\widehat c_j.
+  \label{eq:min-expectation}
+\end{equation}
+When all $c_j$ are equal and the noises are i.i.d. Gaussian, the selected
+estimated cost is optimistically low by order
+$\sigma\sqrt{\log K}$.
+\end{proposition}
+\begin{proof}
+Since $-\xi_{j^*}\le\max_j(-\xi_j)$, the standard log-sum-exp bound for the
+maximum of sub-Gaussian variables gives Eq.~\eqref{eq:optimism-bound}.
+Equation~\eqref{eq:min-expectation} follows because pointwise minimum is
+concave.  The Gaussian statement follows from classical Gaussian order
+statistics.
+\end{proof}
+
+The audited method chooses among four split points and then applies two further
+``beats direct'' gates on the same $Z_r$.  This makes the displayed local gain
+an adaptively selected statistic.  It need not estimate improvement of any
+fixed candidate on new conditional pairs, much less improvement of the
+generated marginal distribution.
+
+\subsection{Why MeanFlow already contains interval composition}
+
+MeanFlow samples $(r,t)$ inside its population expectation.  At the exact
+solution, Eq.~\eqref{eq:average-cocycle} holds for every intermediate $k$.
+Adding split comparisons supplies no new ground-truth field; it recycles a
+delayed copy of the same model and a noisy conditional reference.  This does
+not imply that all consistency regularization is useless.  It implies that an
+auxiliary constraint should target a marginal trajectory or distribution and
+must not infer global improvement solely from paired path reconstruction.

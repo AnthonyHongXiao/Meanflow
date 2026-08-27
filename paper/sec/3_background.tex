@@ -1,0 +1,69 @@
+\section{Background and Notation}
+\label{sec:background}
+
+We use the time convention of the audited implementation: $s=0$ is data and
+$s=1$ is Gaussian noise.  Draw a clean image $X$, noise $\epsilon$, and define
+the linear conditional bridge
+\begin{equation}
+  Z_s=(1-s)X+s\epsilon, \qquad V=\partial_s Z_s=\epsilon-X.
+  \label{eq:conditional-bridge}
+\end{equation}
+The conditional velocity $V$ is constant for a fixed pair, but the marginal
+velocity
+\begin{equation}
+  v(z,s)=\E[V\mid Z_s=z]
+  \label{eq:marginal-velocity}
+\end{equation}
+is state- and time-dependent.  Under standard regularity conditions, its ODE
+$\dot z_s=v(z_s,s)$ has the same time marginals as the bridge
+\cite{lipman2023flow,tong2024cfm}.
+
+For $r<t$ and a marginal characteristic ending at $z_t=z$, define
+\begin{equation}
+  u(z,r,t)=\frac{1}{t-r}\int_r^t v(z_s,s)\,ds.
+  \label{eq:mean-velocity}
+\end{equation}
+The exact backward flow map is
+\begin{equation}
+  \Phi_{t\to r}(z)=z-(t-r)u(z,r,t).
+  \label{eq:flow-map}
+\end{equation}
+Differentiating the accumulated displacement yields the MeanFlow identity
+\begin{equation}
+  u=v-(t-r)\frac{d}{dt}u,
+  \label{eq:mf-identity}
+\end{equation}
+where the total derivative follows the marginal characteristic.  MeanFlow
+parameterizes $u_\theta(z,r,t)$ and minimizes a stopped-gradient stochastic
+version of the residual in Eq.~\eqref{eq:mf-identity}; a JVP computes the total
+derivative \cite{geng2025meanflow}.
+
+The training pair also gives a tractable conditional reference at the earlier
+time,
+\begin{equation}
+  Z_r=Z_t-(t-r)V.
+  \label{eq:conditional-endpoint}
+\end{equation}
+This point is useful for unbiased conditional regression.  It is crucial,
+however, that $Z_r$ is generally \emph{not}
+$\Phi_{t\to r}(Z_t)$ for an individual pair.  The former retains the latent
+pair $(X,\epsilon)$; the latter is a deterministic function of the observed
+marginal state $Z_t$.
+
+\subsection{The audited Bellman construction}
+
+Let the student direct map be
+$F_\theta^0(z)=z-(t-r)u_\theta(z,r,t)$.  An EMA teacher defines candidate
+two-edge maps $F_{\bar\theta}^{k_j}$ for intermediate times
+$k_j\in(r,t)$.  The historical implementation scored candidates by normalized
+paired endpoint error,
+\begin{equation}
+  \widehat c_j=
+  \frac{\|F_{\bar\theta}^{k_j}(Z_t)-Z_r\|_2^2}{(t-r)^2},
+  \qquad j^*=\argmin_j\widehat c_j.
+  \label{eq:path-cost}
+\end{equation}
+The selected path was trusted only if it beat both the student direct map and
+the teacher direct map on the same paired reference.  Passing examples received
+a ranking loss and velocity alignment toward the selected teacher route.
+Section~\ref{sec:method} gives the exact training procedure.

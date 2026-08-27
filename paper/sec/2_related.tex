@@ -1,0 +1,81 @@
+\section{Related Work}
+\label{sec:related}
+
+\paragraph{Flow and map learning.}
+FM regresses conditional vector fields whose conditional expectation gives the
+marginal field \cite{lipman2023flow,tong2024cfm}.  Rectified Flow studies
+trajectory straightness and repeated reflow \cite{liu2023rectified}.  Shortcut
+models and consistency methods learn maps valid at multiple step sizes
+\cite{frans2025shortcut,song2023consistency}.  MeanFlow derives a differential
+identity for interval-average velocity and reports 1-NFE FID $3.43$ on
+ImageNet-$256$ \cite{geng2025meanflow}.  SplitMeanFlow enforces the corresponding
+finite interval-splitting identity without a JVP \cite{guo2025splitmeanflow}.
+
+Recent work has substantially strengthened the MF family.  AlphaFlow separates
+trajectory flow matching from consistency and uses a curriculum to reduce
+gradient conflict \cite{zhang2025alphaflow}.  iMF rewrites MF as a more stable
+velocity-space regression problem and reports 1-NFE FID $1.72$
+\cite{geng2025improved}.  FlowConsist replaces the conditional velocity used in
+the JVP with a model-predicted marginal velocity and adds trajectory
+rectification, reporting FID $1.52$ \cite{zhang2026flowconsist}.  These numbers
+come from different implementations and training budgets and are literature
+context, not a controlled leaderboard.  Their shared lesson is relevant here:
+finite-time learning must be aligned with the marginal trajectory.
+
+Other recent variants change the initialization or parameterization rather than
+select paths.  Decoupled MeanFlow first trains a flow and then converts its final
+blocks into a flow map, reporting 1-NFE FID $2.16$ \cite{lee2025decoupled}.
+Pixel MeanFlow separates image-space network output from velocity-space loss and
+reports latent-free FID $2.22$ \cite{lu2026pixel}.  The Interval Denoiser derives
+an exact interval prediction for latent-free models and emphasizes avoiding
+biased time derivatives \cite{zaytsev2026interval}.  These methods further
+weaken the case for adding an unvalidated conditional winner-selection loss.
+
+\paragraph{Couplings and optimal transport.}
+OT-CFM uses minibatch optimal transport (OT) to construct lower-variance,
+straighter conditional paths \cite{tong2024cfm}; Optimal Flow Matching learns a
+Brenier transport \cite{kornilov2024optimal}.  AlignFlow computes a
+semi-discrete quadratic OT map from a continuous Gaussian to the empirical
+dataset and improves reported MF-XL/2 FID from $3.43$ to $3.23$ with less than
+$1\%$ coupling overhead \cite{kong2025alignflow}.  OT--MeanFlow3D combines
+minibatch quadratic OT and MF for point clouds \cite{akbari2026otmeanflow3d}.
+OT changes the endpoint coupling before conditional marginalization.  Our
+Bellman treatment instead compares model-generated paths after a pair has been
+drawn; these operations are mathematically distinct.
+
+\paragraph{Graph planning and self-distillation.}
+ShortDF minimizes a denoising reconstruction cost over a diffusion graph
+\cite{chen2025shortdf}; Chain-of-Trajectories performs train-free graph planning
+to allocate sampling computation \cite{chen2026cotj}.  These methods choose
+among different computational schedules for a fixed diffusion process.  In
+contrast, our audited treatment uses graph selection to create a training
+target for an interval-conditioned flow map.  The latter feeds approximation
+error back into learning, making the statistical meaning of its edge cost
+central.  Scaling MeanFlow distillation also uses discrete warm-up and
+trajectory-distribution alignment, but in a pretrained-teacher setting
+\cite{he2026scaling}; it does not justify per-example shortest-path selection.
+
+\begin{table}[t]
+\centering
+\caption{Where representative methods intervene. Reported ImageNet-$256$
+1-NFE FIDs are quoted only when stated by the corresponding work; settings are
+not controlled across rows. ``Pairwise select'' means a hard choice using a
+single conditional pair.}
+\label{tab:literature}
+\small
+\setlength{\tabcolsep}{3.4pt}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lccc}
+\toprule
+Method & Main intervention & Pairwise select & FID \\
+\midrule
+MeanFlow \cite{geng2025meanflow} & avg. velocity & no & 3.43 \\
+SplitMF \cite{guo2025splitmeanflow} & algebraic split & no & -- \\
+AlphaFlow \cite{zhang2025alphaflow} & curriculum & no & 2.58 \\
+iMF \cite{geng2025improved} & stable $v$-loss & no & 1.72 \\
+FlowConsist \cite{zhang2026flowconsist} & marginal trajectory & no & 1.52 \\
+AlignFlow+MF \cite{kong2025alignflow} & SDOT coupling & no & 3.23 \\
+Audited \BellMF & local teacher path & yes & worse locally \\
+\bottomrule
+\end{tabular}}
+\end{table}
