@@ -1,0 +1,903 @@
+{
+  "study": "long matched MeanFlow versus Bellman 1.0, 2.0, and 3.0",
+  "date": "2026-09-01",
+  "architecture": "CNN SongUNet",
+  "dataset": "CIFAR-10 train split: 50,000 RGB images stored as 32x32 PNGs",
+  "starting_checkpoint": "/18T/ahong/MeanFlow-cifar10/work_dir/cifar_unet_single_h100_b128/checkpoints/0400000.pt",
+  "starting_checkpoint_step": 400000,
+  "training_seeds": [
+    11,
+    12,
+    13
+  ],
+  "common_post_training_steps": 12000,
+  "evaluation": {
+    "requested_samples": 50000,
+    "nfe": 1,
+    "sample_seed": 0
+  },
+  "method_configurations": {
+    "meanflow": {
+      "label": "original MeanFlow",
+      "bellman_version": "bellman1 (inactive because relax_weight=0)",
+      "main_weight": 1.0,
+      "relax_weight": 0.0,
+      "midpoints": 1,
+      "target_mix": 0.0,
+      "graph_refresh_steps": 0
+    },
+    "bellman1": {
+      "label": "Bellman 1.0: direct live-EMA complete two-step rollout",
+      "bellman_version": "bellman1",
+      "main_weight": 1.0,
+      "relax_weight": 0.125,
+      "midpoints": 1,
+      "target_mix": 0.0,
+      "graph_refresh_steps": 0
+    },
+    "bellman2": {
+      "label": "Bellman 2.0: genuine ShortDF three-model decomposition",
+      "bellman_version": "bellman2",
+      "main_weight": 1.0,
+      "relax_weight": 5.0,
+      "midpoints": 1,
+      "target_mix": 0.0,
+      "graph_refresh_steps": 0
+    },
+    "bellman3": {
+      "label": "Bellman 3.0: two-midpoint robust target plus graph refresh",
+      "bellman_version": "bellman3",
+      "main_weight": 1.0,
+      "relax_weight": 7.5,
+      "midpoints": 2,
+      "target_mix": 0.25,
+      "graph_refresh_steps": 1000
+    }
+  },
+  "pilot_selection_evidence": {
+    "seed9_bellman3_w7.5_minus_bellman2_w5": {
+      "fid": -0.010378191649408,
+      "inception_score": 0.004841680041503
+    },
+    "seed10_bellman3_w5_minus_meanflow": {
+      "fid": -0.007453808769185,
+      "inception_score": -0.002497539205857
+    },
+    "seed10_bellman3_w7.5_minus_meanflow": {
+      "fid": -0.009713386813246,
+      "inception_score": 0.00815101585396
+    },
+    "seed10_repaired_bellman1_minus_meanflow": {
+      "fid": 0.072875835083153,
+      "inception_score": -0.009964026294272
+    }
+  },
+  "per_seed": [
+    {
+      "seed": 11,
+      "arms": {
+        "meanflow": {
+          "run_name": "final_meanflow_s11",
+          "seed": 11,
+          "fid": 5.795892662308177,
+          "inception_score": 8.846311567897995,
+          "inception_score_std": 0.11628918317741054,
+          "num_samples": 50176,
+          "start_step": 400000,
+          "endpoint_step": 412000,
+          "post_training_steps": 12000,
+          "train_seconds": 4955.0,
+          "steps_per_second": 2.4217961654894045,
+          "final_logged": {
+            "step": 412000,
+            "total_loss": 5.444745,
+            "main_loss": 5.444745,
+            "main_weight": 1.0,
+            "relax_loss": 0.0,
+            "relax_weight": 0.0,
+            "active_mask_rate": 0.0,
+            "dist_t2r": 0.0,
+            "dist_m2r": 0.0,
+            "edge_m2t": 0.0,
+            "dist_update": 0.0,
+            "target_disagreement": 0.0,
+            "graph_age_steps": 0.0,
+            "graph_refresh_count": 0.0,
+            "grad_norm": 0.65315,
+            "lr": 6e-05,
+            "elapsed_seconds": 4879.3,
+            "eta_seconds": 0.0
+          },
+          "tail20_mean_total_loss": 5.52325285,
+          "tail20_mean_main_loss": 5.52325285,
+          "tail20_mean_relax_loss": 0.0,
+          "tail20_mean_active_mask_rate": 0.0,
+          "tail20_mean_dist_t2r": 0.0,
+          "tail20_mean_dist_m2r": 0.0,
+          "tail20_mean_edge_m2t": 0.0,
+          "tail20_mean_dist_update": 0.0,
+          "tail20_mean_target_disagreement": 0.0,
+          "tail20_mean_grad_norm": 0.78820365
+        },
+        "bellman1": {
+          "run_name": "final_bellman1_s11",
+          "seed": 11,
+          "fid": 5.810622714044769,
+          "inception_score": 8.847066950482724,
+          "inception_score_std": 0.11277966170072737,
+          "num_samples": 50176,
+          "start_step": 400000,
+          "endpoint_step": 412000,
+          "post_training_steps": 12000,
+          "train_seconds": 6739.0,
+          "steps_per_second": 1.7806796260572786,
+          "final_logged": {
+            "step": 412000,
+            "total_loss": 5.447521,
+            "main_loss": 5.447029,
+            "main_weight": 1.0,
+            "relax_loss": 0.000492,
+            "relax_weight": 0.125,
+            "active_mask_rate": 0.337827,
+            "dist_t2r": 0.059463,
+            "dist_m2r": 0.060474,
+            "edge_m2t": 0.0,
+            "dist_update": 0.060574,
+            "target_disagreement": 0.0,
+            "graph_age_steps": 0.0,
+            "graph_refresh_count": 0.0,
+            "grad_norm": 0.655824,
+            "lr": 6e-05,
+            "elapsed_seconds": 6596.1,
+            "eta_seconds": 0.0
+          },
+          "tail20_mean_total_loss": 5.5241705,
+          "tail20_mean_main_loss": 5.5236271,
+          "tail20_mean_relax_loss": 0.00054325,
+          "tail20_mean_active_mask_rate": 0.36085245,
+          "tail20_mean_dist_t2r": 0.0602921,
+          "tail20_mean_dist_m2r": 0.060849850000000004,
+          "tail20_mean_edge_m2t": 0.0,
+          "tail20_mean_dist_update": 0.06094985,
+          "tail20_mean_target_disagreement": 0.0,
+          "tail20_mean_grad_norm": 0.7911381
+        },
+        "bellman2": {
+          "run_name": "final_bellman2_s11",
+          "seed": 11,
+          "fid": 5.726420476329167,
+          "inception_score": 8.858653717435962,
+          "inception_score_std": 0.10379721570345823,
+          "num_samples": 50176,
+          "start_step": 400000,
+          "endpoint_step": 412000,
+          "post_training_steps": 12000,
+          "train_seconds": 8535.0,
+          "steps_per_second": 1.40597539543058,
+          "final_logged": {
+            "step": 412000,
+            "total_loss": 5.507477,
+            "main_loss": 5.485453,
+            "main_weight": 1.0,
+            "relax_loss": 0.022024,
+            "relax_weight": 5.0,
+            "active_mask_rate": 0.306117,
+            "dist_t2r": 0.059817,
+            "dist_m2r": 0.031349,
+            "edge_m2t": 0.034111,
+            "dist_update": 0.06558,
+            "target_disagreement": 0.0,
+            "graph_age_steps": 12000.0,
+            "graph_refresh_count": 0.0,
+            "grad_norm": 0.707902,
+            "lr": 6e-05,
+            "elapsed_seconds": 8377.3,
+            "eta_seconds": 0.0
+          },
+          "tail20_mean_total_loss": 5.563661,
+          "tail20_mean_main_loss": 5.54081425,
+          "tail20_mean_relax_loss": 0.02284675,
+          "tail20_mean_active_mask_rate": 0.32495155,
+          "tail20_mean_dist_t2r": 0.06044095,
+          "tail20_mean_dist_m2r": 0.0299103,
+          "tail20_mean_edge_m2t": 0.03531495,
+          "tail20_mean_dist_update": 0.0653407,
+          "tail20_mean_target_disagreement": 0.0,
+          "tail20_mean_grad_norm": 0.8228178
+        },
+        "bellman3": {
+          "run_name": "final_bellman3_s11",
+          "seed": 11,
+          "fid": 5.673900932959725,
+          "inception_score": 8.86225672978546,
+          "inception_score_std": 0.11588147782350147,
+          "num_samples": 50176,
+          "start_step": 400000,
+          "endpoint_step": 412000,
+          "post_training_steps": 12000,
+          "train_seconds": 10865.0,
+          "steps_per_second": 1.1044638748274276,
+          "final_logged": {
+            "step": 412000,
+            "total_loss": 5.543939,
+            "main_loss": 5.511094,
+            "main_weight": 1.0,
+            "relax_loss": 0.032845,
+            "relax_weight": 7.5,
+            "active_mask_rate": 0.318059,
+            "dist_t2r": 0.060205,
+            "dist_m2r": 0.029645,
+            "edge_m2t": 0.035433,
+            "dist_update": 0.063421,
+            "target_disagreement": 0.007027,
+            "graph_age_steps": 0.0,
+            "graph_refresh_count": 12.0,
+            "grad_norm": 0.723165,
+            "lr": 6e-05,
+            "elapsed_seconds": 10764.9,
+            "eta_seconds": 0.0
+          },
+          "tail20_mean_total_loss": 5.5896124,
+          "tail20_mean_main_loss": 5.55537055,
+          "tail20_mean_relax_loss": 0.0342417,
+          "tail20_mean_active_mask_rate": 0.3402026,
+          "tail20_mean_dist_t2r": 0.06057935,
+          "tail20_mean_dist_m2r": 0.0288175,
+          "tail20_mean_edge_m2t": 0.036290249999999996,
+          "tail20_mean_dist_update": 0.0633375,
+          "tail20_mean_target_disagreement": 0.00748155,
+          "tail20_mean_grad_norm": 0.8336635
+        }
+      },
+      "paired_delta_vs_meanflow": {
+        "bellman1": {
+          "fid": 0.014730051736592031,
+          "inception_score": 0.0007553825847281814
+        },
+        "bellman2": {
+          "fid": -0.06947218597900928,
+          "inception_score": 0.012342149537966307
+        },
+        "bellman3": {
+          "fid": -0.12199172934845137,
+          "inception_score": 0.01594516188746553
+        }
+      }
+    },
+    {
+      "seed": 12,
+      "arms": {
+        "meanflow": {
+          "run_name": "final_meanflow_s12",
+          "seed": 12,
+          "fid": 5.7698949876904635,
+          "inception_score": 8.84675255133352,
+          "inception_score_std": 0.12029615243197303,
+          "num_samples": 50176,
+          "start_step": 400000,
+          "endpoint_step": 412000,
+          "post_training_steps": 12000,
+          "train_seconds": 4891.0,
+          "steps_per_second": 2.453485994684114,
+          "final_logged": {
+            "step": 412000,
+            "total_loss": 5.241257,
+            "main_loss": 5.241257,
+            "main_weight": 1.0,
+            "relax_loss": 0.0,
+            "relax_weight": 0.0,
+            "active_mask_rate": 0.0,
+            "dist_t2r": 0.0,
+            "dist_m2r": 0.0,
+            "edge_m2t": 0.0,
+            "dist_update": 0.0,
+            "target_disagreement": 0.0,
+            "graph_age_steps": 0.0,
+            "graph_refresh_count": 0.0,
+            "grad_norm": 0.796632,
+            "lr": 6e-05,
+            "elapsed_seconds": 4874.7,
+            "eta_seconds": 0.0
+          },
+          "tail20_mean_total_loss": 5.4777505,
+          "tail20_mean_main_loss": 5.4777505,
+          "tail20_mean_relax_loss": 0.0,
+          "tail20_mean_active_mask_rate": 0.0,
+          "tail20_mean_dist_t2r": 0.0,
+          "tail20_mean_dist_m2r": 0.0,
+          "tail20_mean_edge_m2t": 0.0,
+          "tail20_mean_dist_update": 0.0,
+          "tail20_mean_target_disagreement": 0.0,
+          "tail20_mean_grad_norm": 0.740548
+        },
+        "bellman1": {
+          "run_name": "final_bellman1_s12",
+          "seed": 12,
+          "fid": 5.77920972242697,
+          "inception_score": 8.841909361849153,
+          "inception_score_std": 0.11666003494386162,
+          "num_samples": 50176,
+          "start_step": 400000,
+          "endpoint_step": 412000,
+          "post_training_steps": 12000,
+          "train_seconds": 6585.0,
+          "steps_per_second": 1.8223234624145785,
+          "final_logged": {
+            "step": 412000,
+            "total_loss": 5.241503,
+            "main_loss": 5.241032,
+            "main_weight": 1.0,
+            "relax_loss": 0.000471,
+            "relax_weight": 0.125,
+            "active_mask_rate": 0.338198,
+            "dist_t2r": 0.049445,
+            "dist_m2r": 0.049575,
+            "edge_m2t": 0.0,
+            "dist_update": 0.049675,
+            "target_disagreement": 0.0,
+            "graph_age_steps": 0.0,
+            "graph_refresh_count": 0.0,
+            "grad_norm": 0.787614,
+            "lr": 6e-05,
+            "elapsed_seconds": 6569.7,
+            "eta_seconds": 0.0
+          },
+          "tail20_mean_total_loss": 5.47735795,
+          "tail20_mean_main_loss": 5.47682035,
+          "tail20_mean_relax_loss": 0.00053775,
+          "tail20_mean_active_mask_rate": 0.35578245000000003,
+          "tail20_mean_dist_t2r": 0.058621400000000004,
+          "tail20_mean_dist_m2r": 0.05915325,
+          "tail20_mean_edge_m2t": 0.0,
+          "tail20_mean_dist_update": 0.05925325,
+          "tail20_mean_target_disagreement": 0.0,
+          "tail20_mean_grad_norm": 0.7412874
+        },
+        "bellman2": {
+          "run_name": "final_bellman2_s12",
+          "seed": 12,
+          "fid": 5.720051792394713,
+          "inception_score": 8.847323540448329,
+          "inception_score_std": 0.11263772537186079,
+          "num_samples": 50176,
+          "start_step": 400000,
+          "endpoint_step": 412000,
+          "post_training_steps": 12000,
+          "train_seconds": 8392.0,
+          "steps_per_second": 1.4299332697807436,
+          "final_logged": {
+            "step": 412000,
+            "total_loss": 5.294231,
+            "main_loss": 5.275631,
+            "main_weight": 1.0,
+            "relax_loss": 0.0186,
+            "relax_weight": 5.0,
+            "active_mask_rate": 0.304822,
+            "dist_t2r": 0.049505,
+            "dist_m2r": 0.020759,
+            "edge_m2t": 0.031585,
+            "dist_update": 0.052454,
+            "target_disagreement": 0.0,
+            "graph_age_steps": 12000.0,
+            "graph_refresh_count": 0.0,
+            "grad_norm": 0.852934,
+            "lr": 6e-05,
+            "elapsed_seconds": 8382.4,
+            "eta_seconds": 0.0
+          },
+          "tail20_mean_total_loss": 5.4999306,
+          "tail20_mean_main_loss": 5.47777075,
+          "tail20_mean_relax_loss": 0.0221599,
+          "tail20_mean_active_mask_rate": 0.3192916,
+          "tail20_mean_dist_t2r": 0.05876465,
+          "tail20_mean_dist_m2r": 0.0280138,
+          "tail20_mean_edge_m2t": 0.0352452,
+          "tail20_mean_dist_update": 0.0633731,
+          "tail20_mean_target_disagreement": 0.0,
+          "tail20_mean_grad_norm": 0.76805065
+        },
+        "bellman3": {
+          "run_name": "final_bellman3_s12",
+          "seed": 12,
+          "fid": 5.666589149763297,
+          "inception_score": 8.855530916859362,
+          "inception_score_std": 0.11957807487843279,
+          "num_samples": 50176,
+          "start_step": 400000,
+          "endpoint_step": 412000,
+          "post_training_steps": 12000,
+          "train_seconds": 10800.0,
+          "steps_per_second": 1.1111111111111112,
+          "final_logged": {
+            "step": 412000,
+            "total_loss": 5.307838,
+            "main_loss": 5.279967,
+            "main_weight": 1.0,
+            "relax_loss": 0.027871,
+            "relax_weight": 7.5,
+            "active_mask_rate": 0.316086,
+            "dist_t2r": 0.049606,
+            "dist_m2r": 0.021693,
+            "edge_m2t": 0.030869,
+            "dist_update": 0.051328,
+            "target_disagreement": 0.005336,
+            "graph_age_steps": 0.0,
+            "graph_refresh_count": 12.0,
+            "grad_norm": 0.86168,
+            "lr": 6e-05,
+            "elapsed_seconds": 10789.0,
+            "eta_seconds": 0.0
+          },
+          "tail20_mean_total_loss": 5.51681125,
+          "tail20_mean_main_loss": 5.48371315,
+          "tail20_mean_relax_loss": 0.03309795,
+          "tail20_mean_active_mask_rate": 0.33467625,
+          "tail20_mean_dist_t2r": 0.0589295,
+          "tail20_mean_dist_m2r": 0.027532050000000002,
+          "tail20_mean_edge_m2t": 0.03565285,
+          "tail20_mean_dist_update": 0.0615412,
+          "tail20_mean_target_disagreement": 0.0069751,
+          "tail20_mean_grad_norm": 0.78828045
+        }
+      },
+      "paired_delta_vs_meanflow": {
+        "bellman1": {
+          "fid": 0.009314734736506125,
+          "inception_score": -0.0048431894843670165
+        },
+        "bellman2": {
+          "fid": -0.04984319529575032,
+          "inception_score": 0.0005709891148093504
+        },
+        "bellman3": {
+          "fid": -0.10330583792716652,
+          "inception_score": 0.008778365525841991
+        }
+      }
+    },
+    {
+      "seed": 13,
+      "arms": {
+        "meanflow": {
+          "run_name": "final_meanflow_s13",
+          "seed": 13,
+          "fid": 5.788221485305826,
+          "inception_score": 8.84939619406373,
+          "inception_score_std": 0.11193808715867305,
+          "num_samples": 50176,
+          "start_step": 400000,
+          "endpoint_step": 412000,
+          "post_training_steps": 12000,
+          "train_seconds": 4895.0,
+          "steps_per_second": 2.4514811031664965,
+          "final_logged": {
+            "step": 412000,
+            "total_loss": 5.270338,
+            "main_loss": 5.270338,
+            "main_weight": 1.0,
+            "relax_loss": 0.0,
+            "relax_weight": 0.0,
+            "active_mask_rate": 0.0,
+            "dist_t2r": 0.0,
+            "dist_m2r": 0.0,
+            "edge_m2t": 0.0,
+            "dist_update": 0.0,
+            "target_disagreement": 0.0,
+            "graph_age_steps": 0.0,
+            "graph_refresh_count": 0.0,
+            "grad_norm": 0.613164,
+            "lr": 6e-05,
+            "elapsed_seconds": 4885.4,
+            "eta_seconds": 0.0
+          },
+          "tail20_mean_total_loss": 5.49179335,
+          "tail20_mean_main_loss": 5.49179335,
+          "tail20_mean_relax_loss": 0.0,
+          "tail20_mean_active_mask_rate": 0.0,
+          "tail20_mean_dist_t2r": 0.0,
+          "tail20_mean_dist_m2r": 0.0,
+          "tail20_mean_edge_m2t": 0.0,
+          "tail20_mean_dist_update": 0.0,
+          "tail20_mean_target_disagreement": 0.0,
+          "tail20_mean_grad_norm": 0.69591925
+        },
+        "bellman1": {
+          "run_name": "final_bellman1_s13",
+          "seed": 13,
+          "fid": 5.801908381039368,
+          "inception_score": 8.841534372025345,
+          "inception_score_std": 0.10860335852477852,
+          "num_samples": 50176,
+          "start_step": 400000,
+          "endpoint_step": 412000,
+          "post_training_steps": 12000,
+          "train_seconds": 6602.0,
+          "steps_per_second": 1.8176310209027566,
+          "final_logged": {
+            "step": 412000,
+            "total_loss": 5.263861,
+            "main_loss": 5.263429,
+            "main_weight": 1.0,
+            "relax_loss": 0.000432,
+            "relax_weight": 0.125,
+            "active_mask_rate": 0.357071,
+            "dist_t2r": 0.047736,
+            "dist_m2r": 0.047565,
+            "edge_m2t": 0.0,
+            "dist_update": 0.047665,
+            "target_disagreement": 0.0,
+            "graph_age_steps": 0.0,
+            "graph_refresh_count": 0.0,
+            "grad_norm": 0.612491,
+            "lr": 6e-05,
+            "elapsed_seconds": 6590.2,
+            "eta_seconds": 0.0
+          },
+          "tail20_mean_total_loss": 5.4924764999999995,
+          "tail20_mean_main_loss": 5.4919302,
+          "tail20_mean_relax_loss": 0.0005463999999999999,
+          "tail20_mean_active_mask_rate": 0.36967555,
+          "tail20_mean_dist_t2r": 0.06061425,
+          "tail20_mean_dist_m2r": 0.06101975,
+          "tail20_mean_edge_m2t": 0.0,
+          "tail20_mean_dist_update": 0.06111975,
+          "tail20_mean_target_disagreement": 0.0,
+          "tail20_mean_grad_norm": 0.6932361
+        },
+        "bellman2": {
+          "run_name": "final_bellman2_s13",
+          "seed": 13,
+          "fid": 5.731058377276042,
+          "inception_score": 8.852942816227502,
+          "inception_score_std": 0.1165422481301842,
+          "num_samples": 50176,
+          "start_step": 400000,
+          "endpoint_step": 412000,
+          "post_training_steps": 12000,
+          "train_seconds": 8401.0,
+          "steps_per_second": 1.4284013807880014,
+          "final_logged": {
+            "step": 412000,
+            "total_loss": 5.246749,
+            "main_loss": 5.228783,
+            "main_weight": 1.0,
+            "relax_loss": 0.017966,
+            "relax_weight": 5.0,
+            "active_mask_rate": 0.325106,
+            "dist_t2r": 0.047748,
+            "dist_m2r": 0.018201,
+            "edge_m2t": 0.032352,
+            "dist_update": 0.050668,
+            "target_disagreement": 0.0,
+            "graph_age_steps": 12000.0,
+            "graph_refresh_count": 0.0,
+            "grad_norm": 0.623513,
+            "lr": 6e-05,
+            "elapsed_seconds": 8372.7,
+            "eta_seconds": 0.0
+          },
+          "tail20_mean_total_loss": 5.52020865,
+          "tail20_mean_main_loss": 5.49784445,
+          "tail20_mean_relax_loss": 0.0223644,
+          "tail20_mean_active_mask_rate": 0.3316146,
+          "tail20_mean_dist_t2r": 0.06070175,
+          "tail20_mean_dist_m2r": 0.0285147,
+          "tail20_mean_edge_m2t": 0.03670275,
+          "tail20_mean_dist_update": 0.0653405,
+          "tail20_mean_target_disagreement": 0.0,
+          "tail20_mean_grad_norm": 0.71470435
+        },
+        "bellman3": {
+          "run_name": "final_bellman3_s13",
+          "seed": 13,
+          "fid": 5.677869084350789,
+          "inception_score": 8.857387146738166,
+          "inception_score_std": 0.11483733678857097,
+          "num_samples": 50176,
+          "start_step": 400000,
+          "endpoint_step": 412000,
+          "post_training_steps": 12000,
+          "train_seconds": 10790.0,
+          "steps_per_second": 1.1121408711770158,
+          "final_logged": {
+            "step": 412000,
+            "total_loss": 5.259765,
+            "main_loss": 5.232579,
+            "main_weight": 1.0,
+            "relax_loss": 0.027186,
+            "relax_weight": 7.5,
+            "active_mask_rate": 0.340637,
+            "dist_t2r": 0.047786,
+            "dist_m2r": 0.018751,
+            "edge_m2t": 0.031648,
+            "dist_update": 0.049164,
+            "target_disagreement": 0.005339,
+            "graph_age_steps": 0.0,
+            "graph_refresh_count": 12.0,
+            "grad_norm": 0.632127,
+            "lr": 6e-05,
+            "elapsed_seconds": 10775.9,
+            "eta_seconds": 0.0
+          },
+          "tail20_mean_total_loss": 5.53195925,
+          "tail20_mean_main_loss": 5.49808285,
+          "tail20_mean_relax_loss": 0.0338763,
+          "tail20_mean_active_mask_rate": 0.34727055,
+          "tail20_mean_dist_t2r": 0.0608283,
+          "tail20_mean_dist_m2r": 0.0278095,
+          "tail20_mean_edge_m2t": 0.03741095,
+          "tail20_mean_dist_update": 0.06349905,
+          "tail20_mean_target_disagreement": 0.0072855,
+          "tail20_mean_grad_norm": 0.71051035
+        }
+      },
+      "paired_delta_vs_meanflow": {
+        "bellman1": {
+          "fid": 0.013686895733542315,
+          "inception_score": -0.007861822038384148
+        },
+        "bellman2": {
+          "fid": -0.057163108029783416,
+          "inception_score": 0.0035466221637729944
+        },
+        "bellman3": {
+          "fid": -0.11035240095503696,
+          "inception_score": 0.007990952674436613
+        }
+      }
+    }
+  ],
+  "aggregate": {
+    "meanflow": {
+      "fid": {
+        "mean": 5.784669711768156,
+        "sample_stdev": 0.013357810180912628,
+        "values": [
+          5.795892662308177,
+          5.7698949876904635,
+          5.788221485305826
+        ]
+      },
+      "inception_score": {
+        "mean": 8.847486771098415,
+        "sample_stdev": 0.0016682441796554495,
+        "values": [
+          8.846311567897995,
+          8.84675255133352,
+          8.84939619406373
+        ]
+      },
+      "train_seconds": {
+        "mean": 4913.666666666667,
+        "sample_stdev": 35.85154575933001,
+        "values": [
+          4955.0,
+          4891.0,
+          4895.0
+        ]
+      },
+      "steps_per_second": {
+        "mean": 2.442254421113338,
+        "sample_stdev": 0.017745705533452824,
+        "values": [
+          2.4217961654894045,
+          2.453485994684114,
+          2.4514811031664965
+        ]
+      }
+    },
+    "bellman1": {
+      "fid": {
+        "mean": 5.7972469391703685,
+        "sample_stdev": 0.01621699080651285,
+        "values": [
+          5.810622714044769,
+          5.77920972242697,
+          5.801908381039368
+        ]
+      },
+      "inception_score": {
+        "mean": 8.843503561452406,
+        "sample_stdev": 0.003091675982056432,
+        "values": [
+          8.847066950482724,
+          8.841909361849153,
+          8.841534372025345
+        ]
+      },
+      "train_seconds": {
+        "mean": 6642.0,
+        "sample_stdev": 84.43340571124678,
+        "values": [
+          6739.0,
+          6585.0,
+          6602.0
+        ]
+      },
+      "steps_per_second": {
+        "mean": 1.8068780364582047,
+        "sample_stdev": 0.02280947790912756,
+        "values": [
+          1.7806796260572786,
+          1.8223234624145785,
+          1.8176310209027566
+        ]
+      }
+    },
+    "bellman2": {
+      "fid": {
+        "mean": 5.725843548666641,
+        "sample_stdev": 0.005525926332599567,
+        "values": [
+          5.726420476329167,
+          5.720051792394713,
+          5.731058377276042
+        ]
+      },
+      "inception_score": {
+        "mean": 8.852973358037264,
+        "sample_stdev": 0.005665150240229959,
+        "values": [
+          8.858653717435962,
+          8.847323540448329,
+          8.852942816227502
+        ]
+      },
+      "train_seconds": {
+        "mean": 8442.666666666666,
+        "sample_stdev": 80.08953323208553,
+        "values": [
+          8535.0,
+          8392.0,
+          8401.0
+        ]
+      },
+      "steps_per_second": {
+        "mean": 1.421436681999775,
+        "sample_stdev": 0.013411756326171387,
+        "values": [
+          1.40597539543058,
+          1.4299332697807436,
+          1.4284013807880014
+        ]
+      }
+    },
+    "bellman3": {
+      "fid": {
+        "mean": 5.672786389024604,
+        "sample_stdev": 0.005721965327753309,
+        "values": [
+          5.673900932959725,
+          5.666589149763297,
+          5.677869084350789
+        ]
+      },
+      "inception_score": {
+        "mean": 8.858391597794329,
+        "sample_stdev": 0.003473590551920593,
+        "values": [
+          8.86225672978546,
+          8.855530916859362,
+          8.857387146738166
+        ]
+      },
+      "train_seconds": {
+        "mean": 10818.333333333334,
+        "sample_stdev": 40.72263907623539,
+        "values": [
+          10865.0,
+          10800.0,
+          10790.0
+        ]
+      },
+      "steps_per_second": {
+        "mean": 1.1092386190385182,
+        "sample_stdev": 0.004166981900529479,
+        "values": [
+          1.1044638748274276,
+          1.1111111111111112,
+          1.1121408711770158
+        ]
+      }
+    }
+  },
+  "paired_deltas": {
+    "bellman1": {
+      "fid": {
+        "mean": 0.01257722740221349,
+        "sample_stdev": 0.0028731406869522465,
+        "values": [
+          0.014730051736592031,
+          0.009314734736506125,
+          0.013686895733542315
+        ]
+      },
+      "inception_score": {
+        "mean": -0.003983209646007661,
+        "sample_stdev": 0.004372496754822759,
+        "values": [
+          0.0007553825847281814,
+          -0.0048431894843670165,
+          -0.007861822038384148
+        ]
+      },
+      "fid_wins": 0,
+      "is_wins": 1
+    },
+    "bellman2": {
+      "fid": {
+        "mean": -0.05882616310151434,
+        "sample_stdev": 0.009919608507374384,
+        "values": [
+          -0.06947218597900928,
+          -0.04984319529575032,
+          -0.057163108029783416
+        ]
+      },
+      "inception_score": {
+        "mean": 0.005486586938849551,
+        "sample_stdev": 0.006120674139613016,
+        "values": [
+          0.012342149537966307,
+          0.0005709891148093504,
+          0.0035466221637729944
+        ]
+      },
+      "fid_wins": 3,
+      "is_wins": 3
+    },
+    "bellman3": {
+      "fid": {
+        "mean": -0.11188332274355162,
+        "sample_stdev": 0.009436547339674792,
+        "values": [
+          -0.12199172934845137,
+          -0.10330583792716652,
+          -0.11035240095503696
+        ]
+      },
+      "inception_score": {
+        "mean": 0.010904826695914712,
+        "sample_stdev": 0.004382777530519751,
+        "values": [
+          0.01594516188746553,
+          0.008778365525841991,
+          0.007990952674436613
+        ]
+      },
+      "fid_wins": 3,
+      "is_wins": 3
+    },
+    "bellman3_minus_bellman2": {
+      "fid": {
+        "mean": -0.05305715964203728,
+        "sample_stdev": 0.0004852354664327005,
+        "values": [
+          -0.05251954336944209,
+          -0.0534626426314162,
+          -0.05318929292525354
+        ]
+      },
+      "inception_score": {
+        "mean": 0.0054182397570651615,
+        "sample_stdev": 0.002451819022267945,
+        "values": [
+          0.003603012349499224,
+          0.00820737641103264,
+          0.004444330510663619
+        ]
+      },
+      "fid_wins": 3,
+      "is_wins": 3
+    }
+  },
+  "reasoned_conclusion": {
+    "why_bellman2_improved": "The truth-anchored three-model decomposition avoids using a complete recursively rolled-out trajectory as the target; its delayed graph edge supplies a stable lower-variance correction while the live EMA estimates only the remaining segment.",
+    "old_structural_defect_is_principal": true,
+    "evidence_on_bellman1": "Bellman 1.0 mean paired FID delta is +0.012577; the separate two-midpoint delayed-teacher repair regressed seed-10 FID by +0.072876.",
+    "bellman2_beats_meanflow": true,
+    "bellman3_beats_meanflow": true,
+    "bellman3_beats_bellman2": true,
+    "bellman3_minus_bellman2_mean_fid": -0.05305715964203728
+  }
+}

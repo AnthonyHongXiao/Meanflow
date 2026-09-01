@@ -1,698 +1,477 @@
-"""Train OT-coupled MeanFlow with optional drift-gated split distillation."""
-
-from __future__ import annotations
-
 import argparse
-from collections import OrderedDict
 from copy import deepcopy
-import json
 import logging
-import math
 import os
 from pathlib import Path
-from typing import Dict
-
+from collections import OrderedDict
+import json
+import torchvision
+import torchvision.transforms as T
 import torch
+import torch.utils.checkpoint
+from tqdm.auto import tqdm
+from torch.utils.data import DataLoader
+
 from accelerate import Accelerator
 from accelerate.logging import get_logger
 from accelerate.utils import ProjectConfiguration, set_seed
-from torch.utils.data import DataLoader
-from torchvision import datasets
-from torchvision import transforms as T
-from tqdm.auto import tqdm
 
-from coupling import CouplingConfig
-from drift_split import DriftSplitConfig
-from loss import MDCMeanFlowLoss
-from multilevel import MultilevelConfig
 from unet import SongUNet
+from loss import MeanFlowRelaxLoss
 
+import time
 
 logger = get_logger(__name__)
 
 
-def unwrap(model: torch.nn.Module) -> torch.nn.Module:
-    return model.module if hasattr(model, "module") else model
+def get_lr(step, learning_rate, warmup_steps):
+    """
+    Get learning rate with linear warmup
+    """
+    if warmup_steps > 0 and step < warmup_steps:
+        return learning_rate * (step + 1) / warmup_steps
+    else:
+        return learning_rate
+
+
+def unwrap_model_wrappers(model):
+    """Return the underlying module for DDP, Accelerate, and torch.compile wrappers."""
+    while True:
+        if hasattr(model, "module"):
+            model = model.module
+        elif hasattr(model, "_orig_mod"):
+            model = model._orig_mod
+        else:
+            return model
 
 
 @torch.no_grad()
-def copy_model(target: torch.nn.Module, source: torch.nn.Module) -> None:
-    target.load_state_dict(unwrap(source).state_dict())
-
-
-@torch.no_grad()
-def update_ema(ema_model: torch.nn.Module, model: torch.nn.Module, decay: float) -> None:
+def update_ema(ema_model, model, decay=0.99995):
+    """Step the EMA model towards the current model."""
+    source_model = unwrap_model_wrappers(model)
     ema_params = OrderedDict(ema_model.named_parameters())
-    model_params = OrderedDict(unwrap(model).named_parameters())
-    for name, parameter in model_params.items():
-        ema_params[name].mul_(decay).add_(parameter.detach(), alpha=1.0 - decay)
+    model_params = OrderedDict(source_model.named_parameters())
 
-    ema_buffers = OrderedDict(ema_model.named_buffers())
-    for name, buffer in unwrap(model).named_buffers():
-        if name in ema_buffers:
-            ema_buffers[name].copy_(buffer)
+    for name, param in model_params.items():
+        ema_params[name].mul_(decay).add_(param.data, alpha=1 - decay)
 
 
-def freeze(model: torch.nn.Module) -> torch.nn.Module:
-    model.requires_grad_(False)
-    model.eval()
-    return model
-
-
-def create_file_logger(directory: str) -> logging.Logger:
+def create_logger(logging_dir):
+    """
+    Create a logger that writes to a log file and stdout.
+    """
     logging.basicConfig(
         level=logging.INFO,
-        format="[%(asctime)s] %(message)s",
-        datefmt="%Y-%m-%d %H:%M:%S",
-        handlers=[
-            logging.StreamHandler(),
-            logging.FileHandler(os.path.join(directory, "log.txt")),
-        ],
-        force=True,
+        format='[\033[34m%(asctime)s\033[0m] %(message)s',
+        datefmt='%Y-%m-%d %H:%M:%S',
+        handlers=[logging.StreamHandler(), logging.FileHandler(f"{logging_dir}/log.txt")]
     )
-    return logging.getLogger("ecmeanflow")
+    logger = logging.getLogger(__name__)
+    return logger
 
 
-def learning_rate(step: int, base_lr: float, warmup_steps: int) -> float:
-    if warmup_steps > 0 and step < warmup_steps:
-        return base_lr * (step + 1) / warmup_steps
-    return base_lr
+def requires_grad(model, flag=True):
+    """
+    Set requires_grad flag for all parameters in a model.
+    """
+    for p in model.parameters():
+        p.requires_grad = flag
 
 
-def build_multilevel_config(args: argparse.Namespace) -> MultilevelConfig:
-    if args.ref_ratio_threshold <= 0.0:
-        raise ValueError("--ref-ratio-threshold must be positive")
-    return MultilevelConfig(
-        enabled=args.multilevel,
-        probability=args.ref_probability,
-        warmup_steps=args.ref_warmup_steps,
-        ramp_steps=args.ref_ramp_steps,
-        weight=args.ref_weight,
-        min_gap=args.ref_min_gap,
-        gate=args.ref_gate,
-        gate_margin=math.log(args.ref_ratio_threshold),
-        gate_temperature=args.ref_temperature,
-        gate_threshold=args.ref_gate_threshold,
-        adaptive_p=args.ref_adaptive_p,
-        adaptive_c=args.ref_adaptive_c,
-        normalization=args.ref_normalization,
-        target=args.ref_target,
-        richardson_clip=args.ref_richardson_clip,
-    )
+#################################################################################
+#                                  Training Loop                                #
+#################################################################################
 
+def main(args):
+    # Set accelerator
+    logging_dir = Path(args.output_dir, args.logging_dir)
+    accelerator_project_config = ProjectConfiguration(
+        project_dir=args.output_dir, logging_dir=logging_dir
+        )
 
-def build_drift_split_config(args: argparse.Namespace) -> DriftSplitConfig:
-    return DriftSplitConfig(
-        enabled=args.drift_split,
-        probability=args.drift_probability,
-        warmup_steps=args.drift_warmup_steps,
-        ramp_steps=args.drift_ramp_steps,
-        weight=args.drift_weight,
-        min_gap=args.drift_min_gap,
-        gate=args.drift_gate,
-        trust_margin=args.drift_trust_margin,
-        gate_temperature=args.drift_temperature,
-        midpoint_min=args.drift_midpoint_min,
-        midpoint_max=args.drift_midpoint_max,
-        num_candidates=args.drift_candidates,
-        selection=args.drift_selection,
-        selection_temperature=args.drift_selection_temperature,
-        objective=args.drift_objective,
-        rank_weight=args.drift_rank_weight,
-        align_weight=args.drift_align_weight,
-        path_gate=args.drift_path_gate,
-    )
-
-
-def reduce_metrics(accelerator: Accelerator, metrics: Dict[str, torch.Tensor]) -> Dict[str, float]:
-    reduced: Dict[str, float] = {}
-    for name, value in metrics.items():
-        if not torch.is_tensor(value):
-            value = torch.as_tensor(value, device=accelerator.device)
-        reduced[name] = accelerator.gather(value.detach().float().reshape(1)).mean().item()
-    return reduced
-
-
-def save_checkpoint(
-    path: str,
-    accelerator: Accelerator,
-    model: torch.nn.Module,
-    ema: torch.nn.Module,
-    graph: torch.nn.Module,
-    optimizer: torch.optim.Optimizer,
-    args: argparse.Namespace,
-    global_step: int,
-) -> None:
-    checkpoint = {
-        "model": accelerator.unwrap_model(model).state_dict(),
-        "ema": ema.state_dict(),
-        "graph": graph.state_dict(),
-        "opt": optimizer.state_dict(),
-        "args": vars(args),
-        "steps": global_step,
-    }
-    accelerator.save(checkpoint, path)
-
-
-def main(args: argparse.Namespace) -> None:
-    project_config = ProjectConfiguration(
-        project_dir=args.output_dir,
-        logging_dir=Path(args.output_dir, args.logging_dir),
-    )
     accelerator = Accelerator(
         gradient_accumulation_steps=args.gradient_accumulation_steps,
         mixed_precision=args.mixed_precision,
-        project_config=project_config,
+        project_config=accelerator_project_config,
     )
-    device = accelerator.device
-    set_seed(args.seed + accelerator.process_index)
     torch.backends.cudnn.benchmark = True
-    if args.allow_tf32:
-        torch.backends.cuda.matmul.allow_tf32 = True
-        torch.backends.cudnn.allow_tf32 = True
-
-    save_dir = os.path.join(args.output_dir, args.exp_name)
-    checkpoint_dir = os.path.join(save_dir, "checkpoints")
-    run_logger = None
     if accelerator.is_main_process:
+        os.makedirs(args.output_dir, exist_ok=True)  # Make results folder (holds all experiment subfolders)
+        save_dir = os.path.join(args.output_dir, args.exp_name)
+        os.makedirs(save_dir, exist_ok=True)
+        args_dict = vars(args)
+        # Save to a JSON file
+        json_dir = os.path.join(save_dir, "args.json")
+        with open(json_dir, 'w') as f:
+            json.dump(args_dict, f, indent=4)
+        checkpoint_dir = f"{save_dir}/checkpoints"  # Stores saved model checkpoints
         os.makedirs(checkpoint_dir, exist_ok=True)
-        with open(os.path.join(save_dir, "args.json"), "w", encoding="utf-8") as handle:
-            json.dump(vars(args), handle, indent=2)
-        run_logger = create_file_logger(save_dir)
-        run_logger.info("Experiment directory: %s", save_dir)
+        logger = create_logger(save_dir)
+        logger.info(f"Experiment directory created at {save_dir}")
 
-    model = SongUNet(
-        img_resolution=args.resolution,
-        in_channels=3,
-        out_channels=3,
-    ).to(device)
+        # Log all args for reference
+        logger.info("Training arguments:")
+        for arg, value in sorted(args_dict.items()):
+            logger.info(f"  {arg}: {value}")
+
+    device = accelerator.device
+    if torch.backends.mps.is_available():
+        accelerator.native_amp = False
+    if args.seed is not None:
+        set_seed(args.seed + accelerator.process_index)
+
+    model = SongUNet(img_resolution=32,
+            in_channels=3,
+            out_channels=3
+    )
+
+    model = model.to(device)
     if args.channels_last:
-        model.to(memory_format=torch.channels_last)
+        model = model.to(memory_format=torch.channels_last)
+    ema = deepcopy(model).to(device)  # Create an EMA of the model for use after training
+    requires_grad(ema, False)
+    graph_model = None
 
-    ema = freeze(deepcopy(model).to(device))
-    graph = freeze(deepcopy(model).to(device))
-    copy_model(ema, model)
-    copy_model(graph, model)
-
-    multilevel_config = build_multilevel_config(args)
-    drift_split_config = build_drift_split_config(args)
-    loss_fn = MDCMeanFlowLoss(
+    # ### %%%% ALGORITHM SWITCH: all four study arms use this same training loop.
+    # MeanFlow sets relax_weight=0; Bellman 1/2/3 differ only through the loss
+    # version and the explicit midpoint/target/teacher settings below.
+    loss_fn = MeanFlowRelaxLoss(
         path_type=args.path_type,
+        # Add MeanFlow specific parameters
         weighting=args.weighting,
         time_sampler=args.time_sampler,
         time_mu=args.time_mu,
         time_sigma=args.time_sigma,
         ratio_r_not_equal_t=args.ratio_r_not_equal_t,
         adaptive_p=args.adaptive_p,
-        label_dropout_prob=0.0,
-        objective=args.base_objective,
-        imf_velocity_weight=args.imf_velocity_weight,
-        coupling=CouplingConfig(
-            method=args.coupling,
-            cost=args.coupling_cost,
-            normalize_cost=args.ot_normalize_cost,
-            fisher_base_cost=args.fisher_base_cost,
-            fisher_warmup_steps=args.fisher_warmup_steps,
-            fisher_ramp_steps=args.fisher_ramp_steps,
-            fisher_probability=args.fisher_probability,
-            fisher_alpha=args.fisher_alpha,
-            fisher_confidence_temperature=args.fisher_confidence_temperature,
-            fisher_feature_temperature=args.fisher_feature_temperature,
-            fisher_pool_size=args.fisher_pool_size,
-            fisher_midpoint=args.fisher_midpoint,
-            fisher_consistency_weight=args.fisher_consistency_weight,
-        ),
-        drift_split=drift_split_config,
-        multilevel=multilevel_config,
+        main_weight=args.main_weight,
+        relax_weight=args.relax_weight,
+        relax_margin=args.relax_margin,
+        bellman_version=args.bellman_version,
+        bellman_midpoints=args.bellman_midpoints,
+        bellman_target_mix=args.bellman_target_mix,
     )
+    if accelerator.is_main_process:
+        logger.info(f"UNet Parameters: {sum(p.numel() for p in model.parameters()):,}")
 
-    optimizer_kwargs = dict(
+    # Setup optimizer
+    if args.allow_tf32:
+        torch.backends.cuda.matmul.allow_tf32 = True
+        torch.backends.cudnn.allow_tf32 = True
+        torch.set_float32_matmul_precision("high")
+
+    optimizer = torch.optim.Adam(
+        model.parameters(),
         lr=args.learning_rate,
         betas=(args.adam_beta1, args.adam_beta2),
         weight_decay=args.adam_weight_decay,
         eps=args.adam_epsilon,
-    )
-    if args.fused_optimizer and device.type == "cuda":
-        optimizer_kwargs["fused"] = True
-    optimizer = torch.optim.Adam(model.parameters(), **optimizer_kwargs)
-
-    transform = T.Compose(
-        [
-            T.RandomHorizontalFlip(),
-            T.ToTensor(),
-            T.Normalize([0.5] * 3, [0.5] * 3),
-        ]
-    )
-    dataset = datasets.CIFAR10(
-        root=args.data_dir, train=True, download=True, transform=transform
-    )
-    if args.batch_size % accelerator.num_processes != 0:
-        raise ValueError("--batch-size must be divisible by the number of processes")
-    local_batch_size = args.batch_size // accelerator.num_processes
-    dataloader = DataLoader(
-        dataset,
-        batch_size=local_batch_size,
-        shuffle=True,
-        drop_last=True,
-        num_workers=args.num_workers,
-        pin_memory=True,
-        persistent_workers=args.num_workers > 0,
+        fused=args.fused_optimizer and device.type == "cuda",
     )
 
-    steps_per_epoch = math.ceil(
-        len(dataloader)
-        / accelerator.num_processes
-        / args.gradient_accumulation_steps
+    # Setup data:
+    train_dataset = torchvision.datasets.CIFAR10(
+        root=args.data_dir,
+        train=True,
+        download=True,
+        transform=T.Compose([T.RandomHorizontalFlip(),T.ToTensor(), T.Normalize([0.5, 0.5, 0.5], [0.5, 0.5, 0.5])]),
     )
-    max_steps = args.max_train_steps or args.epochs * steps_per_epoch
 
-    global_step = 0
-    if args.resume_step > 0:
-        checkpoint_path = os.path.join(
-            checkpoint_dir, f"{args.resume_step:07d}.pt"
-        )
-        checkpoint = torch.load(checkpoint_path, map_location="cpu")
-        model.load_state_dict(checkpoint["model"])
-        ema.load_state_dict(checkpoint["ema"])
-        graph.load_state_dict(checkpoint.get("graph", checkpoint["ema"]))
-        optimizer.load_state_dict(checkpoint["opt"])
-        global_step = int(checkpoint["steps"])
-        del checkpoint
-
-    model, optimizer, dataloader = accelerator.prepare(model, optimizer, dataloader)
-    model.train()
-    ema.eval()
-    graph.eval()
-
-    if accelerator.is_main_process:
-        run_logger.info("Parameters: %s", f"{sum(p.numel() for p in unwrap(model).parameters()):,}")
-        run_logger.info("Base objective: %s", args.base_objective)
-        run_logger.info("Coupling: method=%s cost=%s", args.coupling, args.coupling_cost)
-        run_logger.info("Coupling config: %s", loss_fn.coupling)
-        run_logger.info("Drift-split config: %s", drift_split_config)
-        run_logger.info("Multilevel config: %s", multilevel_config)
-        run_logger.info("Maximum optimizer steps: %d", max_steps)
-
-    progress = tqdm(
-        total=max_steps,
-        initial=global_step,
-        desc="ECMeanFlow CIFAR-10",
-        disable=not accelerator.is_local_main_process,
-        dynamic_ncols=True,
-    )
-    last_saved_step = -1
-    grad_norm = torch.zeros((), device=device)
-    window_steps = 0
-    window_branches = 0.0
-    window_drift_branches = 0.0
-    window_sums = {
-        "loss": 0.0,
-        "base_loss": 0.0,
-        "ot_cost": 0.0,
-        "independent_cost": 0.0,
-        "ot_relative_gain": 0.0,
-        "ot_solve_ms": 0.0,
-        "coupling_base_cost": 0.0,
-        "coupling_fisher_cost": 0.0,
-        "coupling_fisher_schedule": 0.0,
-        "coupling_fisher_alpha": 0.0,
-        "coupling_fisher_confidence": 0.0,
-        "coupling_fisher_defect": 0.0,
-        "coupling_fisher_active": 0.0,
-        "fisher_consistency_loss": 0.0,
-        "fisher_consistency_weight": 0.0,
-        "drift_lambda": 0.0,
-        "drift_split_loss": 0.0,
-        "drift_rank_loss": 0.0,
-        "drift_align_loss": 0.0,
-        "direct_ref_error": 0.0,
-        "split_ref_error": 0.0,
-        "teacher_direct_ref_error": 0.0,
-        "teacher_advantage": 0.0,
-        "path_advantage": 0.0,
-        "drift_gate_mean": 0.0,
-        "drift_gate_pass_rate": 0.0,
-        "drift_student_pass_rate": 0.0,
-        "drift_path_pass_rate": 0.0,
-        "bellman_path_cost": 0.0,
-        "bellman_path_entropy": 0.0,
-        "bellman_best_fraction": 0.0,
-        "bellman_candidate_spread": 0.0,
-        "bellman_emphasis_mean": 0.0,
-        "bellman_emphasis_active_mean": 0.0,
-        "bellman_base_weight_mean": 0.0,
-        "refinement_lambda": 0.0,
-        "refinement_loss": 0.0,
-        "defect_1_2": 0.0,
-        "defect_2_4": 0.0,
-        "gate_mean": 0.0,
-        "gate_pass_rate": 0.0,
-        "estimated_order": 0.0,
+    local_batch_size = int(args.batch_size // accelerator.num_processes)
+    loader_kwargs = {
+        "batch_size": local_batch_size,
+        "shuffle": True,
+        "drop_last": True,
+        "num_workers": args.num_workers,
+        "pin_memory": device.type == "cuda",
     }
+    if args.num_workers > 0:
+        loader_kwargs.update(persistent_workers=True, prefetch_factor=2)
+    train_dataloader = DataLoader(train_dataset, **loader_kwargs)
+    if accelerator.is_main_process:
+        logger.info(f"Dataset contains {len(train_dataset):,} images")
+        if args.warmup_steps > 0:
+            logger.info(f"Using linear warmup for {args.warmup_steps} steps")
+    steps_per_epoch = len(train_dataloader) // accelerator.gradient_accumulation_steps
+    if args.max_train_steps is None:
+        args.max_train_steps = args.epochs * steps_per_epoch // accelerator.num_processes
+    # Prepare models for training:
+    update_ema(ema, model, decay=0)  # Ensure EMA is initialized with synced weights
+    model.train()  # important! This enables embedding dropout for classifier-free guidance
+    ema.eval()  # EMA model should always be in eval mode
 
-    while global_step < max_steps:
-        for images, _ in dataloader:
+    # resume:
+    global_step = 0
+    graph_state = None
+    if args.resume_step > 0:
+        ckpt_name = str(args.resume_step).zfill(7) +'.pt'
+        ckpt = torch.load(
+            f'{os.path.join(args.output_dir, args.exp_name)}/checkpoints/{ckpt_name}',
+            map_location="cpu",
+            weights_only=False,  # Trusted checkpoint generated by this training script.
+            )
+        model.load_state_dict(ckpt['model'])
+        ema.load_state_dict(ckpt['ema'])
+        optimizer.load_state_dict(ckpt['opt'])
+        global_step = ckpt['steps']
+        graph_state = ckpt.get('graph')
+        del ckpt
+
+    # ### %%%% BELLMAN 2/3 TEACHER: create the third (graph) model only when the
+    # selected objective needs it.  Bellman 1.0 normally uses only the live EMA.
+    if args.relax_weight > 0 and (
+        args.bellman_version != "bellman1"
+        or args.bellman1_delayed_teacher
+    ):
+        # ShortDF's graph model is a delayed copy, separate from the live EMA.
+        graph_model = deepcopy(ema).to(device).eval()
+        if graph_state is not None:
+            graph_model.load_state_dict(graph_state)
+        requires_grad(graph_model, False)
+
+    model, optimizer, train_dataloader = accelerator.prepare(
+        model, optimizer, train_dataloader
+    )
+    initial_step = global_step
+    training_started = time.time()
+    graph_last_refresh = global_step
+    graph_refresh_count = 0
+
+    progress_bar = tqdm(
+        range(0, args.max_train_steps),
+        initial=global_step,
+        desc="Steps",
+        # Only show the progress bar once on each machine.
+        disable=not accelerator.is_local_main_process,
+    )
+    grad_norm = torch.tensor(0.).to(device)
+    for epoch in range(args.epochs):
+        model.train()
+        for images, _ in train_dataloader:
             images = images.to(device, non_blocking=True)
             if args.channels_last:
                 images = images.contiguous(memory_format=torch.channels_last)
 
-            current_lr = learning_rate(global_step, args.learning_rate, args.warmup_steps)
-            for group in optimizer.param_groups:
-                group["lr"] = current_lr
+            # Update learning rate with warmup
+            current_lr = get_lr(global_step, args.learning_rate, args.warmup_steps)
+            for param_group in optimizer.param_groups:
+                param_group['lr'] = current_lr
 
             with accelerator.accumulate(model):
-                # Keep the unwrapped EMA/graph teacher in the same autocast
-                # regime as the prepared online model.
-                with accelerator.autocast():
-                    loss, metrics = loss_fn(
-                        model,
-                        images,
-                        teacher_model=graph,
-                        global_step=global_step,
-                    )
+                loss_dict = loss_fn(
+                    model,
+                    images,
+                    ema_model=ema,
+                    graph_model=graph_model,
+                )
+                loss = loss_dict["total_loss"]
+
+                ## optimization
                 accelerator.backward(loss)
                 if accelerator.sync_gradients:
-                    grad_norm = accelerator.clip_grad_norm_(
-                        model.parameters(), args.max_grad_norm
-                    )
+                    params_to_clip = model.parameters()
+                    grad_norm = accelerator.clip_grad_norm_(params_to_clip, args.max_grad_norm)
                 optimizer.step()
                 optimizer.zero_grad(set_to_none=True)
 
                 if accelerator.sync_gradients:
-                    update_ema(ema, model, args.ema_decay)
-                    update_ema(graph, model, args.teacher_ema_decay)
+                    update_ema(ema, model)
 
             if accelerator.sync_gradients:
+                progress_bar.update(1)
                 global_step += 1
-                progress.update(1)
+                # ### %%%% BELLMAN 3.0 CHANGE: refresh the delayed graph from
+                # the live EMA every N steps.  The final setting used N=1000;
+                # N=0 keeps Bellman 2.0's graph frozen for exact comparison.
                 if (
-                    args.graph_refresh_steps > 0
-                    and global_step % args.graph_refresh_steps == 0
+                    graph_model is not None
+                    and args.graph_refresh_steps > 0
+                    and (global_step - graph_last_refresh)
+                    >= args.graph_refresh_steps
                 ):
-                    copy_model(graph, ema)
+                    graph_model.load_state_dict(ema.state_dict())
+                    graph_last_refresh = global_step
+                    graph_refresh_count += 1
+                    if accelerator.is_main_process:
+                        logger.info(
+                            f"Refreshed graph model from EMA at step {global_step} "
+                            f"(count={graph_refresh_count})"
+                        )
+            if accelerator.sync_gradients and (
+                (global_step % args.checkpointing_steps == 0 and global_step > 0)
+                or global_step >= args.max_train_steps
+            ):
+                if accelerator.is_main_process:
+                    checkpoint_model = unwrap_model_wrappers(accelerator.unwrap_model(model))
+                    checkpoint = {
+                        "model": checkpoint_model.state_dict(),
+                        "ema": ema.state_dict(),
+                        "graph": (
+                            graph_model.state_dict()
+                            if graph_model is not None
+                            else None
+                        ),
+                        "opt": optimizer.state_dict(),
+                        "args": vars(args),
+                        "steps": global_step,
+                    }
+                    checkpoint_path = f"{checkpoint_dir}/{global_step:07d}.pt"
+                    torch.save(checkpoint, checkpoint_path)
+                    logger.info(f"Saved checkpoint to {checkpoint_path}")
 
-                logs = reduce_metrics(accelerator, metrics)
-                logs["grad_norm"] = float(grad_norm)
+            # ### %%%% EXPERIMENT ACCOUNTING: record weighted main/relax/total
+            # losses, Bellman target diagnostics, elapsed time, and live ETA.
+            should_log = accelerator.sync_gradients and (
+                global_step == 1 or global_step % args.log_every == 0
+            )
+            if should_log:
+                logs = {
+                    name: accelerator.gather(value.detach().reshape(1)).mean().item()
+                    for name, value in loss_dict.items()
+                }
+                logs["grad_norm"] = accelerator.gather(
+                    torch.as_tensor(grad_norm, device=device).detach().reshape(1)
+                ).mean().item()
                 logs["lr"] = current_lr
-                window_steps += 1
-                window_sums["loss"] += logs["loss"]
-                window_sums["base_loss"] += logs["base_loss"]
-                for key in (
-                    "ot_cost",
-                    "independent_cost",
-                    "ot_relative_gain",
-                    "ot_solve_ms",
-                    "coupling_base_cost",
-                    "coupling_fisher_cost",
-                    "coupling_fisher_schedule",
-                    "coupling_fisher_alpha",
-                    "coupling_fisher_confidence",
-                    "coupling_fisher_defect",
-                    "coupling_fisher_active",
-                    "fisher_consistency_loss",
-                    "fisher_consistency_weight",
-                    "drift_lambda",
-                    "bellman_base_weight_mean",
-                ):
-                    window_sums[key] += logs[key]
-                window_sums["refinement_lambda"] += logs["refinement_lambda"]
-                branch_value = logs["refinement_branch"]
-                window_branches += branch_value
-                if branch_value > 0.5:
-                    for key in (
-                        "refinement_loss",
-                        "defect_1_2",
-                        "defect_2_4",
-                        "gate_mean",
-                        "gate_pass_rate",
-                        "estimated_order",
-                    ):
-                        window_sums[key] += logs[key]
-                drift_branch_value = logs["drift_branch"]
-                window_drift_branches += drift_branch_value
-                if drift_branch_value > 0.5:
-                    for key in (
-                        "drift_split_loss",
-                        "drift_rank_loss",
-                        "drift_align_loss",
-                        "direct_ref_error",
-                        "split_ref_error",
-                        "teacher_direct_ref_error",
-                        "teacher_advantage",
-                        "path_advantage",
-                        "drift_gate_mean",
-                        "drift_gate_pass_rate",
-                        "drift_student_pass_rate",
-                        "drift_path_pass_rate",
-                        "bellman_path_cost",
-                        "bellman_path_entropy",
-                        "bellman_best_fraction",
-                        "bellman_candidate_spread",
-                        "bellman_emphasis_mean",
-                        "bellman_emphasis_active_mean",
-                    ):
-                        window_sums[key] += logs[key]
-                progress.set_postfix(
-                    loss=f"{logs['loss']:.4f}",
-                    drift=f"{logs['drift_split_loss']:.4f}",
-                    trust=f"{logs['drift_gate_pass_rate']:.2f}",
+                elapsed_seconds = time.time() - training_started
+                completed_steps = max(global_step - initial_step, 1)
+                logs["elapsed_seconds"] = elapsed_seconds
+                logs["eta_seconds"] = (
+                    elapsed_seconds
+                    * max(args.max_train_steps - global_step, 0)
+                    / completed_steps
                 )
-
-                if global_step % args.log_every == 0:
-                    step_denominator = max(window_steps, 1)
-                    branch_denominator = max(window_branches, 1.0)
-                    drift_denominator = max(window_drift_branches, 1.0)
-                    if accelerator.is_main_process:
-                        run_logger.info(
-                            "step=%d loss=%.6f base=%.6f ot=%.3f ind=%.3f "
-                            "ot_gain=%.3f ot_ms=%.2f cbase=%.3f cfish=%.3f "
-                            "fsched=%.3f falpha=%.3f fconf=%.3f fdef=%.5f "
-                            "factive=%.3f fcons=%.6f fw=%.4f "
-                            "drift=%.6f rank=%.6f "
-                            "align=%.6f lambda=%.4f Eonline=%.5f Etdirect=%.5f "
-                            "Esplit=%.5f sadv=%.5f padv=%.5f trust=%.3f "
-                            "pass=%.3f spass=%.3f ppass=%.3f bcost=%.5f "
-                            "bent=%.3f bk=%.3f bspread=%.5f bemph=%.3f "
-                            "bactive=%.3f bw=%.3f drift_branch=%.3f "
-                            "ref=%.6f ref_branch=%.3f window=%d lr=%.7f",
-                            global_step,
-                            window_sums["loss"] / step_denominator,
-                            window_sums["base_loss"] / step_denominator,
-                            window_sums["ot_cost"] / step_denominator,
-                            window_sums["independent_cost"] / step_denominator,
-                            window_sums["ot_relative_gain"] / step_denominator,
-                            window_sums["ot_solve_ms"] / step_denominator,
-                            window_sums["coupling_base_cost"] / step_denominator,
-                            window_sums["coupling_fisher_cost"] / step_denominator,
-                            window_sums["coupling_fisher_schedule"] / step_denominator,
-                            window_sums["coupling_fisher_alpha"] / step_denominator,
-                            window_sums["coupling_fisher_confidence"] / step_denominator,
-                            window_sums["coupling_fisher_defect"] / step_denominator,
-                            window_sums["coupling_fisher_active"] / step_denominator,
-                            window_sums["fisher_consistency_loss"] / step_denominator,
-                            window_sums["fisher_consistency_weight"] / step_denominator,
-                            window_sums["drift_split_loss"] / drift_denominator,
-                            window_sums["drift_rank_loss"] / drift_denominator,
-                            window_sums["drift_align_loss"] / drift_denominator,
-                            window_sums["drift_lambda"] / step_denominator,
-                            window_sums["direct_ref_error"] / drift_denominator,
-                            window_sums["teacher_direct_ref_error"] / drift_denominator,
-                            window_sums["split_ref_error"] / drift_denominator,
-                            window_sums["teacher_advantage"] / drift_denominator,
-                            window_sums["path_advantage"] / drift_denominator,
-                            window_sums["drift_gate_mean"] / drift_denominator,
-                            window_sums["drift_gate_pass_rate"] / drift_denominator,
-                            window_sums["drift_student_pass_rate"] / drift_denominator,
-                            window_sums["drift_path_pass_rate"] / drift_denominator,
-                            window_sums["bellman_path_cost"] / drift_denominator,
-                            window_sums["bellman_path_entropy"] / drift_denominator,
-                            window_sums["bellman_best_fraction"] / drift_denominator,
-                            window_sums["bellman_candidate_spread"] / drift_denominator,
-                            window_sums["bellman_emphasis_mean"] / drift_denominator,
-                            window_sums["bellman_emphasis_active_mean"] / drift_denominator,
-                            window_sums["bellman_base_weight_mean"] / step_denominator,
-                            window_drift_branches / step_denominator,
-                            window_sums["refinement_loss"] / branch_denominator,
-                            window_branches / step_denominator,
-                            window_steps,
-                            current_lr,
-                        )
-                    window_steps = 0
-                    window_branches = 0.0
-                    window_drift_branches = 0.0
-                    for key in window_sums:
-                        window_sums[key] = 0.0
-
-                should_save = (
-                    global_step % args.checkpointing_steps == 0
-                    or (args.save_final and global_step >= max_steps)
+                logs["graph_age_steps"] = (
+                    global_step - graph_last_refresh
+                    if graph_model is not None
+                    else 0
                 )
-                if should_save and global_step != last_saved_step:
-                    accelerator.wait_for_everyone()
-                    if accelerator.is_main_process:
-                        path = os.path.join(checkpoint_dir, f"{global_step:07d}.pt")
-                        save_checkpoint(
-                            path, accelerator, model, ema, graph, optimizer, args, global_step
-                        )
-                        run_logger.info("Saved checkpoint: %s", path)
-                    last_saved_step = global_step
+                logs["graph_refresh_count"] = graph_refresh_count
+                progress_bar.set_postfix(**logs)
+                if accelerator.is_main_process:
+                    logger.info(
+                        f"Step {global_step}: total_loss={logs['total_loss']:.6f}, "
+                        f"main_loss={logs['main_loss']:.6f} (weight={args.main_weight:g}), "
+                        f"relax_loss={logs['relax_loss']:.6f} (weight={args.relax_weight:g}), "
+                        f"relax_mask_rate={logs['relax_mask_rate']:.6f}, "
+                        f"dist_t2r={logs['dist_t2r']:.6f}, "
+                        f"dist_m2r={logs['dist_m2r']:.6f}, "
+                        f"edge_m2t={logs['edge_m2t']:.6f}, "
+                        f"dist_update={logs['dist_update']:.6f}, "
+                        f"target_disagreement={logs['target_disagreement']:.6f}, "
+                        f"graph_age_steps={logs['graph_age_steps']}, "
+                        f"graph_refresh_count={logs['graph_refresh_count']}, "
+                        f"grad_norm={logs['grad_norm']:.6f}, lr={logs['lr']:.6f}, "
+                        f"elapsed_seconds={logs['elapsed_seconds']:.1f}, "
+                        f"eta_seconds={logs['eta_seconds']:.1f}"
+                    )
 
-            if global_step >= max_steps:
+            if global_step >= args.max_train_steps:
                 break
 
-    progress.close()
+        # Log epoch completion
+        if accelerator.is_main_process:
+            logger.info(f"Completed epoch {epoch+1}/{args.epochs}")
+
+        if global_step >= args.max_train_steps:
+            break
+
+
     accelerator.wait_for_everyone()
     if accelerator.is_main_process:
-        run_logger.info("Training complete")
+        logger.info("Training completed!")
     accelerator.end_training()
 
+def parse_args(input_args=None):
+    parser = argparse.ArgumentParser(description="MeanFlow Training")
 
-def parse_args(input_args=None) -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description="ECMeanFlow CIFAR-10 training")
-    parser.add_argument("--output-dir", type=str, default="work_dir")
+    # logging:
+    parser.add_argument("--output-dir", type=str, default="exps")
     parser.add_argument("--exp-name", type=str, required=True)
     parser.add_argument("--logging-dir", type=str, default="logs")
+    parser.add_argument("--sampling-steps", type=int, default=10000)
     parser.add_argument("--resume-step", type=int, default=0)
-    parser.add_argument("--checkpointing-steps", type=int, default=10_000)
-    parser.add_argument("--save-final", action=argparse.BooleanOptionalAction, default=True)
-    parser.add_argument("--log-every", type=int, default=100)
 
-    parser.add_argument("--data-dir", type=str, default="data/cifar")
-    parser.add_argument("--resolution", type=int, default=32, choices=[32])
-    parser.add_argument("--batch-size", type=int, default=128)
-    parser.add_argument("--num-workers", type=int, default=8)
+    # model
+    parser.add_argument("--num-classes", type=int, default=10)
 
-    parser.add_argument("--epochs", type=int, default=19_200)
-    parser.add_argument("--max-train-steps", type=int, default=800_000)
+    # dataset
+    parser.add_argument("--data-dir", type=str, default="./data/cifar")
+    parser.add_argument("--resolution", type=int,default=32)
+    parser.add_argument("--batch-size", type=int, default=256)
+
+    # precision
+    parser.add_argument("--allow-tf32", action="store_true")
+    parser.add_argument("--mixed-precision", type=str, default="fp16", choices=["no", "fp16", "bf16"])
+    parser.add_argument("--channels-last", action=argparse.BooleanOptionalAction, default=False,
+                        help="Use NHWC/channels-last tensors for convolution throughput")
+
+    # optimization
+    parser.add_argument("--epochs", type=int, default=4800)
+    parser.add_argument("--max-train-steps", type=int, default=None)
+    parser.add_argument("--checkpointing-steps", type=int, default=50000)
+    parser.add_argument("--log-every", type=int, default=100,
+                        help="Synchronize and print metrics every N optimizer steps")
     parser.add_argument("--gradient-accumulation-steps", type=int, default=1)
-    parser.add_argument("--learning-rate", type=float, default=6e-4)
-    parser.add_argument("--warmup-steps", type=int, default=10_000)
-    parser.add_argument("--adam-beta1", type=float, default=0.9)
-    parser.add_argument("--adam-beta2", type=float, default=0.999)
-    parser.add_argument("--adam-weight-decay", type=float, default=0.0)
-    parser.add_argument("--adam-epsilon", type=float, default=1e-8)
-    parser.add_argument("--max-grad-norm", type=float, default=1.0)
-    parser.add_argument("--ema-decay", type=float, default=0.99995)
+    parser.add_argument("--learning-rate", type=float, default=0.0006)
+    parser.add_argument("--warmup-steps", type=int, default=10000, help="Number of warmup steps for learning rate")
+    parser.add_argument("--adam-beta1", type=float, default=0.9, help="The beta1 parameter for the Adam optimizer.")
+    parser.add_argument("--adam-beta2", type=float, default=0.999, help="The beta2 parameter for the Adam optimizer.")
+    parser.add_argument("--adam-weight-decay", type=float, default=0., help="Weight decay to use.")
+    parser.add_argument("--adam-epsilon", type=float, default=1e-08, help="Epsilon value for the Adam optimizer")
+    parser.add_argument("--fused-optimizer", action=argparse.BooleanOptionalAction, default=False,
+                        help="Use the fused CUDA Adam implementation")
+    parser.add_argument("--max-grad-norm", default=1.0, type=float, help="Max gradient norm.")
+
+    # seed
+    parser.add_argument("--seed", type=int, default=0)
+    # cpu
+    parser.add_argument("--num-workers", type=int, default=4)
+
+    # basic loss
+    parser.add_argument("--path-type", type=str, default="linear", choices=["linear", "cosine"])
+    parser.add_argument("--cfg-prob", type=float, default=0.1)
+    parser.add_argument("--weighting", default="adaptive", type=str, choices=["uniform", "adaptive"], help="Loss weighting type")
+
+    # ### %%%% MeanFlow + Bellman configuration.  Final weights were:
+    # MeanFlow=0, Bellman1=0.125, Bellman2=5, Bellman3=7.5.
+    parser.add_argument("--time-sampler", type=str, default="logit_normal", choices=["uniform", "logit_normal"],
+                       help="Time sampling strategy")
+    parser.add_argument("--time-mu", type=float, default=-2.0, help="Mean parameter for logit_normal distribution")
+    parser.add_argument("--time-sigma", type=float, default=2.0, help="Std parameter for logit_normal distribution")
+    parser.add_argument("--ratio-r-not-equal-t", type=float, default=0.75, help="Ratio of samples where r≠t")
+    parser.add_argument("--adaptive-p", type=float, default=1.0, help="Power param for adaptive weighting")
+    parser.add_argument("--main-weight", type=float, default=1.0)
+    parser.add_argument("--relax-weight", type=float, default=1.0)
+    parser.add_argument("--relax-margin", type=float, default=1e-4)
     parser.add_argument(
-        "--teacher-ema-decay",
-        type=float,
-        default=0.999,
-        help="EMA decay for the online split teacher; separate from evaluation EMA",
+        "--bellman-version",
+        choices=["bellman1", "bellman2", "bellman3"],
+        default="bellman2",
+    )
+    parser.add_argument("--bellman-midpoints", type=int, default=1)
+    parser.add_argument("--bellman-target-mix", type=float, default=0.25)
+    parser.add_argument(
+        "--bellman1-delayed-teacher",
+        action=argparse.BooleanOptionalAction,
+        default=False,
+        help="Use the delayed graph copy for Bellman 1.0's complete rollout",
     )
     parser.add_argument(
         "--graph-refresh-steps",
         type=int,
         default=0,
-        help="legacy optional hard refresh of the teacher from evaluation EMA",
+        help="0 freezes the graph model; positive values refresh it from EMA",
     )
 
-    parser.add_argument("--mixed-precision", choices=["no", "fp16", "bf16"], default="bf16")
-    parser.add_argument("--allow-tf32", action="store_true")
-    parser.add_argument("--channels-last", action="store_true")
-    parser.add_argument("--fused-optimizer", action="store_true")
-    parser.add_argument("--seed", type=int, default=0)
+    if input_args is not None:
+        args = parser.parse_args(input_args)
+    else:
+        args = parser.parse_args()
 
-    parser.add_argument("--path-type", choices=["linear", "cosine"], default="linear")
-    parser.add_argument("--weighting", choices=["uniform", "adaptive"], default="adaptive")
-    parser.add_argument("--time-sampler", choices=["uniform", "logit_normal"], default="logit_normal")
-    parser.add_argument("--time-mu", type=float, default=-2.0)
-    parser.add_argument("--time-sigma", type=float, default=2.0)
-    parser.add_argument("--ratio-r-not-equal-t", type=float, default=0.75)
-    parser.add_argument("--adaptive-p", type=float, default=0.75)
-    parser.add_argument("--base-objective", choices=["meanflow", "imf"], default="meanflow")
-    parser.add_argument("--imf-velocity-weight", type=float, default=1.0)
-
-    parser.add_argument(
-        "--coupling", choices=["independent", "ot"], default="ot"
-    )
-    parser.add_argument(
-        "--coupling-cost",
-        choices=["euclidean", "angular", "teacher_fisher", "split_fisher"],
-        default="euclidean",
-        help="cost used by the exact balanced minibatch assignment",
-    )
-    parser.add_argument(
-        "--ot-normalize-cost", action=argparse.BooleanOptionalAction, default=False
-    )
-    parser.add_argument(
-        "--fisher-base-cost", choices=["euclidean", "angular"], default="angular"
-    )
-    parser.add_argument("--fisher-warmup-steps", type=int, default=1_000)
-    parser.add_argument("--fisher-ramp-steps", type=int, default=1_000)
-    parser.add_argument("--fisher-probability", type=float, default=1.0)
-    parser.add_argument("--fisher-alpha", type=float, default=0.5)
-    parser.add_argument("--fisher-confidence-temperature", type=float, default=0.25)
-    parser.add_argument("--fisher-feature-temperature", type=float, default=0.5)
-    parser.add_argument("--fisher-pool-size", type=int, default=8)
-    parser.add_argument("--fisher-midpoint", type=float, default=0.5)
-    parser.add_argument("--fisher-consistency-weight", type=float, default=0.0)
-
-    parser.add_argument(
-        "--drift-split", action=argparse.BooleanOptionalAction, default=True
-    )
-    parser.add_argument("--drift-probability", type=float, default=0.125)
-    parser.add_argument("--drift-warmup-steps", type=int, default=2_000)
-    parser.add_argument("--drift-ramp-steps", type=int, default=4_000)
-    parser.add_argument("--drift-weight", type=float, default=0.50)
-    parser.add_argument("--drift-min-gap", type=float, default=0.05)
-    parser.add_argument("--drift-gate", choices=["soft", "hard", "none"], default="soft")
-    parser.add_argument("--drift-trust-margin", type=float, default=0.0)
-    parser.add_argument("--drift-temperature", type=float, default=0.05)
-    parser.add_argument("--drift-midpoint-min", type=float, default=0.20)
-    parser.add_argument("--drift-midpoint-max", type=float, default=0.80)
-    parser.add_argument(
-        "--drift-candidates",
-        type=int,
-        default=4,
-        help="number of intermediate nodes in the two-edge Bellman relaxation",
-    )
-    parser.add_argument(
-        "--drift-selection", choices=["hard", "soft"], default="hard"
-    )
-    parser.add_argument("--drift-selection-temperature", type=float, default=0.01)
-    parser.add_argument(
-        "--drift-objective",
-        choices=["reweight", "distill"],
-        default="reweight",
-        help="reweight preserves the MeanFlow target; distill matches the selected path",
-    )
-    parser.add_argument("--drift-rank-weight", type=float, default=0.25)
-    parser.add_argument("--drift-align-weight", type=float, default=1.0)
-    parser.add_argument(
-        "--drift-path-gate",
-        action=argparse.BooleanOptionalAction,
-        default=True,
-        help=(
-            "require the EMA teacher's split path to beat its own direct path "
-            "before distilling the split endpoint"
-        ),
-    )
-
-    parser.add_argument("--multilevel", action=argparse.BooleanOptionalAction, default=False)
-    parser.add_argument("--ref-probability", type=float, default=0.15)
-    parser.add_argument("--ref-warmup-steps", type=int, default=20_000)
-    parser.add_argument("--ref-ramp-steps", type=int, default=20_000)
-    parser.add_argument("--ref-weight", type=float, default=0.10)
-    parser.add_argument("--ref-min-gap", type=float, default=0.05)
-    parser.add_argument("--ref-gate", choices=["soft", "hard", "none"], default="soft")
-    parser.add_argument("--ref-ratio-threshold", type=float, default=2.0)
-    parser.add_argument("--ref-temperature", type=float, default=0.25)
-    parser.add_argument("--ref-gate-threshold", type=float, default=0.5)
-    parser.add_argument("--ref-adaptive-p", type=float, default=1.0)
-    parser.add_argument("--ref-adaptive-c", type=float, default=1e-3)
-    parser.add_argument(
-        "--ref-normalization",
-        choices=["conditional", "mass"],
-        default="conditional",
-        help=(
-            "conditional averages over trusted samples; mass preserves gate "
-            "confidence and attenuates the auxiliary update when few samples pass"
-        ),
-    )
-    parser.add_argument("--ref-target", choices=["y4", "richardson"], default="y4")
-    parser.add_argument("--ref-richardson-clip", type=float, default=1.0)
-    return parser.parse_args(input_args)
-
+    return args
 
 if __name__ == "__main__":
-    main(parse_args())
+    args = parse_args()
+
+    main(args)

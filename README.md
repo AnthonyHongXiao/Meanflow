@@ -1,47 +1,102 @@
-# ARVR-SPFlow
+# ARVR-SPFlow: Bellman objectives for MeanFlow
 
-Research code, preserved experiments, and an ICLR 2027 working paper for studying
-path-selection objectives in MeanFlow.
+This is the cleaned research snapshot for the final CIFAR-10 comparison of
+original MeanFlow and three Bellman relaxations. The core implementation is
+[`meanflow/loss.py`](meanflow/loss.py); every algorithm-changing region is
+marked with `### %%%%` and explains both what changed and why.
 
-The project began with a Bellman/shortest-path interpretation of interval-
-conditioned generation: compare a direct MeanFlow edge with several EMA-teacher
-split paths and distill the best path into the student. The retained controlled
-experiment shows an important failure mode: the selected path improves its own
-paired reconstruction metric while the generated distribution becomes worse.
+The repository intentionally excludes checkpoints, the full 50,176-image
+evaluation folders, caches, obsolete drafts, and superseded experiment code.
+It retains the exact final source, launcher, summarizer, metrics, representative
+logs/arguments, tests, and a matched sample panel.
 
-## Current evidence
+## Algorithms
 
-One-step unconditional CIFAR-10, matched at 100k updates:
+All methods preserve the original MeanFlow loss as `main_loss`. Let `z_t2r` be
+the student's direct update from time `t` to `r`, `z_r` the known interpolant
+state, and `dist_t2r = abs(z_t2r - z_r)` entry-wise.
 
-| Method | FID-10k ↓ | Inception Score ↑ | Seconds/update |
-|---|---:|---:|---:|
-| Plain MeanFlow | **19.692** | 7.315 ± 0.230 | **0.416** |
-| Historical Bellman MeanFlow | 21.267 | **7.523 ± 0.242** | 0.464 |
+```text
+MeanFlow
+  main_loss <- original MeanFlow JVP identity loss
+  total_loss <- main_weight * main_loss
 
-Late in Bellman training, the selected split path has approximately 6% lower
-normalized endpoint reconstruction error than the direct student. Nevertheless,
-matched FID is 8% worse and training is approximately 12% slower per update.
+Bellman 1.0 — old complete-rollout comparison
+  sample m in (r, t)
+  use live EMA teacher for t -> m -> r
+  bellman_target <- abs(z_t2m2r - z_r)
+  relax_loss <- mean(1[dist_t2r > target] * (dist_t2r - target))
 
-This is a preliminary single-seed, 10,240-sample result. It supports plain
-MeanFlow as the local default, not a universal claim that path refinement must
-fail.
+Bellman 2.0 — genuine ShortDF three-model decomposition
+  sample m in (r, t)
+  delayed graph teacher estimates edge_m2t
+  live EMA estimates truth-anchored dist_m2r
+  bellman_target <- relu(dist_m2r + edge_m2t) + margin
+  relax_loss <- entry-wise dominance violation against bellman_target
 
-## Repository layout
+Bellman 3.0 — robust multi-path ShortDF relaxation
+  sample two stratified midpoints m_1, m_2
+  form two Bellman-2 targets T_1, T_2
+  robust_target <- min(T_1,T_2) + 0.25 * (max(T_1,T_2)-min(T_1,T_2))
+  refresh delayed graph teacher from live EMA every 1,000 steps
+  relax_loss <- entry-wise dominance violation against robust_target + margin
 
-- [`meanflow/`](meanflow/): MeanFlow, OT coupling, Bellman comparison, current
-  target-preserving reweighting, and multilevel experimental code.
-- [`meanflow/archive/bellman_vs_meanflow_20260816/`](meanflow/archive/bellman_vs_meanflow_20260816/):
-  retained arguments and complete training/evaluation logs.
-- [`paper/`](paper/): ICLR 2027 TeX source, bibliography, official style files,
-  figures, compiled PDF, and
-  evidence audit.
-- [`notes/`](notes/): mathematical note on finite-interval error.
-- [`scripts/launchers/`](scripts/launchers/): retained server launchers.
-- [`docs/reference_repositories.md`](docs/reference_repositories.md): upstream
-  repositories and exact revisions used during development. Upstream checkouts
-  are not vendored here.
+For every method:
+  total_loss <- main_weight * main_raw + relax_weight * relax_raw
+```
 
-## Training code
+The absolute errors are compared tensor entry by tensor entry. Reduction occurs
+only after the dominance mask; the Bellman comparison is not an MSE between
+already reduced reconstruction errors.
+
+## Final experiment
+
+Date: 2026-09-01. Architecture: unconditional CNN SongUNet. Dataset: CIFAR-10
+training split, 50,000 RGB images, decoded as `3 x 32 x 32` tensors and randomly
+horizontally flipped. Every arm resumed the same open-source 400,000-step
+MeanFlow checkpoint and post-trained for 12,000 steps with seeds 11, 12, and 13.
+Evaluation used one-step generation, sample seed 0, and 50,176 actual samples
+per run (50,000 requested).
+
+Losses are means of the last 20 logged updates, averaged across the three
+training seeds. Time is training wall time per seed.
+
+| Method | Main weight | Relax weight | Total loss | Main loss | Relax loss | Hours/seed | FID down | IS up |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| MeanFlow | 1 | 0 | 5.497599 | 5.497599 | 0 | 1.365 | 5.7847 | 8.8475 |
+| Bellman 1.0 | 1 | 0.125 | 5.498002 | 5.497459 | 0.000542 | 1.845 | 5.7972 | 8.8435 |
+| Bellman 2.0 | 1 | 5 | 5.527933 | 5.505476 | 0.022457 | 2.345 | 5.7258 | 8.8530 |
+| **Bellman 3.0** | **1** | **7.5** | **5.546128** | **5.512389** | **0.033739** | **3.005** | **5.6728** | **8.8584** |
+
+Bellman 1.0 lost to MeanFlow in FID on all three seeds (`+0.0126` mean paired
+delta). Bellman 2.0 won all three (`-0.0588`). Bellman 3.0 won all three against
+MeanFlow (`-0.1119`) and Bellman 2.0 (`-0.0531`). The nearly identical total
+losses do not explain image quality; target construction does. Bellman 1.0's
+complete recursive EMA rollout was nearly tied with the direct error and gave
+weak, moving supervision. Bellman 2.0's truth-anchored continuation and separate
+delayed edge fixed that structural defect. Bellman 3.0 further reduced split
+variance and stale-teacher bias.
+
+These results are step-matched, not compute-matched. Bellman 3.0 took about
+2.20 times MeanFlow's training wall time per step, so the quality gain should
+not be presented as free compute efficiency.
+
+![Matched seed-11 samples](samples/2026-09-01_seed11/comparison_4column.png)
+
+## Files
+
+- `meanflow/loss.py`: MeanFlow and all three Bellman objectives.
+- `meanflow/train.py`: shared SongUNet training loop, teacher lifecycle, loss,
+  weight, elapsed-time, and ETA logging.
+- `meanflow/evaluate.py`: one-step sampling and FID/IS evaluation.
+- `meanflow/tests/test_bellman_versions.py`: entry-wise, gradient-isolation, and
+  reproducible-midpoint tests.
+- `scripts/run_final_4arm_3seed.sh`: exact four-GPU study driver.
+- `results/2026-09-01_bellman_3/paired_summary.json`: complete per-seed evidence.
+- `results/2026-09-01_bellman_3/RESULTS.md`: compact interpretation and caveats.
+- `samples/2026-09-01_seed11/`: matched raw samples and comparison panel.
+
+## Test and run
 
 ```bash
 cd meanflow
@@ -51,41 +106,12 @@ pip install -r requirements.txt
 python -m unittest discover -s tests -v
 ```
 
-For a plain MeanFlow control, use the normal training command with
-`--no-drift-split --no-multilevel`. See [`meanflow/README.md`](meanflow/README.md)
-for CIFAR-10, ImageNet, OT, and experimental refinement options.
+The final launcher records the original server paths for auditability. Set
+`ROOT`, `PYTHON`, `TORCHRUN`, `DATA`, and `START` in the environment to use it
+elsewhere; it refuses to overwrite an existing run or evaluation directory.
 
-## Paper
+## Provenance
 
-The paper is titled **“Local Path Improvement Is Not Global Progress: Auditing
-Bellman Refinement in MeanFlow.”** It proves that:
-
-1. exact direct and split flow maps are factorizations of the same ODE flow;
-2. paired conditional endpoint regression targets a marginal-velocity Euler
-   map, not generally the finite-time marginal flow map; and
-3. hard minimum selection introduces winner's-curse bias.
-
-Open [`paper/main.tex`](paper/main.tex) with TeX Workshop, or compile with:
-
-```bash
-cd paper
-tectonic main.tex --keep-logs --keep-intermediates
-```
-
-The current PDF is [`paper/main.pdf`](paper/main.pdf). The source uses the
-official ICLR 2027 submission style and remains anonymous because
-`\iclrfinalcopy` is commented out.
-
-## Status and claim boundary
-
-Before submission, the result needs at least five matched seeds, FID-50k,
-precision/recall, a candidate-count ablation, a marginal-teacher endpoint
-control, and same-code comparisons against iMF and FlowConsist. The current
-Bellman reweighting code was written after the retained historical experiment
-and must not be credited with those results.
-
-## License and provenance
-
-The MeanFlow base is derived from `zhuyu-cs/MeanFlow`; see
-[`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) and source-file headers.
-In particular, `meanflow/unet.py` retains NVIDIA-derived non-commercial terms.
+The base objective derives from `zhuyu-cs/MeanFlow`; Bellman 2.0 follows
+UnicomAI ShortDF's three-model relaxation. See `THIRD_PARTY_NOTICES.md` and the
+license header in `meanflow/unet.py`.

@@ -6,11 +6,13 @@ __pycache__/
 .venv/
 venv/
 
-# Training data, checkpoints, and generated bulk artifacts
+# Training data, checkpoints, and generated bulk artifacts.  The small curated
+# comparison under samples/ is intentionally versioned.
 data/
 work_dir/
-samples/
 eval_*/
+meanflow/samples/
+scratch_samples/
 wandb/
 tensorboard/
 *.pt
@@ -27,6 +29,7 @@ tensorboard/
 *.fls
 *.fdb_latexmk
 *.log
+!results/**/*.log
 *.out
 *.synctex.gz
 

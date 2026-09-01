@@ -41,9 +41,7 @@ def main(args):
 
     # Load checkpoint
     checkpoint = torch.load(args.ckpt, map_location=f'cuda:{device}')
-    if isinstance(checkpoint, dict) and args.weights in checkpoint:
-        state_dict = checkpoint[args.weights]
-    elif args.weights == 'ema' and isinstance(checkpoint, dict) and 'ema' in checkpoint:
+    if 'ema' in checkpoint:
         state_dict = checkpoint['ema']
     else:
         state_dict = checkpoint
@@ -73,21 +71,9 @@ def main(args):
     samples_needed_this_gpu = int(total_samples // dist.get_world_size())
     assert samples_needed_this_gpu % n == 0, "samples_needed_this_gpu must be divisible by the per-GPU batch size"
     iterations = int(samples_needed_this_gpu // n)
-    existing_samples = 0
-    if args.reuse_existing_samples:
-        existing_samples = sum(
-            entry.is_file() and entry.name.endswith(".png")
-            for entry in os.scandir(img_folder)
-        )
-    reuse_samples = args.reuse_existing_samples and existing_samples >= total_samples
-    if rank == 0 and reuse_samples:
-        print(
-            f"Reusing {existing_samples} existing PNG samples "
-            f"(required: {total_samples})."
-        )
-    pbar = range(0 if reuse_samples else iterations)
+    pbar = range(iterations)
     pbar = tqdm(pbar) if rank == 0 else pbar
-    total = total_samples if reuse_samples else 0
+    total = 0
 
     for _ in pbar:
         # Sample noise at full resolution for CIFAR-10
@@ -149,7 +135,6 @@ def main(args):
             'num_samples': total_samples,
             'num_steps': args.num_steps,
             'checkpoint': args.ckpt,
-            'weights': args.weights,
         }
 
         metrics_file = os.path.join(eval_fid_dir, "metrics.json")
@@ -168,22 +153,11 @@ if __name__ == "__main__":
     # logging/saving:
     parser.add_argument("--ckpt", type=str, required=True, help="Path to a MeanFlow checkpoint.")
     parser.add_argument("--sample-dir", type=str, default="samples")
-    parser.add_argument(
-        "--weights",
-        choices=["ema", "model", "graph"],
-        default="ema",
-        help="Checkpoint weights to evaluate (default: ema)",
-    )
 
     # sampling
     parser.add_argument("--per-proc-batch-size", type=int, default=64)
     parser.add_argument("--num-fid-samples", type=int, default=50000)
     parser.add_argument("--num-steps", type=int, default=1, help="Number of sampling steps")
-    parser.add_argument(
-        "--reuse-existing-samples",
-        action="store_true",
-        help="Skip sampling when the output image folder already contains enough PNGs.",
-    )
 
     # Evaluation metrics
     parser.add_argument("--compute-metrics", action="store_true", help="Compute FID and IS after sampling")

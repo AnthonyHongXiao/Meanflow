@@ -1,22 +1,19 @@
 # Third-party notices
 
-ECMeanFlow combines files from two branches of
-https://github.com/zhuyu-cs/MeanFlow.
+This repository derives its MeanFlow objective and training structure from
+[zhuyu-cs/MeanFlow](https://github.com/zhuyu-cs/MeanFlow). The repository-level
+upstream MIT license is reproduced in `LICENSE`.
 
-- The repository-level upstream license is MIT and is reproduced in `LICENSE`.
-- `unet.py` contains NVIDIA-derived EDM model code whose source header states
-  Creative Commons Attribution-NonCommercial-ShareAlike 4.0. That file's
-  header and restrictions remain in force.
-- `sit.py` contains its own upstream attribution header.
+`meanflow/unet.py` is NVIDIA-derived EDM model code. Its source header states
+Creative Commons Attribution-NonCommercial-ShareAlike 4.0; that header and
+those restrictions remain in force.
 
-The new training and multilevel-loss code is intended for research use. This
-notice is a provenance record, not legal advice.
+The Bellman 2.0 construction follows the three-model shortest-path relaxation
+in [ShortDF](https://github.com/UnicomAI/ShortDF), specifically the public
+`functions/losses.py` design archived during the study at commit
+`a410b474dfed8ce2396f474889446ad9672b296f`. Bellman 1.0 and Bellman 3.0 are
+experimental MeanFlow adaptations described in this repository.
 
-## ICLR 2027 author template
-
-The files `paper/iclr2027_conference.sty`,
-`paper/iclr2027_conference.bst`, `paper/fancyhdr.sty`, and
-`paper/natbib.sty` were copied from the official ICLR 2027 style archive linked
-by the ICLR author guidelines. Only line endings and trailing whitespace were
-normalized. The embedded attribution and LaTeX Project Public License notices
-in those files remain in force.
+The generated CIFAR-10 samples are model outputs retained for comparison; the
+CIFAR-10 source images are not redistributed here. This notice is a provenance
+record, not legal advice.
