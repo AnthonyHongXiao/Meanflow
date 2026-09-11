@@ -1,19 +1,10 @@
 name: meanflow
 channels:
-  - pytorch
   - conda-forge
-  - nvidia
 dependencies:
-  - python=3.9
-  - pytorch
-  - pytorch-cuda
-  - matplotlib
-  - jupyter
-  - numpy
+  - python=3.11
   - pip
   - pip:
-    - ipykernel
-    - torchmetrics[image]
-    - torchvision
-    - tensorboard
-
+    # Run conda env create from the repository root. For an explicitly chosen
+    # CUDA wheel, use the virtualenv installation commands in RUN_4GPU.md.
+    - -r requirements-experiment.txt

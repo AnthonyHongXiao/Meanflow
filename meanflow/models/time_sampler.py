@@ -15,6 +15,11 @@ def sample_two_timesteps(args, num_samples: int, device: torch.device):
     elif args.tr_sampler == "v1":
         t, r = sample_two_timesteps_t_r_v1(args, num_samples, device=device)
         return t, r
+    elif args.tr_sampler == "uniform":
+        times = torch.rand(num_samples, 2, device=device).sort(dim=1).values
+        r, t = times[:, 0], times[:, 1]
+        r = torch.where(torch.rand(num_samples, device=device) < 1 - args.ratio, t, r)
+        return t, r
     else:
         raise ValueError(f"Unknown joint time sampler: {args.tr_sampler}")
     
@@ -57,5 +62,4 @@ def sample_two_timesteps_t_r_v1(args, num_samples: int, device: torch.device):
     r = torch.minimum(t, r)
 
     return t, r    
-
 

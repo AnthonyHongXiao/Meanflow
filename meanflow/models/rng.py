@@ -30,7 +30,8 @@ def train_step_with_rng_control(train_step_fn, model_without_ddp, step: int, bas
     seed = fold_in(base_seed, step, rank, "train_step")
     input_device = args[0].device if len(args) > 0 and torch.is_tensor(args[0]) else "cpu"
 
-    with torch.random.fork_rng(devices=[input_device], enabled=True):
+    devices = [input_device] if torch.device(input_device).type == "cuda" else []
+    with torch.random.fork_rng(devices=devices, enabled=True):
         torch.manual_seed(seed)
         if torch.cuda.is_available() and "cuda" in str(input_device):
             torch.cuda.manual_seed(seed)
@@ -44,7 +45,7 @@ def augment_with_rng_control(augment_pipe, samples, base_seed: int, steps: int):
     seed = fold_in(base_seed, steps, rank, "augment")
 
     # Use fork_rng to isolate the seed change
-    with torch.random.fork_rng(devices=[samples.device], enabled=True):
+    with torch.random.fork_rng(devices=[samples.device] if samples.is_cuda else [], enabled=True):
         torch.manual_seed(seed)
         if samples.is_cuda:
             torch.cuda.manual_seed(seed)
