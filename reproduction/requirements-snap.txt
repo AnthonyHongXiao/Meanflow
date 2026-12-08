@@ -1,0 +1,19 @@
+# Native AlphaFlow checkpoint and sampling adapters.
+hydra-core==1.3.2
+beartype==0.18.5
+loguru
+fvcore
+wandb>=0.18,<0.19
+GitPython
+setproctitle
+appdirs
+ftfy
+imageio
+imageio-ffmpeg
+av>=12,<17
+einops
+click
+requests
+tqdm
+regex
+protobuf

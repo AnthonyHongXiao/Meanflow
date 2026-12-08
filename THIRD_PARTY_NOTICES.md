@@ -17,3 +17,8 @@ experimental MeanFlow adaptations described in this repository.
 The generated CIFAR-10 samples are model outputs retained for comparison; the
 CIFAR-10 source images are not redistributed here. This notice is a provenance
 record, not legal advice.
+
+The November reproduction launcher downloads upstream Gsunshine and Snap Research
+code at pinned revisions. Their own license files apply to those checkouts. The
+weight manifest records the original distribution locations and SHA-256 values.
+The small ImageNet SiT and LMDB adapters retain the Zhu Yu MIT provenance.

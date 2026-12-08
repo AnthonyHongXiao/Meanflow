@@ -1,0 +1,35 @@
+{
+  "source": {
+    "zhu-l2": {"asset": "zhu_l2", "paper": {"1": 3.84}, "archived_uniform": {"1": 3.9631}},
+    "snap-xl2": {"asset": "snap_xl2", "paper": {"1": 3.43, "2": 2.93}, "archived_uniform": {"1": 3.6005, "2": 2.5850}, "release": {"1": 3.47, "2": 2.46}}
+  },
+  "arm1": {
+    "method": "bellmanflow_relax",
+    "parameterization": "velocity",
+    "learning_rate": 3e-6,
+    "bellman_weight": 0.1,
+    "num_classes": 1000,
+    "seed": 137,
+    "effective_batch_size": 256,
+    "adam_betas": [0.9, 0.95],
+    "ema_decay": 0.9999,
+    "max_grad_norm": 1,
+    "weighting": "adaptive",
+    "adaptive_p": 1,
+    "norm_eps": 0.001,
+    "time_mu": -0.4,
+    "time_sigma": 1,
+    "ratio_r_not_equal_t": 0.25,
+    "cfg_prob": 0.1,
+    "cfg_omega": 1,
+    "cfg_kappa": 0.5,
+    "cfg_min_t": 0,
+    "cfg_max_t": 1,
+    "relax_start_step": 750,
+    "relax_min_span": 0.02
+  },
+  "training_gates": [6000, 12000, 24000],
+  "uniform_nfe": [1, 2, 4, 6, 10],
+  "eval_samples": 50000,
+  "fid_reference": "adm_reference"
+}

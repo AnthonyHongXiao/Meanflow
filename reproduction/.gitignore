@@ -1,0 +1,6 @@
+/assets/
+/upstream/
+/runs/
+/data/
+__pycache__/
+.pytest_cache/

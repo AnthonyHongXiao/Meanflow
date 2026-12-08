@@ -10,6 +10,12 @@ evaluation folders, caches, obsolete drafts, and superseded experiment code.
 It retains the exact final source, launcher, summarizer, metrics, representative
 logs/arguments, tests, and a matched sample panel.
 
+## November Bellman experiments
+
+[Experiment handoff and runnable reproduction package](reproduction/EXPERIMENT_HANDOFF.md)
+cover the Gsunshine CIFAR-10 ablation, the ImageNet-256 L/2 and XL/2
+uniform comparisons, and the follow-up CoTJ study.
+
 ## Algorithms
 
 All methods preserve the original MeanFlow loss as `main_loss`. Let `z_t2r` be

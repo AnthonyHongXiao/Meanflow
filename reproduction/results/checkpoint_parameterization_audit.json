@@ -1,0 +1,11 @@
+{
+  "velocity_loss": 0.00042780773947015405,
+  "state_loss": 0.00042780773947015405,
+  "max_velocity_residual_delta": 6.127171218395233e-06,
+  "max_gradient_delta": 1.6443664208054543e-08,
+  "uniform_state_parity": {
+    "1": 0.0,
+    "2": 0.0,
+    "4": 0.0
+  }
+}

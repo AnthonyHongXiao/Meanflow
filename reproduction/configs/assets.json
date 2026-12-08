@@ -1,0 +1,42 @@
+{
+  "authors_cifar": {
+    "file": "cifar10_gsunshine_pytorch_v1.pth",
+    "drive_id": "1Ev9aZdt7hNVkOfaTQ7rrLAqs3jA_vnvj",
+    "sha256": "d8470251cd6a660db38c3725123413ed1d6d5cf9bb71793dde9e9262684029d3"
+  },
+  "zhu_l2": {
+    "file": "sit_l_2_meanflow_ema.pt",
+    "drive_id": "1N45A7dKGqHtrxRppUiyV4wWfLEzGPgE6",
+    "sha256": "3707da0abd6e747d450c4931f010e1cf58d3a38c7f15e2034c2451d8915ad828"
+  },
+  "zhu_b2": {
+    "file": "sit_b_2_meanflow_ema.pt",
+    "drive_id": "1EmVw--oazo84RDBxcEqYavI_Hmugbxsb",
+    "sha256": "11b0004b66f0b52b71a2631eb9a6e3d79bcde5a9fc6ed7b56b4f9dc4df63f302"
+  },
+  "snap_xl2": {
+    "file": "meanflow-XL-2-cfg.pt",
+    "url": "https://huggingface.co/snap-research/alphaflow/resolve/main/meanflow-XL-2-cfg.pt?download=true",
+    "sha256": "f112e13e238ff708c6846697f0dcde56e56efd666100dbd273266330593fb36d"
+  },
+  "snap_vae": {
+    "file": "sd_vae_ft_ema.pt",
+    "url": "https://huggingface.co/snap-research/alphaflow/resolve/main/sd_vae_ft_ema.pt?download=true",
+    "sha256": "ccf13c280afdc160674d77da72d91b9e35a4f9b9707f36da21274cb962cfd6bb"
+  },
+  "zhu_vae": {
+    "file": "sd-vae-ft-ema/diffusion_pytorch_model.safetensors",
+    "url": "https://huggingface.co/stabilityai/sd-vae-ft-ema/resolve/f04b2c4b98319346dad8c65879f680b1997b204a/diffusion_pytorch_model.safetensors",
+    "sha256": "32db726da04f06c1b6b14c0043ce115cc87a501482945c5add89a40d838fcb46"
+  },
+  "zhu_vae_config": {
+    "file": "sd-vae-ft-ema/config.json",
+    "url": "https://huggingface.co/stabilityai/sd-vae-ft-ema/resolve/f04b2c4b98319346dad8c65879f680b1997b204a/config.json",
+    "sha256": "92d3dfb746fca211a2c9e019e285f8597412211728dce3c5bcf4eda0f2d62e7e"
+  },
+  "adm_reference": {
+    "file": "adm_in256_stats.npz",
+    "url": "https://raw.githubusercontent.com/zhuyu-cs/MeanFlow/40a766689c8bccad61f2993ee6905630ac030ff3/fid_stats/adm_in256_stats.npz",
+    "sha256": "374aa549982adbfd595eaecc8a014eea6566156f8b227fc2d9052c0482bb4a2f"
+  }
+}

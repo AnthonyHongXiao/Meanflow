@@ -1,0 +1,18 @@
+{
+  "training_seed": 11,
+  "evaluation_seed": 0,
+  "steps": 1500,
+  "batch_size": 64,
+  "ema_decay": 0.999,
+  "adam_betas": [0.9, 0.95],
+  "min_span": 0.05,
+  "evaluation_batch_size": 128,
+  "evaluation_samples": 50000,
+  "nfe": [1, 2, 4],
+  "previous_lr_weight_pairs": [
+    [3e-7, 1], [5e-7, 0.1], [5e-7, 0.3],
+    [1e-6, 0.1], [1e-6, 0.3], [1e-6, 1], [1e-6, 3],
+    [3e-6, 0.1], [3e-6, 0.3], [3e-6, 1]
+  ],
+  "new_lr_weight_pairs": [[1e-6, 0.03], [3e-6, 3]]
+}
