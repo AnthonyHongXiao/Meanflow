@@ -1,0 +1,1700 @@
+{
+  "release_metrics": [
+    {
+      "arm": "source",
+      "nfe": 1,
+      "fid": 2.803755760192871,
+      "protocol": {
+        "seed": 0,
+        "generated_samples": 50000,
+        "real_samples": 50000,
+        "batch_size": 128,
+        "sampler": "uniform",
+        "reference": "CIFAR-10 train",
+        "checkpoint_sha256": "d8470251cd6a660db38c3725123413ed1d6d5cf9bb71793dde9e9262684029d3"
+      }
+    },
+    {
+      "arm": "source",
+      "nfe": 2,
+      "fid": 2.843857526779175,
+      "protocol": {
+        "seed": 0,
+        "generated_samples": 50000,
+        "real_samples": 50000,
+        "batch_size": 128,
+        "sampler": "uniform",
+        "reference": "CIFAR-10 train",
+        "checkpoint_sha256": "d8470251cd6a660db38c3725123413ed1d6d5cf9bb71793dde9e9262684029d3"
+      }
+    },
+    {
+      "arm": "source",
+      "nfe": 4,
+      "fid": 5.094875812530518,
+      "protocol": {
+        "seed": 0,
+        "generated_samples": 50000,
+        "real_samples": 50000,
+        "batch_size": 128,
+        "sampler": "uniform",
+        "reference": "CIFAR-10 train",
+        "checkpoint_sha256": "d8470251cd6a660db38c3725123413ed1d6d5cf9bb71793dde9e9262684029d3"
+      }
+    }
+  ],
+  "runs": [
+    {
+      "configuration": {
+        "lr": 0.000001,
+        "weight": 0,
+        "mode": "velocity",
+        "origin": "control",
+        "steps": 1500,
+        "seed": 11,
+        "batch_size": 64,
+        "ema_decay": 0.999,
+        "min_span": 0.05,
+        "source_sha256": "d8470251cd6a660db38c3725123413ed1d6d5cf9bb71793dde9e9262684029d3",
+        "workers": 3
+      },
+      "metrics": [
+        {
+          "arm": "meanflow_lr1e-06",
+          "nfe": 1,
+          "fid": 2.8391501903533936,
+          "protocol": {
+            "seed": 0,
+            "generated_samples": 50000,
+            "real_samples": 50000,
+            "batch_size": 128,
+            "sampler": "uniform",
+            "reference": "CIFAR-10 train",
+            "checkpoint_sha256": "4af500d3d05ea13bb80f37f538dbaa7cc5375b4a042a062f3896c09857ff14e5"
+          }
+        },
+        {
+          "arm": "meanflow_lr1e-06",
+          "nfe": 2,
+          "fid": 2.7135753631591797,
+          "protocol": {
+            "seed": 0,
+            "generated_samples": 50000,
+            "real_samples": 50000,
+            "batch_size": 128,
+            "sampler": "uniform",
+            "reference": "CIFAR-10 train",
+            "checkpoint_sha256": "4af500d3d05ea13bb80f37f538dbaa7cc5375b4a042a062f3896c09857ff14e5"
+          }
+        },
+        {
+          "arm": "meanflow_lr1e-06",
+          "nfe": 4,
+          "fid": 5.118927955627441,
+          "protocol": {
+            "seed": 0,
+            "generated_samples": 50000,
+            "real_samples": 50000,
+            "batch_size": 128,
+            "sampler": "uniform",
+            "reference": "CIFAR-10 train",
+            "checkpoint_sha256": "4af500d3d05ea13bb80f37f538dbaa7cc5375b4a042a062f3896c09857ff14e5"
+          }
+        }
+      ]
+    },
+    {
+      "configuration": {
+        "lr": 0.000003,
+        "weight": 0,
+        "mode": "velocity",
+        "origin": "control",
+        "steps": 1500,
+        "seed": 11,
+        "batch_size": 64,
+        "ema_decay": 0.999,
+        "min_span": 0.05,
+        "source_sha256": "d8470251cd6a660db38c3725123413ed1d6d5cf9bb71793dde9e9262684029d3",
+        "workers": 3
+      },
+      "metrics": [
+        {
+          "arm": "meanflow_lr3e-06",
+          "nfe": 1,
+          "fid": 2.9150402545928955,
+          "protocol": {
+            "seed": 0,
+            "generated_samples": 50000,
+            "real_samples": 50000,
+            "batch_size": 128,
+            "sampler": "uniform",
+            "reference": "CIFAR-10 train",
+            "checkpoint_sha256": "c4b1313e903022259e558160bed2e005b85a13d54a88fc7feae4bef9c0231e56"
+          }
+        },
+        {
+          "arm": "meanflow_lr3e-06",
+          "nfe": 2,
+          "fid": 2.7126007080078125,
+          "protocol": {
+            "seed": 0,
+            "generated_samples": 50000,
+            "real_samples": 50000,
+            "batch_size": 128,
+            "sampler": "uniform",
+            "reference": "CIFAR-10 train",
+            "checkpoint_sha256": "c4b1313e903022259e558160bed2e005b85a13d54a88fc7feae4bef9c0231e56"
+          }
+        },
+        {
+          "arm": "meanflow_lr3e-06",
+          "nfe": 4,
+          "fid": 5.350499629974365,
+          "protocol": {
+            "seed": 0,
+            "generated_samples": 50000,
+            "real_samples": 50000,
+            "batch_size": 128,
+            "sampler": "uniform",
+            "reference": "CIFAR-10 train",
+            "checkpoint_sha256": "c4b1313e903022259e558160bed2e005b85a13d54a88fc7feae4bef9c0231e56"
+          }
+        }
+      ]
+    },
+    {
+      "configuration": {
+        "lr": 3e-7,
+        "weight": 0,
+        "mode": "velocity",
+        "origin": "control",
+        "steps": 1500,
+        "seed": 11,
+        "batch_size": 64,
+        "ema_decay": 0.999,
+        "min_span": 0.05,
+        "source_sha256": "d8470251cd6a660db38c3725123413ed1d6d5cf9bb71793dde9e9262684029d3",
+        "workers": 3
+      },
+      "metrics": [
+        {
+          "arm": "meanflow_lr3e-07",
+          "nfe": 1,
+          "fid": 2.798172950744629,
+          "protocol": {
+            "seed": 0,
+            "generated_samples": 50000,
+            "real_samples": 50000,
+            "batch_size": 128,
+            "sampler": "uniform",
+            "reference": "CIFAR-10 train",
+            "checkpoint_sha256": "6b146d1e6b949b436ed5fd92e60d12c789aae4e6f8c7969669bfa6b430624c87"
+          }
+        },
+        {
+          "arm": "meanflow_lr3e-07",
+          "nfe": 2,
+          "fid": 2.7616026401519775,
+          "protocol": {
+            "seed": 0,
+            "generated_samples": 50000,
+            "real_samples": 50000,
+            "batch_size": 128,
+            "sampler": "uniform",
+            "reference": "CIFAR-10 train",
+            "checkpoint_sha256": "6b146d1e6b949b436ed5fd92e60d12c789aae4e6f8c7969669bfa6b430624c87"
+          }
+        },
+        {
+          "arm": "meanflow_lr3e-07",
+          "nfe": 4,
+          "fid": 5.055513858795166,
+          "protocol": {
+            "seed": 0,
+            "generated_samples": 50000,
+            "real_samples": 50000,
+            "batch_size": 128,
+            "sampler": "uniform",
+            "reference": "CIFAR-10 train",
+            "checkpoint_sha256": "6b146d1e6b949b436ed5fd92e60d12c789aae4e6f8c7969669bfa6b430624c87"
+          }
+        }
+      ]
+    },
+    {
+      "configuration": {
+        "lr": 5e-7,
+        "weight": 0,
+        "mode": "velocity",
+        "origin": "control",
+        "steps": 1500,
+        "seed": 11,
+        "batch_size": 64,
+        "ema_decay": 0.999,
+        "min_span": 0.05,
+        "source_sha256": "d8470251cd6a660db38c3725123413ed1d6d5cf9bb71793dde9e9262684029d3",
+        "workers": 3
+      },
+      "metrics": [
+        {
+          "arm": "meanflow_lr5e-07",
+          "nfe": 1,
+          "fid": 2.809532403945923,
+          "protocol": {
+            "seed": 0,
+            "generated_samples": 50000,
+            "real_samples": 50000,
+            "batch_size": 128,
+            "sampler": "uniform",
+            "reference": "CIFAR-10 train",
+            "checkpoint_sha256": "4395db5516c59acf8a4f3e3389e6bf3ca9ae1dc52be4b68aa0aa9bf14ef64706"
+          }
+        },
+        {
+          "arm": "meanflow_lr5e-07",
+          "nfe": 2,
+          "fid": 2.736053705215454,
+          "protocol": {
+            "seed": 0,
+            "generated_samples": 50000,
+            "real_samples": 50000,
+            "batch_size": 128,
+            "sampler": "uniform",
+            "reference": "CIFAR-10 train",
+            "checkpoint_sha256": "4395db5516c59acf8a4f3e3389e6bf3ca9ae1dc52be4b68aa0aa9bf14ef64706"
+          }
+        },
+        {
+          "arm": "meanflow_lr5e-07",
+          "nfe": 4,
+          "fid": 5.056670188903809,
+          "protocol": {
+            "seed": 0,
+            "generated_samples": 50000,
+            "real_samples": 50000,
+            "batch_size": 128,
+            "sampler": "uniform",
+            "reference": "CIFAR-10 train",
+            "checkpoint_sha256": "4395db5516c59acf8a4f3e3389e6bf3ca9ae1dc52be4b68aa0aa9bf14ef64706"
+          }
+        }
+      ]
+    },
+    {
+      "configuration": {
+        "lr": 0.000001,
+        "weight": 0.03,
+        "mode": "velocity",
+        "origin": "new",
+        "steps": 1500,
+        "seed": 11,
+        "batch_size": 64,
+        "ema_decay": 0.999,
+        "min_span": 0.05,
+        "source_sha256": "d8470251cd6a660db38c3725123413ed1d6d5cf9bb71793dde9e9262684029d3",
+        "workers": 3
+      },
+      "metrics": [
+        {
+          "arm": "velocity_lr1e-06_w0.03",
+          "nfe": 1,
+          "fid": 2.838735342025757,
+          "protocol": {
+            "seed": 0,
+            "generated_samples": 50000,
+            "real_samples": 50000,
+            "batch_size": 128,
+            "sampler": "uniform",
+            "reference": "CIFAR-10 train",
+            "checkpoint_sha256": "c9a280ec7c2130cb38af5ff34e767b2e7d9548e20be4bd20bf07b60a77343489"
+          }
+        },
+        {
+          "arm": "velocity_lr1e-06_w0.03",
+          "nfe": 2,
+          "fid": 2.714053153991699,
+          "protocol": {
+            "seed": 0,
+            "generated_samples": 50000,
+            "real_samples": 50000,
+            "batch_size": 128,
+            "sampler": "uniform",
+            "reference": "CIFAR-10 train",
+            "checkpoint_sha256": "c9a280ec7c2130cb38af5ff34e767b2e7d9548e20be4bd20bf07b60a77343489"
+          }
+        },
+        {
+          "arm": "velocity_lr1e-06_w0.03",
+          "nfe": 4,
+          "fid": 5.118861198425293,
+          "protocol": {
+            "seed": 0,
+            "generated_samples": 50000,
+            "real_samples": 50000,
+            "batch_size": 128,
+            "sampler": "uniform",
+            "reference": "CIFAR-10 train",
+            "checkpoint_sha256": "c9a280ec7c2130cb38af5ff34e767b2e7d9548e20be4bd20bf07b60a77343489"
+          }
+        }
+      ]
+    },
+    {
+      "configuration": {
+        "lr": 0.000001,
+        "weight": 0.1,
+        "mode": "velocity",
+        "origin": "previous",
+        "steps": 1500,
+        "seed": 11,
+        "batch_size": 64,
+        "ema_decay": 0.999,
+        "min_span": 0.05,
+        "source_sha256": "d8470251cd6a660db38c3725123413ed1d6d5cf9bb71793dde9e9262684029d3",
+        "workers": 3
+      },
+      "metrics": [
+        {
+          "arm": "velocity_lr1e-06_w0.1",
+          "nfe": 1,
+          "fid": 2.840247631072998,
+          "protocol": {
+            "seed": 0,
+            "generated_samples": 50000,
+            "real_samples": 50000,
+            "batch_size": 128,
+            "sampler": "uniform",
+            "reference": "CIFAR-10 train",
+            "checkpoint_sha256": "1ed479d3cfff6d2496c46a08467a39851438afdcd97704c00d26621e20d7f5fa"
+          }
+        },
+        {
+          "arm": "velocity_lr1e-06_w0.1",
+          "nfe": 2,
+          "fid": 2.714433431625366,
+          "protocol": {
+            "seed": 0,
+            "generated_samples": 50000,
+            "real_samples": 50000,
+            "batch_size": 128,
+            "sampler": "uniform",
+            "reference": "CIFAR-10 train",
+            "checkpoint_sha256": "1ed479d3cfff6d2496c46a08467a39851438afdcd97704c00d26621e20d7f5fa"
+          }
+        },
+        {
+          "arm": "velocity_lr1e-06_w0.1",
+          "nfe": 4,
+          "fid": 5.120686054229736,
+          "protocol": {
+            "seed": 0,
+            "generated_samples": 50000,
+            "real_samples": 50000,
+            "batch_size": 128,
+            "sampler": "uniform",
+            "reference": "CIFAR-10 train",
+            "checkpoint_sha256": "1ed479d3cfff6d2496c46a08467a39851438afdcd97704c00d26621e20d7f5fa"
+          }
+        }
+      ]
+    },
+    {
+      "configuration": {
+        "lr": 0.000001,
+        "weight": 0.3,
+        "mode": "velocity",
+        "origin": "previous",
+        "steps": 1500,
+        "seed": 11,
+        "batch_size": 64,
+        "ema_decay": 0.999,
+        "min_span": 0.05,
+        "source_sha256": "d8470251cd6a660db38c3725123413ed1d6d5cf9bb71793dde9e9262684029d3",
+        "workers": 3
+      },
+      "metrics": [
+        {
+          "arm": "velocity_lr1e-06_w0.3",
+          "nfe": 1,
+          "fid": 2.8423898220062256,
+          "protocol": {
+            "seed": 0,
+            "generated_samples": 50000,
+            "real_samples": 50000,
+            "batch_size": 128,
+            "sampler": "uniform",
+            "reference": "CIFAR-10 train",
+            "checkpoint_sha256": "c2acc3c8dd1a216c7a1df7395157f967df8fa6dd4ce7984903ef09c72009bd5c"
+          }
+        },
+        {
+          "arm": "velocity_lr1e-06_w0.3",
+          "nfe": 2,
+          "fid": 2.7156426906585693,
+          "protocol": {
+            "seed": 0,
+            "generated_samples": 50000,
+            "real_samples": 50000,
+            "batch_size": 128,
+            "sampler": "uniform",
+            "reference": "CIFAR-10 train",
+            "checkpoint_sha256": "c2acc3c8dd1a216c7a1df7395157f967df8fa6dd4ce7984903ef09c72009bd5c"
+          }
+        },
+        {
+          "arm": "velocity_lr1e-06_w0.3",
+          "nfe": 4,
+          "fid": 5.127931594848633,
+          "protocol": {
+            "seed": 0,
+            "generated_samples": 50000,
+            "real_samples": 50000,
+            "batch_size": 128,
+            "sampler": "uniform",
+            "reference": "CIFAR-10 train",
+            "checkpoint_sha256": "c2acc3c8dd1a216c7a1df7395157f967df8fa6dd4ce7984903ef09c72009bd5c"
+          }
+        }
+      ]
+    },
+    {
+      "configuration": {
+        "lr": 0.000001,
+        "weight": 1,
+        "mode": "velocity",
+        "origin": "previous",
+        "steps": 1500,
+        "seed": 11,
+        "batch_size": 64,
+        "ema_decay": 0.999,
+        "min_span": 0.05,
+        "source_sha256": "d8470251cd6a660db38c3725123413ed1d6d5cf9bb71793dde9e9262684029d3",
+        "workers": 3
+      },
+      "metrics": [
+        {
+          "arm": "velocity_lr1e-06_w1",
+          "nfe": 1,
+          "fid": 2.8495917320251465,
+          "protocol": {
+            "seed": 0,
+            "generated_samples": 50000,
+            "real_samples": 50000,
+            "batch_size": 128,
+            "sampler": "uniform",
+            "reference": "CIFAR-10 train",
+            "checkpoint_sha256": "0217cb9526d3de1d8b49be84e4f272df9e552a550eaa2b819e5ae2db85e34a87"
+          }
+        },
+        {
+          "arm": "velocity_lr1e-06_w1",
+          "nfe": 2,
+          "fid": 2.7210066318511963,
+          "protocol": {
+            "seed": 0,
+            "generated_samples": 50000,
+            "real_samples": 50000,
+            "batch_size": 128,
+            "sampler": "uniform",
+            "reference": "CIFAR-10 train",
+            "checkpoint_sha256": "0217cb9526d3de1d8b49be84e4f272df9e552a550eaa2b819e5ae2db85e34a87"
+          }
+        },
+        {
+          "arm": "velocity_lr1e-06_w1",
+          "nfe": 4,
+          "fid": 5.154544830322266,
+          "protocol": {
+            "seed": 0,
+            "generated_samples": 50000,
+            "real_samples": 50000,
+            "batch_size": 128,
+            "sampler": "uniform",
+            "reference": "CIFAR-10 train",
+            "checkpoint_sha256": "0217cb9526d3de1d8b49be84e4f272df9e552a550eaa2b819e5ae2db85e34a87"
+          }
+        }
+      ]
+    },
+    {
+      "configuration": {
+        "lr": 0.000001,
+        "weight": 3,
+        "mode": "velocity",
+        "origin": "previous",
+        "steps": 1500,
+        "seed": 11,
+        "batch_size": 64,
+        "ema_decay": 0.999,
+        "min_span": 0.05,
+        "source_sha256": "d8470251cd6a660db38c3725123413ed1d6d5cf9bb71793dde9e9262684029d3",
+        "workers": 3
+      },
+      "metrics": [
+        {
+          "arm": "velocity_lr1e-06_w3",
+          "nfe": 1,
+          "fid": 2.8724722862243652,
+          "protocol": {
+            "seed": 0,
+            "generated_samples": 50000,
+            "real_samples": 50000,
+            "batch_size": 128,
+            "sampler": "uniform",
+            "reference": "CIFAR-10 train",
+            "checkpoint_sha256": "03fa0598ab9c81e492a90800a3c75d4787742a77a13834b9fa8572ff8a12fb60"
+          }
+        },
+        {
+          "arm": "velocity_lr1e-06_w3",
+          "nfe": 2,
+          "fid": 2.7399847507476807,
+          "protocol": {
+            "seed": 0,
+            "generated_samples": 50000,
+            "real_samples": 50000,
+            "batch_size": 128,
+            "sampler": "uniform",
+            "reference": "CIFAR-10 train",
+            "checkpoint_sha256": "03fa0598ab9c81e492a90800a3c75d4787742a77a13834b9fa8572ff8a12fb60"
+          }
+        },
+        {
+          "arm": "velocity_lr1e-06_w3",
+          "nfe": 4,
+          "fid": 5.256359100341797,
+          "protocol": {
+            "seed": 0,
+            "generated_samples": 50000,
+            "real_samples": 50000,
+            "batch_size": 128,
+            "sampler": "uniform",
+            "reference": "CIFAR-10 train",
+            "checkpoint_sha256": "03fa0598ab9c81e492a90800a3c75d4787742a77a13834b9fa8572ff8a12fb60"
+          }
+        }
+      ]
+    },
+    {
+      "configuration": {
+        "lr": 0.000003,
+        "weight": 0.1,
+        "mode": "velocity",
+        "origin": "previous",
+        "steps": 1500,
+        "seed": 11,
+        "batch_size": 64,
+        "ema_decay": 0.999,
+        "min_span": 0.05,
+        "source_sha256": "d8470251cd6a660db38c3725123413ed1d6d5cf9bb71793dde9e9262684029d3",
+        "workers": 3
+      },
+      "metrics": [
+        {
+          "arm": "velocity_lr3e-06_w0.1",
+          "nfe": 1,
+          "fid": 2.917227268218994,
+          "protocol": {
+            "seed": 0,
+            "generated_samples": 50000,
+            "real_samples": 50000,
+            "batch_size": 128,
+            "sampler": "uniform",
+            "reference": "CIFAR-10 train",
+            "checkpoint_sha256": "e55c986e4b4da9863ef1ff4b24ce8741bad90e984616e64dab68547b71a64b57"
+          }
+        },
+        {
+          "arm": "velocity_lr3e-06_w0.1",
+          "nfe": 2,
+          "fid": 2.713543176651001,
+          "protocol": {
+            "seed": 0,
+            "generated_samples": 50000,
+            "real_samples": 50000,
+            "batch_size": 128,
+            "sampler": "uniform",
+            "reference": "CIFAR-10 train",
+            "checkpoint_sha256": "e55c986e4b4da9863ef1ff4b24ce8741bad90e984616e64dab68547b71a64b57"
+          }
+        },
+        {
+          "arm": "velocity_lr3e-06_w0.1",
+          "nfe": 4,
+          "fid": 5.352731704711914,
+          "protocol": {
+            "seed": 0,
+            "generated_samples": 50000,
+            "real_samples": 50000,
+            "batch_size": 128,
+            "sampler": "uniform",
+            "reference": "CIFAR-10 train",
+            "checkpoint_sha256": "e55c986e4b4da9863ef1ff4b24ce8741bad90e984616e64dab68547b71a64b57"
+          }
+        }
+      ]
+    },
+    {
+      "configuration": {
+        "lr": 0.000003,
+        "weight": 0.3,
+        "mode": "velocity",
+        "origin": "previous",
+        "steps": 1500,
+        "seed": 11,
+        "batch_size": 64,
+        "ema_decay": 0.999,
+        "min_span": 0.05,
+        "source_sha256": "d8470251cd6a660db38c3725123413ed1d6d5cf9bb71793dde9e9262684029d3",
+        "workers": 3
+      },
+      "metrics": [
+        {
+          "arm": "velocity_lr3e-06_w0.3",
+          "nfe": 1,
+          "fid": 2.921623468399048,
+          "protocol": {
+            "seed": 0,
+            "generated_samples": 50000,
+            "real_samples": 50000,
+            "batch_size": 128,
+            "sampler": "uniform",
+            "reference": "CIFAR-10 train",
+            "checkpoint_sha256": "1609af5f0b3b00db6a8c70f1d1c084da20107e2ad93f2bd279406a0b3e5ebc4a"
+          }
+        },
+        {
+          "arm": "velocity_lr3e-06_w0.3",
+          "nfe": 2,
+          "fid": 2.7160744667053223,
+          "protocol": {
+            "seed": 0,
+            "generated_samples": 50000,
+            "real_samples": 50000,
+            "batch_size": 128,
+            "sampler": "uniform",
+            "reference": "CIFAR-10 train",
+            "checkpoint_sha256": "1609af5f0b3b00db6a8c70f1d1c084da20107e2ad93f2bd279406a0b3e5ebc4a"
+          }
+        },
+        {
+          "arm": "velocity_lr3e-06_w0.3",
+          "nfe": 4,
+          "fid": 5.368834495544434,
+          "protocol": {
+            "seed": 0,
+            "generated_samples": 50000,
+            "real_samples": 50000,
+            "batch_size": 128,
+            "sampler": "uniform",
+            "reference": "CIFAR-10 train",
+            "checkpoint_sha256": "1609af5f0b3b00db6a8c70f1d1c084da20107e2ad93f2bd279406a0b3e5ebc4a"
+          }
+        }
+      ]
+    },
+    {
+      "configuration": {
+        "lr": 0.000003,
+        "weight": 1,
+        "mode": "velocity",
+        "origin": "previous",
+        "steps": 1500,
+        "seed": 11,
+        "batch_size": 64,
+        "ema_decay": 0.999,
+        "min_span": 0.05,
+        "source_sha256": "d8470251cd6a660db38c3725123413ed1d6d5cf9bb71793dde9e9262684029d3",
+        "workers": 3
+      },
+      "metrics": [
+        {
+          "arm": "velocity_lr3e-06_w1",
+          "nfe": 1,
+          "fid": 2.937122106552124,
+          "protocol": {
+            "seed": 0,
+            "generated_samples": 50000,
+            "real_samples": 50000,
+            "batch_size": 128,
+            "sampler": "uniform",
+            "reference": "CIFAR-10 train",
+            "checkpoint_sha256": "0a4aa542b12a841291288381d97c6a83c663cc25ada0d226d0d952d6d06af05b"
+          }
+        },
+        {
+          "arm": "velocity_lr3e-06_w1",
+          "nfe": 2,
+          "fid": 2.7262394428253174,
+          "protocol": {
+            "seed": 0,
+            "generated_samples": 50000,
+            "real_samples": 50000,
+            "batch_size": 128,
+            "sampler": "uniform",
+            "reference": "CIFAR-10 train",
+            "checkpoint_sha256": "0a4aa542b12a841291288381d97c6a83c663cc25ada0d226d0d952d6d06af05b"
+          }
+        },
+        {
+          "arm": "velocity_lr3e-06_w1",
+          "nfe": 4,
+          "fid": 5.414836406707764,
+          "protocol": {
+            "seed": 0,
+            "generated_samples": 50000,
+            "real_samples": 50000,
+            "batch_size": 128,
+            "sampler": "uniform",
+            "reference": "CIFAR-10 train",
+            "checkpoint_sha256": "0a4aa542b12a841291288381d97c6a83c663cc25ada0d226d0d952d6d06af05b"
+          }
+        }
+      ]
+    },
+    {
+      "configuration": {
+        "lr": 0.000003,
+        "weight": 3,
+        "mode": "velocity",
+        "origin": "new",
+        "steps": 1500,
+        "seed": 11,
+        "batch_size": 64,
+        "ema_decay": 0.999,
+        "min_span": 0.05,
+        "source_sha256": "d8470251cd6a660db38c3725123413ed1d6d5cf9bb71793dde9e9262684029d3",
+        "workers": 3
+      },
+      "metrics": [
+        {
+          "arm": "velocity_lr3e-06_w3",
+          "nfe": 1,
+          "fid": 2.9928975105285645,
+          "protocol": {
+            "seed": 0,
+            "generated_samples": 50000,
+            "real_samples": 50000,
+            "batch_size": 128,
+            "sampler": "uniform",
+            "reference": "CIFAR-10 train",
+            "checkpoint_sha256": "3b2e4e5f14da6acd54279057d56fdfeddaa6b06b5d047e4699481d71e3b6f7df"
+          }
+        },
+        {
+          "arm": "velocity_lr3e-06_w3",
+          "nfe": 2,
+          "fid": 2.7661616802215576,
+          "protocol": {
+            "seed": 0,
+            "generated_samples": 50000,
+            "real_samples": 50000,
+            "batch_size": 128,
+            "sampler": "uniform",
+            "reference": "CIFAR-10 train",
+            "checkpoint_sha256": "3b2e4e5f14da6acd54279057d56fdfeddaa6b06b5d047e4699481d71e3b6f7df"
+          }
+        },
+        {
+          "arm": "velocity_lr3e-06_w3",
+          "nfe": 4,
+          "fid": 5.600167274475098,
+          "protocol": {
+            "seed": 0,
+            "generated_samples": 50000,
+            "real_samples": 50000,
+            "batch_size": 128,
+            "sampler": "uniform",
+            "reference": "CIFAR-10 train",
+            "checkpoint_sha256": "3b2e4e5f14da6acd54279057d56fdfeddaa6b06b5d047e4699481d71e3b6f7df"
+          }
+        }
+      ]
+    },
+    {
+      "configuration": {
+        "lr": 3e-7,
+        "weight": 1,
+        "mode": "velocity",
+        "origin": "previous",
+        "steps": 1500,
+        "seed": 11,
+        "batch_size": 64,
+        "ema_decay": 0.999,
+        "min_span": 0.05,
+        "source_sha256": "d8470251cd6a660db38c3725123413ed1d6d5cf9bb71793dde9e9262684029d3",
+        "workers": 3
+      },
+      "metrics": [
+        {
+          "arm": "velocity_lr3e-07_w1",
+          "nfe": 1,
+          "fid": 2.8003461360931396,
+          "protocol": {
+            "seed": 0,
+            "generated_samples": 50000,
+            "real_samples": 50000,
+            "batch_size": 128,
+            "sampler": "uniform",
+            "reference": "CIFAR-10 train",
+            "checkpoint_sha256": "f9d7df56c0d0f53a62866046118afe97a87c472656dff2f2b313d917b4c3e62d"
+          }
+        },
+        {
+          "arm": "velocity_lr3e-07_w1",
+          "nfe": 2,
+          "fid": 2.764148473739624,
+          "protocol": {
+            "seed": 0,
+            "generated_samples": 50000,
+            "real_samples": 50000,
+            "batch_size": 128,
+            "sampler": "uniform",
+            "reference": "CIFAR-10 train",
+            "checkpoint_sha256": "f9d7df56c0d0f53a62866046118afe97a87c472656dff2f2b313d917b4c3e62d"
+          }
+        },
+        {
+          "arm": "velocity_lr3e-07_w1",
+          "nfe": 4,
+          "fid": 5.076409339904785,
+          "protocol": {
+            "seed": 0,
+            "generated_samples": 50000,
+            "real_samples": 50000,
+            "batch_size": 128,
+            "sampler": "uniform",
+            "reference": "CIFAR-10 train",
+            "checkpoint_sha256": "f9d7df56c0d0f53a62866046118afe97a87c472656dff2f2b313d917b4c3e62d"
+          }
+        }
+      ]
+    },
+    {
+      "configuration": {
+        "lr": 5e-7,
+        "weight": 0.1,
+        "mode": "velocity",
+        "origin": "previous",
+        "steps": 1500,
+        "seed": 11,
+        "batch_size": 64,
+        "ema_decay": 0.999,
+        "min_span": 0.05,
+        "source_sha256": "d8470251cd6a660db38c3725123413ed1d6d5cf9bb71793dde9e9262684029d3",
+        "workers": 3
+      },
+      "metrics": [
+        {
+          "arm": "velocity_lr5e-07_w0.1",
+          "nfe": 1,
+          "fid": 2.809830904006958,
+          "protocol": {
+            "seed": 0,
+            "generated_samples": 50000,
+            "real_samples": 50000,
+            "batch_size": 128,
+            "sampler": "uniform",
+            "reference": "CIFAR-10 train",
+            "checkpoint_sha256": "f2056accb62288529c7b9570326b988163379774e26c3f11b4119517dc6ae294"
+          }
+        },
+        {
+          "arm": "velocity_lr5e-07_w0.1",
+          "nfe": 2,
+          "fid": 2.736513376235962,
+          "protocol": {
+            "seed": 0,
+            "generated_samples": 50000,
+            "real_samples": 50000,
+            "batch_size": 128,
+            "sampler": "uniform",
+            "reference": "CIFAR-10 train",
+            "checkpoint_sha256": "f2056accb62288529c7b9570326b988163379774e26c3f11b4119517dc6ae294"
+          }
+        },
+        {
+          "arm": "velocity_lr5e-07_w0.1",
+          "nfe": 4,
+          "fid": 5.056748390197754,
+          "protocol": {
+            "seed": 0,
+            "generated_samples": 50000,
+            "real_samples": 50000,
+            "batch_size": 128,
+            "sampler": "uniform",
+            "reference": "CIFAR-10 train",
+            "checkpoint_sha256": "f2056accb62288529c7b9570326b988163379774e26c3f11b4119517dc6ae294"
+          }
+        }
+      ]
+    },
+    {
+      "configuration": {
+        "lr": 5e-7,
+        "weight": 0.3,
+        "mode": "velocity",
+        "origin": "previous",
+        "steps": 1500,
+        "seed": 11,
+        "batch_size": 64,
+        "ema_decay": 0.999,
+        "min_span": 0.05,
+        "source_sha256": "d8470251cd6a660db38c3725123413ed1d6d5cf9bb71793dde9e9262684029d3",
+        "workers": 3
+      },
+      "metrics": [
+        {
+          "arm": "velocity_lr5e-07_w0.3",
+          "nfe": 1,
+          "fid": 2.810877799987793,
+          "protocol": {
+            "seed": 0,
+            "generated_samples": 50000,
+            "real_samples": 50000,
+            "batch_size": 128,
+            "sampler": "uniform",
+            "reference": "CIFAR-10 train",
+            "checkpoint_sha256": "5981ffd658b36f7ad8639c3a1ffdfe87bf60c09bcb672ecedb72d98a5b48e186"
+          }
+        },
+        {
+          "arm": "velocity_lr5e-07_w0.3",
+          "nfe": 2,
+          "fid": 2.7384371757507324,
+          "protocol": {
+            "seed": 0,
+            "generated_samples": 50000,
+            "real_samples": 50000,
+            "batch_size": 128,
+            "sampler": "uniform",
+            "reference": "CIFAR-10 train",
+            "checkpoint_sha256": "5981ffd658b36f7ad8639c3a1ffdfe87bf60c09bcb672ecedb72d98a5b48e186"
+          }
+        },
+        {
+          "arm": "velocity_lr5e-07_w0.3",
+          "nfe": 4,
+          "fid": 5.0650634765625,
+          "protocol": {
+            "seed": 0,
+            "generated_samples": 50000,
+            "real_samples": 50000,
+            "batch_size": 128,
+            "sampler": "uniform",
+            "reference": "CIFAR-10 train",
+            "checkpoint_sha256": "5981ffd658b36f7ad8639c3a1ffdfe87bf60c09bcb672ecedb72d98a5b48e186"
+          }
+        }
+      ]
+    },
+    {
+      "configuration": {
+        "lr": 0.000001,
+        "weight": 0.03,
+        "mode": "x_t",
+        "origin": "new",
+        "steps": 1500,
+        "seed": 11,
+        "batch_size": 64,
+        "ema_decay": 0.999,
+        "min_span": 0.05,
+        "source_sha256": "d8470251cd6a660db38c3725123413ed1d6d5cf9bb71793dde9e9262684029d3",
+        "workers": 3
+      },
+      "metrics": [
+        {
+          "arm": "x_t_lr1e-06_w0.03",
+          "nfe": 1,
+          "fid": 2.8393073081970215,
+          "protocol": {
+            "seed": 0,
+            "generated_samples": 50000,
+            "real_samples": 50000,
+            "batch_size": 128,
+            "sampler": "uniform",
+            "reference": "CIFAR-10 train",
+            "checkpoint_sha256": "02f6f0683f5303fcef158f1d40a5e1912b7de915810287b910cb302518b87371"
+          }
+        },
+        {
+          "arm": "x_t_lr1e-06_w0.03",
+          "nfe": 2,
+          "fid": 2.7142367362976074,
+          "protocol": {
+            "seed": 0,
+            "generated_samples": 50000,
+            "real_samples": 50000,
+            "batch_size": 128,
+            "sampler": "uniform",
+            "reference": "CIFAR-10 train",
+            "checkpoint_sha256": "02f6f0683f5303fcef158f1d40a5e1912b7de915810287b910cb302518b87371"
+          }
+        },
+        {
+          "arm": "x_t_lr1e-06_w0.03",
+          "nfe": 4,
+          "fid": 5.118739128112793,
+          "protocol": {
+            "seed": 0,
+            "generated_samples": 50000,
+            "real_samples": 50000,
+            "batch_size": 128,
+            "sampler": "uniform",
+            "reference": "CIFAR-10 train",
+            "checkpoint_sha256": "02f6f0683f5303fcef158f1d40a5e1912b7de915810287b910cb302518b87371"
+          }
+        }
+      ]
+    },
+    {
+      "configuration": {
+        "lr": 0.000001,
+        "weight": 0.1,
+        "mode": "x_t",
+        "origin": "previous",
+        "steps": 1500,
+        "seed": 11,
+        "batch_size": 64,
+        "ema_decay": 0.999,
+        "min_span": 0.05,
+        "source_sha256": "d8470251cd6a660db38c3725123413ed1d6d5cf9bb71793dde9e9262684029d3",
+        "workers": 3
+      },
+      "metrics": [
+        {
+          "arm": "x_t_lr1e-06_w0.1",
+          "nfe": 1,
+          "fid": 2.840595006942749,
+          "protocol": {
+            "seed": 0,
+            "generated_samples": 50000,
+            "real_samples": 50000,
+            "batch_size": 128,
+            "sampler": "uniform",
+            "reference": "CIFAR-10 train",
+            "checkpoint_sha256": "d3013ebecabe22adb5c9f94e5b544389e8920949fa3c9afed858966ebab8b5f8"
+          }
+        },
+        {
+          "arm": "x_t_lr1e-06_w0.1",
+          "nfe": 2,
+          "fid": 2.714323043823242,
+          "protocol": {
+            "seed": 0,
+            "generated_samples": 50000,
+            "real_samples": 50000,
+            "batch_size": 128,
+            "sampler": "uniform",
+            "reference": "CIFAR-10 train",
+            "checkpoint_sha256": "d3013ebecabe22adb5c9f94e5b544389e8920949fa3c9afed858966ebab8b5f8"
+          }
+        },
+        {
+          "arm": "x_t_lr1e-06_w0.1",
+          "nfe": 4,
+          "fid": 5.1204681396484375,
+          "protocol": {
+            "seed": 0,
+            "generated_samples": 50000,
+            "real_samples": 50000,
+            "batch_size": 128,
+            "sampler": "uniform",
+            "reference": "CIFAR-10 train",
+            "checkpoint_sha256": "d3013ebecabe22adb5c9f94e5b544389e8920949fa3c9afed858966ebab8b5f8"
+          }
+        }
+      ]
+    },
+    {
+      "configuration": {
+        "lr": 0.000001,
+        "weight": 0.3,
+        "mode": "x_t",
+        "origin": "previous",
+        "steps": 1500,
+        "seed": 11,
+        "batch_size": 64,
+        "ema_decay": 0.999,
+        "min_span": 0.05,
+        "source_sha256": "d8470251cd6a660db38c3725123413ed1d6d5cf9bb71793dde9e9262684029d3",
+        "workers": 3
+      },
+      "metrics": [
+        {
+          "arm": "x_t_lr1e-06_w0.3",
+          "nfe": 1,
+          "fid": 2.8423476219177246,
+          "protocol": {
+            "seed": 0,
+            "generated_samples": 50000,
+            "real_samples": 50000,
+            "batch_size": 128,
+            "sampler": "uniform",
+            "reference": "CIFAR-10 train",
+            "checkpoint_sha256": "c8fb0cc999b04272bf114d831a8da57440f9a36e4a2674309afd75d306a97339"
+          }
+        },
+        {
+          "arm": "x_t_lr1e-06_w0.3",
+          "nfe": 2,
+          "fid": 2.715876340866089,
+          "protocol": {
+            "seed": 0,
+            "generated_samples": 50000,
+            "real_samples": 50000,
+            "batch_size": 128,
+            "sampler": "uniform",
+            "reference": "CIFAR-10 train",
+            "checkpoint_sha256": "c8fb0cc999b04272bf114d831a8da57440f9a36e4a2674309afd75d306a97339"
+          }
+        },
+        {
+          "arm": "x_t_lr1e-06_w0.3",
+          "nfe": 4,
+          "fid": 5.128599643707275,
+          "protocol": {
+            "seed": 0,
+            "generated_samples": 50000,
+            "real_samples": 50000,
+            "batch_size": 128,
+            "sampler": "uniform",
+            "reference": "CIFAR-10 train",
+            "checkpoint_sha256": "c8fb0cc999b04272bf114d831a8da57440f9a36e4a2674309afd75d306a97339"
+          }
+        }
+      ]
+    },
+    {
+      "configuration": {
+        "lr": 0.000001,
+        "weight": 1,
+        "mode": "x_t",
+        "origin": "previous",
+        "steps": 1500,
+        "seed": 11,
+        "batch_size": 64,
+        "ema_decay": 0.999,
+        "min_span": 0.05,
+        "source_sha256": "d8470251cd6a660db38c3725123413ed1d6d5cf9bb71793dde9e9262684029d3",
+        "workers": 3
+      },
+      "metrics": [
+        {
+          "arm": "x_t_lr1e-06_w1",
+          "nfe": 1,
+          "fid": 2.8489794731140137,
+          "protocol": {
+            "seed": 0,
+            "generated_samples": 50000,
+            "real_samples": 50000,
+            "batch_size": 128,
+            "sampler": "uniform",
+            "reference": "CIFAR-10 train",
+            "checkpoint_sha256": "481d45423ae06b8c1ee14d5cc6916f38918c123cda286f150641e09efc71f11d"
+          }
+        },
+        {
+          "arm": "x_t_lr1e-06_w1",
+          "nfe": 2,
+          "fid": 2.72086238861084,
+          "protocol": {
+            "seed": 0,
+            "generated_samples": 50000,
+            "real_samples": 50000,
+            "batch_size": 128,
+            "sampler": "uniform",
+            "reference": "CIFAR-10 train",
+            "checkpoint_sha256": "481d45423ae06b8c1ee14d5cc6916f38918c123cda286f150641e09efc71f11d"
+          }
+        },
+        {
+          "arm": "x_t_lr1e-06_w1",
+          "nfe": 4,
+          "fid": 5.153079032897949,
+          "protocol": {
+            "seed": 0,
+            "generated_samples": 50000,
+            "real_samples": 50000,
+            "batch_size": 128,
+            "sampler": "uniform",
+            "reference": "CIFAR-10 train",
+            "checkpoint_sha256": "481d45423ae06b8c1ee14d5cc6916f38918c123cda286f150641e09efc71f11d"
+          }
+        }
+      ]
+    },
+    {
+      "configuration": {
+        "lr": 0.000001,
+        "weight": 3,
+        "mode": "x_t",
+        "origin": "previous",
+        "steps": 1500,
+        "seed": 11,
+        "batch_size": 64,
+        "ema_decay": 0.999,
+        "min_span": 0.05,
+        "source_sha256": "d8470251cd6a660db38c3725123413ed1d6d5cf9bb71793dde9e9262684029d3",
+        "workers": 3
+      },
+      "metrics": [
+        {
+          "arm": "x_t_lr1e-06_w3",
+          "nfe": 1,
+          "fid": 2.8730361461639404,
+          "protocol": {
+            "seed": 0,
+            "generated_samples": 50000,
+            "real_samples": 50000,
+            "batch_size": 128,
+            "sampler": "uniform",
+            "reference": "CIFAR-10 train",
+            "checkpoint_sha256": "2d758a1cb92ad3d799889b376805fb4ff4c41c1838243990a563fbaf5a22d799"
+          }
+        },
+        {
+          "arm": "x_t_lr1e-06_w3",
+          "nfe": 2,
+          "fid": 2.739955186843872,
+          "protocol": {
+            "seed": 0,
+            "generated_samples": 50000,
+            "real_samples": 50000,
+            "batch_size": 128,
+            "sampler": "uniform",
+            "reference": "CIFAR-10 train",
+            "checkpoint_sha256": "2d758a1cb92ad3d799889b376805fb4ff4c41c1838243990a563fbaf5a22d799"
+          }
+        },
+        {
+          "arm": "x_t_lr1e-06_w3",
+          "nfe": 4,
+          "fid": 5.256564617156982,
+          "protocol": {
+            "seed": 0,
+            "generated_samples": 50000,
+            "real_samples": 50000,
+            "batch_size": 128,
+            "sampler": "uniform",
+            "reference": "CIFAR-10 train",
+            "checkpoint_sha256": "2d758a1cb92ad3d799889b376805fb4ff4c41c1838243990a563fbaf5a22d799"
+          }
+        }
+      ]
+    },
+    {
+      "configuration": {
+        "lr": 0.000003,
+        "weight": 0.1,
+        "mode": "x_t",
+        "origin": "previous",
+        "steps": 1500,
+        "seed": 11,
+        "batch_size": 64,
+        "ema_decay": 0.999,
+        "min_span": 0.05,
+        "source_sha256": "d8470251cd6a660db38c3725123413ed1d6d5cf9bb71793dde9e9262684029d3",
+        "workers": 3
+      },
+      "metrics": [
+        {
+          "arm": "x_t_lr3e-06_w0.1",
+          "nfe": 1,
+          "fid": 2.9170279502868652,
+          "protocol": {
+            "seed": 0,
+            "generated_samples": 50000,
+            "real_samples": 50000,
+            "batch_size": 128,
+            "sampler": "uniform",
+            "reference": "CIFAR-10 train",
+            "checkpoint_sha256": "773ca48ed8137308ee68b8f36146b825aa87a60710b1b0a1fc40e46ff5840e24"
+          }
+        },
+        {
+          "arm": "x_t_lr3e-06_w0.1",
+          "nfe": 2,
+          "fid": 2.7135848999023438,
+          "protocol": {
+            "seed": 0,
+            "generated_samples": 50000,
+            "real_samples": 50000,
+            "batch_size": 128,
+            "sampler": "uniform",
+            "reference": "CIFAR-10 train",
+            "checkpoint_sha256": "773ca48ed8137308ee68b8f36146b825aa87a60710b1b0a1fc40e46ff5840e24"
+          }
+        },
+        {
+          "arm": "x_t_lr3e-06_w0.1",
+          "nfe": 4,
+          "fid": 5.3530988693237305,
+          "protocol": {
+            "seed": 0,
+            "generated_samples": 50000,
+            "real_samples": 50000,
+            "batch_size": 128,
+            "sampler": "uniform",
+            "reference": "CIFAR-10 train",
+            "checkpoint_sha256": "773ca48ed8137308ee68b8f36146b825aa87a60710b1b0a1fc40e46ff5840e24"
+          }
+        }
+      ]
+    },
+    {
+      "configuration": {
+        "lr": 0.000003,
+        "weight": 0.3,
+        "mode": "x_t",
+        "origin": "previous",
+        "steps": 1500,
+        "seed": 11,
+        "batch_size": 64,
+        "ema_decay": 0.999,
+        "min_span": 0.05,
+        "source_sha256": "d8470251cd6a660db38c3725123413ed1d6d5cf9bb71793dde9e9262684029d3",
+        "workers": 3
+      },
+      "metrics": [
+        {
+          "arm": "x_t_lr3e-06_w0.3",
+          "nfe": 1,
+          "fid": 2.921267509460449,
+          "protocol": {
+            "seed": 0,
+            "generated_samples": 50000,
+            "real_samples": 50000,
+            "batch_size": 128,
+            "sampler": "uniform",
+            "reference": "CIFAR-10 train",
+            "checkpoint_sha256": "4ec82d2c55a83ef3e31779e3a444f7422812948f86edb069f8d62bdb2fbdd8dc"
+          }
+        },
+        {
+          "arm": "x_t_lr3e-06_w0.3",
+          "nfe": 2,
+          "fid": 2.7156050205230713,
+          "protocol": {
+            "seed": 0,
+            "generated_samples": 50000,
+            "real_samples": 50000,
+            "batch_size": 128,
+            "sampler": "uniform",
+            "reference": "CIFAR-10 train",
+            "checkpoint_sha256": "4ec82d2c55a83ef3e31779e3a444f7422812948f86edb069f8d62bdb2fbdd8dc"
+          }
+        },
+        {
+          "arm": "x_t_lr3e-06_w0.3",
+          "nfe": 4,
+          "fid": 5.3672966957092285,
+          "protocol": {
+            "seed": 0,
+            "generated_samples": 50000,
+            "real_samples": 50000,
+            "batch_size": 128,
+            "sampler": "uniform",
+            "reference": "CIFAR-10 train",
+            "checkpoint_sha256": "4ec82d2c55a83ef3e31779e3a444f7422812948f86edb069f8d62bdb2fbdd8dc"
+          }
+        }
+      ]
+    },
+    {
+      "configuration": {
+        "lr": 0.000003,
+        "weight": 1,
+        "mode": "x_t",
+        "origin": "previous",
+        "steps": 1500,
+        "seed": 11,
+        "batch_size": 64,
+        "ema_decay": 0.999,
+        "min_span": 0.05,
+        "source_sha256": "d8470251cd6a660db38c3725123413ed1d6d5cf9bb71793dde9e9262684029d3",
+        "workers": 3
+      },
+      "metrics": [
+        {
+          "arm": "x_t_lr3e-06_w1",
+          "nfe": 1,
+          "fid": 2.937126398086548,
+          "protocol": {
+            "seed": 0,
+            "generated_samples": 50000,
+            "real_samples": 50000,
+            "batch_size": 128,
+            "sampler": "uniform",
+            "reference": "CIFAR-10 train",
+            "checkpoint_sha256": "2269d9dee762dabb70070b26bad37b2bf2dcf003957b856c32274c90bdeebc6a"
+          }
+        },
+        {
+          "arm": "x_t_lr3e-06_w1",
+          "nfe": 2,
+          "fid": 2.7264442443847656,
+          "protocol": {
+            "seed": 0,
+            "generated_samples": 50000,
+            "real_samples": 50000,
+            "batch_size": 128,
+            "sampler": "uniform",
+            "reference": "CIFAR-10 train",
+            "checkpoint_sha256": "2269d9dee762dabb70070b26bad37b2bf2dcf003957b856c32274c90bdeebc6a"
+          }
+        },
+        {
+          "arm": "x_t_lr3e-06_w1",
+          "nfe": 4,
+          "fid": 5.415019512176514,
+          "protocol": {
+            "seed": 0,
+            "generated_samples": 50000,
+            "real_samples": 50000,
+            "batch_size": 128,
+            "sampler": "uniform",
+            "reference": "CIFAR-10 train",
+            "checkpoint_sha256": "2269d9dee762dabb70070b26bad37b2bf2dcf003957b856c32274c90bdeebc6a"
+          }
+        }
+      ]
+    },
+    {
+      "configuration": {
+        "lr": 0.000003,
+        "weight": 3,
+        "mode": "x_t",
+        "origin": "new",
+        "steps": 1500,
+        "seed": 11,
+        "batch_size": 64,
+        "ema_decay": 0.999,
+        "min_span": 0.05,
+        "source_sha256": "d8470251cd6a660db38c3725123413ed1d6d5cf9bb71793dde9e9262684029d3",
+        "workers": 3
+      },
+      "metrics": [
+        {
+          "arm": "x_t_lr3e-06_w3",
+          "nfe": 1,
+          "fid": 2.993021011352539,
+          "protocol": {
+            "seed": 0,
+            "generated_samples": 50000,
+            "real_samples": 50000,
+            "batch_size": 128,
+            "sampler": "uniform",
+            "reference": "CIFAR-10 train",
+            "checkpoint_sha256": "3ec93176dd89c0586cbc62dd89029079206950fa6db6149dc87b32ab6826629f"
+          }
+        },
+        {
+          "arm": "x_t_lr3e-06_w3",
+          "nfe": 2,
+          "fid": 2.766042470932007,
+          "protocol": {
+            "seed": 0,
+            "generated_samples": 50000,
+            "real_samples": 50000,
+            "batch_size": 128,
+            "sampler": "uniform",
+            "reference": "CIFAR-10 train",
+            "checkpoint_sha256": "3ec93176dd89c0586cbc62dd89029079206950fa6db6149dc87b32ab6826629f"
+          }
+        },
+        {
+          "arm": "x_t_lr3e-06_w3",
+          "nfe": 4,
+          "fid": 5.60471773147583,
+          "protocol": {
+            "seed": 0,
+            "generated_samples": 50000,
+            "real_samples": 50000,
+            "batch_size": 128,
+            "sampler": "uniform",
+            "reference": "CIFAR-10 train",
+            "checkpoint_sha256": "3ec93176dd89c0586cbc62dd89029079206950fa6db6149dc87b32ab6826629f"
+          }
+        }
+      ]
+    },
+    {
+      "configuration": {
+        "lr": 3e-7,
+        "weight": 1,
+        "mode": "x_t",
+        "origin": "previous",
+        "steps": 1500,
+        "seed": 11,
+        "batch_size": 64,
+        "ema_decay": 0.999,
+        "min_span": 0.05,
+        "source_sha256": "d8470251cd6a660db38c3725123413ed1d6d5cf9bb71793dde9e9262684029d3",
+        "workers": 3
+      },
+      "metrics": [
+        {
+          "arm": "x_t_lr3e-07_w1",
+          "nfe": 1,
+          "fid": 2.8008034229278564,
+          "protocol": {
+            "seed": 0,
+            "generated_samples": 50000,
+            "real_samples": 50000,
+            "batch_size": 128,
+            "sampler": "uniform",
+            "reference": "CIFAR-10 train",
+            "checkpoint_sha256": "28423795de3b221bfd33b4c4e1eb031aaa1f834dea95ea1daa58dc89a3c39018"
+          }
+        },
+        {
+          "arm": "x_t_lr3e-07_w1",
+          "nfe": 2,
+          "fid": 2.7638235092163086,
+          "protocol": {
+            "seed": 0,
+            "generated_samples": 50000,
+            "real_samples": 50000,
+            "batch_size": 128,
+            "sampler": "uniform",
+            "reference": "CIFAR-10 train",
+            "checkpoint_sha256": "28423795de3b221bfd33b4c4e1eb031aaa1f834dea95ea1daa58dc89a3c39018"
+          }
+        },
+        {
+          "arm": "x_t_lr3e-07_w1",
+          "nfe": 4,
+          "fid": 5.076030254364014,
+          "protocol": {
+            "seed": 0,
+            "generated_samples": 50000,
+            "real_samples": 50000,
+            "batch_size": 128,
+            "sampler": "uniform",
+            "reference": "CIFAR-10 train",
+            "checkpoint_sha256": "28423795de3b221bfd33b4c4e1eb031aaa1f834dea95ea1daa58dc89a3c39018"
+          }
+        }
+      ]
+    },
+    {
+      "configuration": {
+        "lr": 5e-7,
+        "weight": 0.1,
+        "mode": "x_t",
+        "origin": "previous",
+        "steps": 1500,
+        "seed": 11,
+        "batch_size": 64,
+        "ema_decay": 0.999,
+        "min_span": 0.05,
+        "source_sha256": "d8470251cd6a660db38c3725123413ed1d6d5cf9bb71793dde9e9262684029d3",
+        "workers": 3
+      },
+      "metrics": [
+        {
+          "arm": "x_t_lr5e-07_w0.1",
+          "nfe": 1,
+          "fid": 2.809870719909668,
+          "protocol": {
+            "seed": 0,
+            "generated_samples": 50000,
+            "real_samples": 50000,
+            "batch_size": 128,
+            "sampler": "uniform",
+            "reference": "CIFAR-10 train",
+            "checkpoint_sha256": "b1f569a8a954bbec64b18c85a552cfa86139e196e161634b7d0bf696e3458d52"
+          }
+        },
+        {
+          "arm": "x_t_lr5e-07_w0.1",
+          "nfe": 2,
+          "fid": 2.7365574836730957,
+          "protocol": {
+            "seed": 0,
+            "generated_samples": 50000,
+            "real_samples": 50000,
+            "batch_size": 128,
+            "sampler": "uniform",
+            "reference": "CIFAR-10 train",
+            "checkpoint_sha256": "b1f569a8a954bbec64b18c85a552cfa86139e196e161634b7d0bf696e3458d52"
+          }
+        },
+        {
+          "arm": "x_t_lr5e-07_w0.1",
+          "nfe": 4,
+          "fid": 5.057219982147217,
+          "protocol": {
+            "seed": 0,
+            "generated_samples": 50000,
+            "real_samples": 50000,
+            "batch_size": 128,
+            "sampler": "uniform",
+            "reference": "CIFAR-10 train",
+            "checkpoint_sha256": "b1f569a8a954bbec64b18c85a552cfa86139e196e161634b7d0bf696e3458d52"
+          }
+        }
+      ]
+    },
+    {
+      "configuration": {
+        "lr": 5e-7,
+        "weight": 0.3,
+        "mode": "x_t",
+        "origin": "previous",
+        "steps": 1500,
+        "seed": 11,
+        "batch_size": 64,
+        "ema_decay": 0.999,
+        "min_span": 0.05,
+        "source_sha256": "d8470251cd6a660db38c3725123413ed1d6d5cf9bb71793dde9e9262684029d3",
+        "workers": 3
+      },
+      "metrics": [
+        {
+          "arm": "x_t_lr5e-07_w0.3",
+          "nfe": 1,
+          "fid": 2.8109521865844727,
+          "protocol": {
+            "seed": 0,
+            "generated_samples": 50000,
+            "real_samples": 50000,
+            "batch_size": 128,
+            "sampler": "uniform",
+            "reference": "CIFAR-10 train",
+            "checkpoint_sha256": "b50527c410605ce2b9fb6e2b2e946fafbb11548dd392bcaf858fa4609fd9dc6a"
+          }
+        },
+        {
+          "arm": "x_t_lr5e-07_w0.3",
+          "nfe": 2,
+          "fid": 2.7379908561706543,
+          "protocol": {
+            "seed": 0,
+            "generated_samples": 50000,
+            "real_samples": 50000,
+            "batch_size": 128,
+            "sampler": "uniform",
+            "reference": "CIFAR-10 train",
+            "checkpoint_sha256": "b50527c410605ce2b9fb6e2b2e946fafbb11548dd392bcaf858fa4609fd9dc6a"
+          }
+        },
+        {
+          "arm": "x_t_lr5e-07_w0.3",
+          "nfe": 4,
+          "fid": 5.06435489654541,
+          "protocol": {
+            "seed": 0,
+            "generated_samples": 50000,
+            "real_samples": 50000,
+            "batch_size": 128,
+            "sampler": "uniform",
+            "reference": "CIFAR-10 train",
+            "checkpoint_sha256": "b50527c410605ce2b9fb6e2b2e946fafbb11548dd392bcaf858fa4609fd9dc6a"
+          }
+        }
+      ]
+    }
+  ]
+}

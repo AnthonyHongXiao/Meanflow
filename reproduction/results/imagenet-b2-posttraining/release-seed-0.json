@@ -1,0 +1,1395 @@
+{
+  "snapshot_utc": "2026-12-11T22:12:02+00:00",
+  "reference": {
+    "weights": "ZhuYu SiT-B/2, 240 epochs",
+    "cfg_scale": 1,
+    "logical_ranks": 8,
+    "per_rank_batch": 128,
+    "sampling_seed": 0,
+    "fid_reference": "ADM ImageNet-256 statistics",
+    "counts": [
+      50176,
+      50000
+    ]
+  },
+  "official_one_step": {
+    "seed": 0,
+    "nfe": 1,
+    "cfg_scale": 1.0,
+    "per_rank_batch": 128,
+    "logical_ranks": 8,
+    "release_script_samples": 50176,
+    "release_script_fid": 6.082176615735079,
+    "exact_50000_fid": 6.095014887415175,
+    "score_wall_seconds": 35.8444755700184
+  },
+  "official_two_step_path_search": {
+    "screen": [
+      {
+        "id": "zhuyu-path-screen-0.4",
+        "tag": "zhuyu-anchor",
+        "nfe": 2,
+        "global_seed": 19,
+        "step": 0,
+        "grid": [
+          1.0,
+          0.4,
+          0.0
+        ],
+        "checkpoint": "runs/imagenet-b2-40e-eight-arms/paired-release-seed0/checkpoints/official.pt",
+        "score_folder": "search-scores",
+        "decode_width": 32,
+        "rounds": 8,
+        "fid": {
+          "8192": 8.43746304443539
+        },
+        "wall_seconds": 164.29881296103122
+      },
+      {
+        "id": "zhuyu-path-screen-0.46",
+        "tag": "zhuyu-anchor",
+        "nfe": 2,
+        "global_seed": 19,
+        "step": 0,
+        "grid": [
+          1.0,
+          0.46,
+          0.0
+        ],
+        "checkpoint": "runs/imagenet-b2-40e-eight-arms/paired-release-seed0/checkpoints/official.pt",
+        "score_folder": "search-scores",
+        "decode_width": 32,
+        "rounds": 8,
+        "fid": {
+          "8192": 8.439258696959257
+        },
+        "wall_seconds": 162.30173728399677
+      },
+      {
+        "id": "zhuyu-path-screen-0.5",
+        "tag": "zhuyu-anchor",
+        "nfe": 2,
+        "global_seed": 19,
+        "step": 0,
+        "grid": [
+          1.0,
+          0.5,
+          0.0
+        ],
+        "checkpoint": "runs/imagenet-b2-40e-eight-arms/paired-release-seed0/checkpoints/official.pt",
+        "score_folder": "search-scores",
+        "decode_width": 32,
+        "rounds": 8,
+        "fid": {
+          "8192": 8.511717174324076
+        },
+        "wall_seconds": 158.6807625090005
+      },
+      {
+        "id": "zhuyu-path-screen-0.55",
+        "tag": "zhuyu-anchor",
+        "nfe": 2,
+        "global_seed": 19,
+        "step": 0,
+        "grid": [
+          1.0,
+          0.55,
+          0.0
+        ],
+        "checkpoint": "runs/imagenet-b2-40e-eight-arms/paired-release-seed0/checkpoints/official.pt",
+        "score_folder": "search-scores",
+        "decode_width": 32,
+        "rounds": 8,
+        "fid": {
+          "8192": 8.56888037590852
+        },
+        "wall_seconds": 158.57175590697443
+      },
+      {
+        "id": "zhuyu-path-screen-0.6",
+        "tag": "zhuyu-anchor",
+        "nfe": 2,
+        "global_seed": 19,
+        "step": 0,
+        "grid": [
+          1.0,
+          0.6,
+          0.0
+        ],
+        "checkpoint": "runs/imagenet-b2-40e-eight-arms/paired-release-seed0/checkpoints/official.pt",
+        "score_folder": "search-scores",
+        "decode_width": 32,
+        "rounds": 8,
+        "fid": {
+          "8192": 8.658277390080286
+        },
+        "wall_seconds": 160.12600896001095
+      },
+      {
+        "id": "zhuyu-path-screen-0.65",
+        "tag": "zhuyu-anchor",
+        "nfe": 2,
+        "global_seed": 19,
+        "step": 0,
+        "grid": [
+          1.0,
+          0.65,
+          0.0
+        ],
+        "checkpoint": "runs/imagenet-b2-40e-eight-arms/paired-release-seed0/checkpoints/official.pt",
+        "score_folder": "search-scores",
+        "decode_width": 32,
+        "rounds": 8,
+        "fid": {
+          "8192": 8.70758003969928
+        },
+        "wall_seconds": 159.31964613002492
+      },
+      {
+        "id": "zhuyu-path-screen-0.7",
+        "tag": "zhuyu-anchor",
+        "nfe": 2,
+        "global_seed": 19,
+        "step": 0,
+        "grid": [
+          1.0,
+          0.7,
+          0.0
+        ],
+        "checkpoint": "runs/imagenet-b2-40e-eight-arms/paired-release-seed0/checkpoints/official.pt",
+        "score_folder": "search-scores",
+        "decode_width": 32,
+        "rounds": 8,
+        "fid": {
+          "8192": 8.75492716842075
+        },
+        "wall_seconds": 162.4517369439709
+      },
+      {
+        "id": "zhuyu-path-screen-0.75",
+        "tag": "zhuyu-anchor",
+        "nfe": 2,
+        "global_seed": 19,
+        "step": 0,
+        "grid": [
+          1.0,
+          0.75,
+          0.0
+        ],
+        "checkpoint": "runs/imagenet-b2-40e-eight-arms/paired-release-seed0/checkpoints/official.pt",
+        "score_folder": "search-scores",
+        "decode_width": 32,
+        "rounds": 8,
+        "fid": {
+          "8192": 8.853556819993457
+        },
+        "wall_seconds": 160.59506621700712
+      }
+    ],
+    "confirm": [
+      {
+        "id": "zhuyu-path-confirm-0.4",
+        "tag": "zhuyu-anchor",
+        "nfe": 2,
+        "global_seed": 0,
+        "step": 0,
+        "grid": [
+          1.0,
+          0.4,
+          0.0
+        ],
+        "checkpoint": "runs/imagenet-b2-40e-eight-arms/paired-release-seed0/checkpoints/official.pt",
+        "score_folder": "search-scores",
+        "decode_width": 32,
+        "rounds": 49,
+        "fid": {
+          "50176": 5.169540908616,
+          "50000": 5.175019966970694
+        },
+        "wall_seconds": 947.6230798119796
+      }
+    ],
+    "best": {
+      "id": "zhuyu-path-confirm-0.4",
+      "tag": "zhuyu-anchor",
+      "nfe": 2,
+      "global_seed": 0,
+      "step": 0,
+      "grid": [
+        1.0,
+        0.4,
+        0.0
+      ],
+      "checkpoint": "runs/imagenet-b2-40e-eight-arms/paired-release-seed0/checkpoints/official.pt",
+      "score_folder": "search-scores",
+      "decode_width": 32,
+      "rounds": 49,
+      "fid": {
+        "50176": 5.169540908616,
+        "50000": 5.175019966970694
+      },
+      "wall_seconds": 947.6230798119796
+    }
+  },
+  "official_uniform_archive": [
+    {
+      "cfg_scale": 1.0,
+      "checkpoint": "source/checkpoints/official/sit_b_2_meanflow_ema.pt",
+      "checkpoint_kind": "raw_state_dict",
+      "checkpoint_sha256": "11b0004b66f0b52b71a2631eb9a6e3d79bcde5a9fc6ed7b56b4f9dc4df63f302",
+      "eval_noise_scheme": "rank_contiguous_v1",
+      "eval_seed": 0,
+      "fid": 6.122789727015231,
+      "fid_statistics_file": "source/fid_stats/adm_in256_stats.npz",
+      "fid_statistics_sha256": "374aa549982adbfd595eaecc8a014eea6566156f8b227fc2d9052c0482bb4a2f",
+      "generated_samples": 50000,
+      "inception_score_mean": 203.58439968756915,
+      "inception_score_std": 3.657338597622997,
+      "latent_decode_scale": 0.18125,
+      "model": "SiT-B/2",
+      "nfe": 1,
+      "parameterization": "velocity",
+      "per_proc_batch_size": 64,
+      "resolution": 256,
+      "world_size": 1
+    },
+    {
+      "cfg_scale": 1.0,
+      "checkpoint": "source/checkpoints/official/sit_b_2_meanflow_ema.pt",
+      "checkpoint_kind": "raw_state_dict",
+      "checkpoint_sha256": "11b0004b66f0b52b71a2631eb9a6e3d79bcde5a9fc6ed7b56b4f9dc4df63f302",
+      "eval_noise_scheme": "rank_contiguous_v1",
+      "eval_seed": 0,
+      "fid": 5.304125582353436,
+      "fid_statistics_file": "source/fid_stats/adm_in256_stats.npz",
+      "fid_statistics_sha256": "374aa549982adbfd595eaecc8a014eea6566156f8b227fc2d9052c0482bb4a2f",
+      "generated_samples": 50000,
+      "inception_score_mean": 247.5416352979067,
+      "inception_score_std": 4.655424954552371,
+      "latent_decode_scale": 0.18125,
+      "model": "SiT-B/2",
+      "nfe": 2,
+      "parameterization": "velocity",
+      "per_proc_batch_size": 64,
+      "resolution": 256,
+      "world_size": 1
+    },
+    {
+      "cfg_scale": 1.0,
+      "checkpoint": "source/checkpoints/official/sit_b_2_meanflow_ema.pt",
+      "checkpoint_kind": "raw_state_dict",
+      "checkpoint_sha256": "11b0004b66f0b52b71a2631eb9a6e3d79bcde5a9fc6ed7b56b4f9dc4df63f302",
+      "eval_noise_scheme": "rank_contiguous_v1",
+      "eval_seed": 0,
+      "fid": 5.481374059832149,
+      "fid_statistics_file": "source/fid_stats/adm_in256_stats.npz",
+      "fid_statistics_sha256": "374aa549982adbfd595eaecc8a014eea6566156f8b227fc2d9052c0482bb4a2f",
+      "generated_samples": 50000,
+      "inception_score_mean": 263.5681211132303,
+      "inception_score_std": 4.592952207370286,
+      "latent_decode_scale": 0.18125,
+      "model": "SiT-B/2",
+      "nfe": 4,
+      "parameterization": "velocity",
+      "per_proc_batch_size": 64,
+      "resolution": 256,
+      "world_size": 1
+    },
+    {
+      "cfg_scale": 1.0,
+      "checkpoint": "source/checkpoints/official/sit_b_2_meanflow_ema.pt",
+      "checkpoint_kind": "raw_state_dict",
+      "checkpoint_sha256": "11b0004b66f0b52b71a2631eb9a6e3d79bcde5a9fc6ed7b56b4f9dc4df63f302",
+      "eval_noise_scheme": "rank_contiguous_v1",
+      "eval_seed": 0,
+      "fid": 5.571286870319511,
+      "fid_statistics_file": "source/fid_stats/adm_in256_stats.npz",
+      "fid_statistics_sha256": "374aa549982adbfd595eaecc8a014eea6566156f8b227fc2d9052c0482bb4a2f",
+      "generated_samples": 50000,
+      "inception_score_mean": 269.8680903972955,
+      "inception_score_std": 5.392668989891441,
+      "latent_decode_scale": 0.18125,
+      "model": "SiT-B/2",
+      "nfe": 6,
+      "parameterization": "velocity",
+      "per_proc_batch_size": 64,
+      "resolution": 256,
+      "world_size": 1
+    }
+  ],
+  "candidate_plan": {
+    "jobs": [
+      {
+        "tag": "official",
+        "arm": "official",
+        "step": 0,
+        "nfe": 1,
+        "grid": [
+          1.0,
+          0.0
+        ],
+        "checkpoint": "runs/imagenet-b2-40e-eight-arms/paired-release-seed0/checkpoints/official.pt",
+        "id": "official-nfe1"
+      },
+      {
+        "tag": "start-24k",
+        "arm": "start-24k",
+        "step": 24000,
+        "nfe": 1,
+        "grid": [
+          1.0,
+          0.0
+        ],
+        "checkpoint": "runs/imagenet-b2-40e-eight-arms/paired-release-seed0/checkpoints/start-24k.pt",
+        "id": "start-24k-nfe1"
+      },
+      {
+        "tag": "cosine-xt-6k",
+        "arm": "cosine-xt",
+        "nfe": 1,
+        "step": 6000,
+        "grid": [
+          1.0,
+          0.0
+        ],
+        "previous_fid": 6.101768087369919,
+        "checkpoint": "runs/imagenet-b2-40e-eight-arms/paired-release-seed0/checkpoints/cosine-xt-6k.pt",
+        "id": "cosine-xt-6k-nfe1"
+      },
+      {
+        "tag": "resume-xt-48k",
+        "arm": "resume-xt",
+        "nfe": 1,
+        "step": 48000,
+        "grid": [
+          1.0,
+          0.0
+        ],
+        "previous_fid": 6.15033366836002,
+        "checkpoint": "runs/imagenet-b2-40e-eight-arms/paired-release-seed0/checkpoints/resume-xt-48k.pt",
+        "id": "resume-xt-48k-nfe1"
+      },
+      {
+        "tag": "cosine-vt-6k",
+        "arm": "cosine-vt",
+        "nfe": 1,
+        "step": 6000,
+        "grid": [
+          1.0,
+          0.0
+        ],
+        "previous_fid": 6.154006905649908,
+        "checkpoint": "runs/imagenet-b2-40e-eight-arms/paired-release-seed0/checkpoints/cosine-vt-6k.pt",
+        "id": "cosine-vt-6k-nfe1"
+      },
+      {
+        "tag": "resume-vt-30k",
+        "arm": "resume-vt",
+        "nfe": 1,
+        "step": 30000,
+        "grid": [
+          1.0,
+          0.0
+        ],
+        "previous_fid": 6.257546864151607,
+        "checkpoint": "runs/imagenet-b2-40e-eight-arms/paired-release-seed0/checkpoints/resume-vt-30k.pt",
+        "id": "resume-vt-30k-nfe1"
+      },
+      {
+        "tag": "high-vt-30k",
+        "arm": "high-vt",
+        "nfe": 1,
+        "step": 30000,
+        "grid": [
+          1.0,
+          0.0
+        ],
+        "previous_fid": 6.4387503560238315,
+        "checkpoint": "runs/imagenet-b2-40e-eight-arms/paired-release-seed0/checkpoints/high-vt-30k.pt",
+        "id": "high-vt-30k-nfe1"
+      },
+      {
+        "tag": "official",
+        "arm": "official",
+        "step": 0,
+        "nfe": 2,
+        "grid": [
+          1.0,
+          0.5,
+          0.0
+        ],
+        "checkpoint": "runs/imagenet-b2-40e-eight-arms/paired-release-seed0/checkpoints/official.pt",
+        "id": "official-nfe2"
+      },
+      {
+        "tag": "start-24k",
+        "arm": "start-24k",
+        "step": 24000,
+        "nfe": 2,
+        "grid": [
+          1.0,
+          0.5,
+          0.0
+        ],
+        "checkpoint": "runs/imagenet-b2-40e-eight-arms/paired-release-seed0/checkpoints/start-24k.pt",
+        "id": "start-24k-nfe2"
+      },
+      {
+        "tag": "resume-vt-42k",
+        "arm": "resume-vt",
+        "nfe": 2,
+        "step": 42000,
+        "grid": [
+          1.0,
+          0.5,
+          0.0
+        ],
+        "previous_fid": 4.966629569844713,
+        "checkpoint": "runs/imagenet-b2-40e-eight-arms/paired-release-seed0/checkpoints/resume-vt-42k.pt",
+        "id": "resume-vt-42k-nfe2"
+      },
+      {
+        "tag": "resume-xt-42k",
+        "arm": "resume-xt",
+        "nfe": 2,
+        "step": 42000,
+        "grid": [
+          1.0,
+          0.36,
+          0.0
+        ],
+        "previous_fid": 4.974120829851984,
+        "checkpoint": "runs/imagenet-b2-40e-eight-arms/paired-release-seed0/checkpoints/resume-xt-42k.pt",
+        "id": "resume-xt-42k-nfe2"
+      },
+      {
+        "tag": "cosine-xt-24k",
+        "arm": "cosine-xt",
+        "nfe": 2,
+        "step": 24000,
+        "grid": [
+          1.0,
+          0.5,
+          0.0
+        ],
+        "previous_fid": 5.085016481443347,
+        "checkpoint": "runs/imagenet-b2-40e-eight-arms/paired-release-seed0/checkpoints/cosine-xt-24k.pt",
+        "id": "cosine-xt-24k-nfe2"
+      },
+      {
+        "tag": "cosine-vt-18k",
+        "arm": "cosine-vt",
+        "nfe": 2,
+        "step": 18000,
+        "grid": [
+          1.0,
+          0.5,
+          0.0
+        ],
+        "previous_fid": 5.117360980802687,
+        "checkpoint": "runs/imagenet-b2-40e-eight-arms/paired-release-seed0/checkpoints/cosine-vt-18k.pt",
+        "id": "cosine-vt-18k-nfe2"
+      },
+      {
+        "tag": "high-vt-30k",
+        "arm": "high-vt",
+        "nfe": 2,
+        "step": 30000,
+        "grid": [
+          1.0,
+          0.6,
+          0.0
+        ],
+        "previous_fid": 5.123653496389352,
+        "checkpoint": "runs/imagenet-b2-40e-eight-arms/paired-release-seed0/checkpoints/high-vt-30k.pt",
+        "id": "high-vt-30k-nfe2"
+      },
+      {
+        "tag": "official",
+        "arm": "official",
+        "step": 0,
+        "nfe": 4,
+        "grid": [
+          1.0,
+          0.6,
+          0.372,
+          0.23064,
+          0.0
+        ],
+        "checkpoint": "runs/imagenet-b2-40e-eight-arms/paired-release-seed0/checkpoints/official.pt",
+        "id": "official-nfe4"
+      },
+      {
+        "tag": "start-24k",
+        "arm": "start-24k",
+        "step": 24000,
+        "nfe": 4,
+        "grid": [
+          1.0,
+          0.6,
+          0.372,
+          0.23064,
+          0.0
+        ],
+        "checkpoint": "runs/imagenet-b2-40e-eight-arms/paired-release-seed0/checkpoints/start-24k.pt",
+        "id": "start-24k-nfe4"
+      },
+      {
+        "tag": "resume-vt-48k",
+        "arm": "resume-vt",
+        "nfe": 4,
+        "step": 48000,
+        "grid": [
+          1.0,
+          0.6,
+          0.372,
+          0.23064,
+          0.0
+        ],
+        "previous_fid": 5.0220402949892105,
+        "checkpoint": "runs/imagenet-b2-40e-eight-arms/paired-release-seed0/checkpoints/resume-vt-48k.pt",
+        "id": "resume-vt-48k-nfe4"
+      },
+      {
+        "tag": "resume-xt-48k",
+        "arm": "resume-xt",
+        "nfe": 4,
+        "step": 48000,
+        "grid": [
+          1.0,
+          0.36,
+          0.198,
+          0.10890000000000001,
+          0.0
+        ],
+        "previous_fid": 5.022907703589283,
+        "checkpoint": "runs/imagenet-b2-40e-eight-arms/paired-release-seed0/checkpoints/resume-xt-48k.pt",
+        "id": "resume-xt-48k-nfe4"
+      },
+      {
+        "tag": "high-vt-36k",
+        "arm": "high-vt",
+        "nfe": 4,
+        "step": 36000,
+        "grid": [
+          1.0,
+          0.6,
+          0.372,
+          0.23064,
+          0.0
+        ],
+        "previous_fid": 5.096717175726155,
+        "checkpoint": "runs/imagenet-b2-40e-eight-arms/paired-release-seed0/checkpoints/high-vt-36k.pt",
+        "id": "high-vt-36k-nfe4"
+      },
+      {
+        "tag": "cosine-vt-18k",
+        "arm": "cosine-vt",
+        "nfe": 4,
+        "step": 18000,
+        "grid": [
+          1.0,
+          0.6,
+          0.372,
+          0.23064,
+          0.0
+        ],
+        "previous_fid": 5.140911805040503,
+        "checkpoint": "runs/imagenet-b2-40e-eight-arms/paired-release-seed0/checkpoints/cosine-vt-18k.pt",
+        "id": "cosine-vt-18k-nfe4"
+      },
+      {
+        "tag": "cosine-xt-6k",
+        "arm": "cosine-xt",
+        "nfe": 4,
+        "step": 6000,
+        "grid": [
+          1.0,
+          0.36,
+          0.198,
+          0.10890000000000001,
+          0.0
+        ],
+        "previous_fid": 5.172992840303721,
+        "checkpoint": "runs/imagenet-b2-40e-eight-arms/paired-release-seed0/checkpoints/cosine-xt-6k.pt",
+        "id": "cosine-xt-6k-nfe4"
+      },
+      {
+        "tag": "official",
+        "arm": "official",
+        "step": 0,
+        "nfe": 6,
+        "grid": [
+          1.0,
+          0.6,
+          0.372,
+          0.23064,
+          0.14299679999999998,
+          0.08865801599999999,
+          0.0
+        ],
+        "checkpoint": "runs/imagenet-b2-40e-eight-arms/paired-release-seed0/checkpoints/official.pt",
+        "id": "official-nfe6"
+      },
+      {
+        "tag": "start-24k",
+        "arm": "start-24k",
+        "step": 24000,
+        "nfe": 6,
+        "grid": [
+          1.0,
+          0.6,
+          0.372,
+          0.23064,
+          0.14299679999999998,
+          0.08865801599999999,
+          0.0
+        ],
+        "checkpoint": "runs/imagenet-b2-40e-eight-arms/paired-release-seed0/checkpoints/start-24k.pt",
+        "id": "start-24k-nfe6"
+      },
+      {
+        "tag": "resume-vt-48k",
+        "arm": "resume-vt",
+        "nfe": 6,
+        "step": 48000,
+        "grid": [
+          1.0,
+          0.6,
+          0.372,
+          0.23064,
+          0.14299679999999998,
+          0.08865801599999999,
+          0.0
+        ],
+        "previous_fid": 5.040370970224785,
+        "checkpoint": "runs/imagenet-b2-40e-eight-arms/paired-release-seed0/checkpoints/resume-vt-48k.pt",
+        "id": "resume-vt-48k-nfe6"
+      },
+      {
+        "tag": "resume-xt-48k",
+        "arm": "resume-xt",
+        "nfe": 6,
+        "step": 48000,
+        "grid": [
+          1.0,
+          0.36,
+          0.198,
+          0.10890000000000001,
+          0.05989500000000002,
+          0.032942250000000006,
+          0.0
+        ],
+        "previous_fid": 5.042629791007755,
+        "checkpoint": "runs/imagenet-b2-40e-eight-arms/paired-release-seed0/checkpoints/resume-xt-48k.pt",
+        "id": "resume-xt-48k-nfe6"
+      },
+      {
+        "tag": "high-vt-48k",
+        "arm": "high-vt",
+        "nfe": 6,
+        "step": 48000,
+        "grid": [
+          1.0,
+          0.6,
+          0.372,
+          0.23064,
+          0.14299679999999998,
+          0.08865801599999999,
+          0.0
+        ],
+        "previous_fid": 5.116295017301638,
+        "checkpoint": "runs/imagenet-b2-40e-eight-arms/paired-release-seed0/checkpoints/high-vt-48k.pt",
+        "id": "high-vt-48k-nfe6"
+      },
+      {
+        "tag": "cosine-vt-18k",
+        "arm": "cosine-vt",
+        "nfe": 6,
+        "step": 18000,
+        "grid": [
+          1.0,
+          0.6,
+          0.372,
+          0.23064,
+          0.14299679999999998,
+          0.08865801599999999,
+          0.0
+        ],
+        "previous_fid": 5.153918019852881,
+        "checkpoint": "runs/imagenet-b2-40e-eight-arms/paired-release-seed0/checkpoints/cosine-vt-18k.pt",
+        "id": "cosine-vt-18k-nfe6"
+      },
+      {
+        "tag": "cosine-xt-6k",
+        "arm": "cosine-xt",
+        "nfe": 6,
+        "step": 6000,
+        "grid": [
+          1.0,
+          0.36,
+          0.198,
+          0.10890000000000001,
+          0.05989500000000002,
+          0.032942250000000006,
+          0.0
+        ],
+        "previous_fid": 5.177503950564812,
+        "checkpoint": "runs/imagenet-b2-40e-eight-arms/paired-release-seed0/checkpoints/cosine-xt-6k.pt",
+        "id": "cosine-xt-6k-nfe6"
+      }
+    ],
+    "release_seed": 0,
+    "ranks": 8,
+    "batch": 128,
+    "samples": 50176
+  },
+  "completed_paired_results": [
+    {
+      "tag": "cosine-vt-18k",
+      "arm": "cosine-vt",
+      "nfe": 2,
+      "step": 18000,
+      "grid": [
+        1.0,
+        0.5,
+        0.0
+      ],
+      "previous_fid": 5.117360980802687,
+      "checkpoint": "runs/imagenet-b2-40e-eight-arms/paired-release-seed0/checkpoints/cosine-vt-18k.pt",
+      "id": "cosine-vt-18k-nfe2",
+      "fid": {
+        "50176": 5.103539341815633,
+        "50000": 5.107456923748714
+      },
+      "wall_seconds": 790.0003258009674
+    },
+    {
+      "tag": "cosine-vt-18k",
+      "arm": "cosine-vt",
+      "nfe": 4,
+      "step": 18000,
+      "grid": [
+        1.0,
+        0.6,
+        0.372,
+        0.23064,
+        0.0
+      ],
+      "previous_fid": 5.140911805040503,
+      "checkpoint": "runs/imagenet-b2-40e-eight-arms/paired-release-seed0/checkpoints/cosine-vt-18k.pt",
+      "id": "cosine-vt-18k-nfe4",
+      "fid": {
+        "50176": 5.152210256004196,
+        "50000": 5.157279294466605
+      },
+      "wall_seconds": 945.2481631939881
+    },
+    {
+      "tag": "cosine-vt-18k",
+      "arm": "cosine-vt",
+      "nfe": 6,
+      "step": 18000,
+      "grid": [
+        1.0,
+        0.6,
+        0.372,
+        0.23064,
+        0.14299679999999998,
+        0.08865801599999999,
+        0.0
+      ],
+      "previous_fid": 5.153918019852881,
+      "checkpoint": "runs/imagenet-b2-40e-eight-arms/paired-release-seed0/checkpoints/cosine-vt-18k.pt",
+      "id": "cosine-vt-18k-nfe6",
+      "fid": {
+        "50176": 5.160978571266298,
+        "50000": 5.16586091244784
+      },
+      "wall_seconds": 1023.8050807460095
+    },
+    {
+      "id": "cosine-vt-30k-nfe4",
+      "tag": "cosine-vt-30k",
+      "arm": "cosine-vt",
+      "nfe": 4,
+      "step": 30000,
+      "checkpoint": "runs/imagenet-b2-40e-eight-arms/paired-release-seed0/checkpoints/cosine-vt-30k.pt",
+      "grid": [
+        1.0,
+        0.6,
+        0.372,
+        0.23064,
+        0.0
+      ],
+      "previous_fid": 5.132835106457719,
+      "decode_width": 32,
+      "fid": {
+        "50176": 5.129095111529693,
+        "50000": 5.133616942661945
+      },
+      "wall_seconds": 1086.918006427004
+    },
+    {
+      "id": "cosine-vt-30k-nfe6",
+      "tag": "cosine-vt-30k",
+      "arm": "cosine-vt",
+      "nfe": 6,
+      "step": 30000,
+      "checkpoint": "runs/imagenet-b2-40e-eight-arms/paired-release-seed0/checkpoints/cosine-vt-30k.pt",
+      "grid": [
+        1.0,
+        0.6,
+        0.372,
+        0.23064,
+        0.14299679999999998,
+        0.08865801599999999,
+        0.0
+      ],
+      "previous_fid": 5.145634429218774,
+      "decode_width": 32,
+      "fid": {
+        "50176": 5.141506213638593,
+        "50000": 5.145998788291649
+      },
+      "wall_seconds": 1226.8723838090082
+    },
+    {
+      "tag": "cosine-vt-6k",
+      "arm": "cosine-vt",
+      "nfe": 1,
+      "step": 6000,
+      "grid": [
+        1.0,
+        0.0
+      ],
+      "previous_fid": 6.154006905649908,
+      "checkpoint": "runs/imagenet-b2-40e-eight-arms/paired-release-seed0/checkpoints/cosine-vt-6k.pt",
+      "id": "cosine-vt-6k-nfe1",
+      "fid": {
+        "50176": 6.123472085351125,
+        "50000": 6.13637297150251
+      },
+      "wall_seconds": 752.9017019839957
+    },
+    {
+      "tag": "cosine-xt-24k",
+      "arm": "cosine-xt",
+      "nfe": 2,
+      "step": 24000,
+      "grid": [
+        1.0,
+        0.5,
+        0.0
+      ],
+      "previous_fid": 5.085016481443347,
+      "checkpoint": "runs/imagenet-b2-40e-eight-arms/paired-release-seed0/checkpoints/cosine-xt-24k.pt",
+      "id": "cosine-xt-24k-nfe2",
+      "fid": {
+        "50176": 5.0853932424302,
+        "50000": 5.088885541210175
+      },
+      "wall_seconds": 806.2402934929705
+    },
+    {
+      "tag": "cosine-xt-6k",
+      "arm": "cosine-xt",
+      "nfe": 1,
+      "step": 6000,
+      "grid": [
+        1.0,
+        0.0
+      ],
+      "previous_fid": 6.101768087369919,
+      "checkpoint": "runs/imagenet-b2-40e-eight-arms/paired-release-seed0/checkpoints/cosine-xt-6k.pt",
+      "id": "cosine-xt-6k-nfe1",
+      "fid": {
+        "50176": 6.070437523010185,
+        "50000": 6.083045454881017
+      },
+      "wall_seconds": 766.3060770529555
+    },
+    {
+      "tag": "cosine-xt-6k",
+      "arm": "cosine-xt",
+      "nfe": 4,
+      "step": 6000,
+      "grid": [
+        1.0,
+        0.36,
+        0.198,
+        0.10890000000000001,
+        0.0
+      ],
+      "previous_fid": 5.172992840303721,
+      "checkpoint": "runs/imagenet-b2-40e-eight-arms/paired-release-seed0/checkpoints/cosine-xt-6k.pt",
+      "id": "cosine-xt-6k-nfe4",
+      "fid": {
+        "50176": 5.109262696361384,
+        "50000": 5.1147560541610915
+      },
+      "wall_seconds": 931.4808920540381
+    },
+    {
+      "tag": "cosine-xt-6k",
+      "arm": "cosine-xt",
+      "nfe": 6,
+      "step": 6000,
+      "grid": [
+        1.0,
+        0.36,
+        0.198,
+        0.10890000000000001,
+        0.05989500000000002,
+        0.032942250000000006,
+        0.0
+      ],
+      "previous_fid": 5.177503950564812,
+      "checkpoint": "runs/imagenet-b2-40e-eight-arms/paired-release-seed0/checkpoints/cosine-xt-6k.pt",
+      "id": "cosine-xt-6k-nfe6",
+      "fid": {
+        "50176": 5.11786451887798,
+        "50000": 5.123507802962251
+      },
+      "wall_seconds": 1054.1194977280102
+    },
+    {
+      "tag": "high-vt-30k",
+      "arm": "high-vt",
+      "nfe": 1,
+      "step": 30000,
+      "grid": [
+        1.0,
+        0.0
+      ],
+      "previous_fid": 6.4387503560238315,
+      "checkpoint": "runs/imagenet-b2-40e-eight-arms/paired-release-seed0/checkpoints/high-vt-30k.pt",
+      "id": "high-vt-30k-nfe1",
+      "fid": {
+        "50176": 6.446257985160116,
+        "50000": 6.456438659139451
+      },
+      "wall_seconds": 732.0253496719524
+    },
+    {
+      "tag": "high-vt-30k",
+      "arm": "high-vt",
+      "nfe": 2,
+      "step": 30000,
+      "grid": [
+        1.0,
+        0.6,
+        0.0
+      ],
+      "previous_fid": 5.123653496389352,
+      "checkpoint": "runs/imagenet-b2-40e-eight-arms/paired-release-seed0/checkpoints/high-vt-30k.pt",
+      "id": "high-vt-30k-nfe2",
+      "fid": {
+        "50176": 5.1273163954643906,
+        "50000": 5.133510975420165
+      },
+      "wall_seconds": 810.5549805329647
+    },
+    {
+      "tag": "high-vt-36k",
+      "arm": "high-vt",
+      "nfe": 4,
+      "step": 36000,
+      "grid": [
+        1.0,
+        0.6,
+        0.372,
+        0.23064,
+        0.0
+      ],
+      "previous_fid": 5.096717175726155,
+      "checkpoint": "runs/imagenet-b2-40e-eight-arms/paired-release-seed0/checkpoints/high-vt-36k.pt",
+      "id": "high-vt-36k-nfe4",
+      "fid": {
+        "50176": 5.082841766141655,
+        "50000": 5.088553461678032
+      },
+      "wall_seconds": 929.5663487419952
+    },
+    {
+      "tag": "high-vt-48k",
+      "arm": "high-vt",
+      "nfe": 6,
+      "step": 48000,
+      "grid": [
+        1.0,
+        0.6,
+        0.372,
+        0.23064,
+        0.14299679999999998,
+        0.08865801599999999,
+        0.0
+      ],
+      "previous_fid": 5.116295017301638,
+      "checkpoint": "runs/imagenet-b2-40e-eight-arms/paired-release-seed0/checkpoints/high-vt-48k.pt",
+      "id": "high-vt-48k-nfe6",
+      "fid": {
+        "50176": 5.092658405868008,
+        "50000": 5.097653311769022
+      },
+      "wall_seconds": 1050.7383786179707
+    },
+    {
+      "tag": "official",
+      "arm": "official",
+      "step": 0,
+      "nfe": 1,
+      "grid": [
+        1.0,
+        0.0
+      ],
+      "checkpoint": "runs/imagenet-b2-40e-eight-arms/paired-release-seed0/checkpoints/official.pt",
+      "id": "official-nfe1",
+      "fid": {
+        "50176": 6.082176615735079,
+        "50000": 6.095014887415175
+      },
+      "source": "archived ZhuYu release evaluation",
+      "source_file": "runs/zhuyu-b2-release-recheck-20261210/result.json"
+    },
+    {
+      "tag": "official",
+      "arm": "official",
+      "step": 0,
+      "nfe": 2,
+      "grid": [
+        1.0,
+        0.5,
+        0.0
+      ],
+      "checkpoint": "runs/imagenet-b2-40e-eight-arms/paired-release-seed0/checkpoints/official.pt",
+      "id": "official-nfe2",
+      "fid": {
+        "50176": 5.258980961790314,
+        "50000": 5.263697284252885
+      },
+      "wall_seconds": 811.1792915659607
+    },
+    {
+      "tag": "official",
+      "arm": "official",
+      "step": 0,
+      "nfe": 4,
+      "grid": [
+        1.0,
+        0.6,
+        0.372,
+        0.23064,
+        0.0
+      ],
+      "checkpoint": "runs/imagenet-b2-40e-eight-arms/paired-release-seed0/checkpoints/official.pt",
+      "id": "official-nfe4",
+      "fid": {
+        "50176": 5.364812027255937,
+        "50000": 5.371010787031878
+      },
+      "wall_seconds": 924.3422349070315
+    },
+    {
+      "tag": "official",
+      "arm": "official",
+      "step": 0,
+      "nfe": 6,
+      "grid": [
+        1.0,
+        0.6,
+        0.372,
+        0.23064,
+        0.14299679999999998,
+        0.08865801599999999,
+        0.0
+      ],
+      "checkpoint": "runs/imagenet-b2-40e-eight-arms/paired-release-seed0/checkpoints/official.pt",
+      "id": "official-nfe6",
+      "fid": {
+        "50176": 5.354685811993079,
+        "50000": 5.3607936631948405
+      },
+      "wall_seconds": 1042.0812560299528
+    },
+    {
+      "tag": "resume-vt-30k",
+      "arm": "resume-vt",
+      "nfe": 1,
+      "step": 30000,
+      "grid": [
+        1.0,
+        0.0
+      ],
+      "previous_fid": 6.257546864151607,
+      "checkpoint": "runs/imagenet-b2-40e-eight-arms/paired-release-seed0/checkpoints/resume-vt-30k.pt",
+      "id": "resume-vt-30k-nfe1",
+      "fid": {
+        "50176": 6.248351090780886,
+        "50000": 6.258265923267629
+      },
+      "wall_seconds": 752.7926852790406
+    },
+    {
+      "tag": "resume-vt-42k",
+      "arm": "resume-vt",
+      "nfe": 2,
+      "step": 42000,
+      "grid": [
+        1.0,
+        0.4,
+        0.0
+      ],
+      "previous_fid": 4.966629569844713,
+      "checkpoint": "runs/imagenet-b2-40e-eight-arms/paired-release-seed0/checkpoints/resume-vt-42k.pt",
+      "id": "resume-vt-42k-nfe2--mid0p4",
+      "decode_width": 32,
+      "fid": {
+        "50176": 4.912211456130592,
+        "50000": 4.917325715370339
+      },
+      "wall_seconds": 950.3482070290484
+    },
+    {
+      "tag": "resume-vt-42k",
+      "arm": "resume-vt",
+      "nfe": 2,
+      "step": 42000,
+      "grid": [
+        1.0,
+        0.5,
+        0.0
+      ],
+      "previous_fid": 4.966629569844713,
+      "checkpoint": "runs/imagenet-b2-40e-eight-arms/paired-release-seed0/checkpoints/resume-vt-42k.pt",
+      "id": "resume-vt-42k-nfe2",
+      "fid": {
+        "50176": 4.929304826229156,
+        "50000": 4.932946097267916
+      },
+      "wall_seconds": 822.0952273539733
+    },
+    {
+      "tag": "resume-vt-48k",
+      "arm": "resume-vt",
+      "nfe": 4,
+      "step": 48000,
+      "grid": [
+        1.0,
+        0.6,
+        0.372,
+        0.23064,
+        0.0
+      ],
+      "previous_fid": 5.0220402949892105,
+      "checkpoint": "runs/imagenet-b2-40e-eight-arms/paired-release-seed0/checkpoints/resume-vt-48k.pt",
+      "id": "resume-vt-48k-nfe4",
+      "fid": {
+        "50176": 5.008071493873388,
+        "50000": 5.0132859498313564
+      },
+      "wall_seconds": 929.769951610011
+    },
+    {
+      "tag": "resume-vt-48k",
+      "arm": "resume-vt",
+      "nfe": 6,
+      "step": 48000,
+      "grid": [
+        1.0,
+        0.6,
+        0.372,
+        0.23064,
+        0.14299679999999998,
+        0.08865801599999999,
+        0.0
+      ],
+      "previous_fid": 5.040370970224785,
+      "checkpoint": "runs/imagenet-b2-40e-eight-arms/paired-release-seed0/checkpoints/resume-vt-48k.pt",
+      "id": "resume-vt-48k-nfe6",
+      "fid": {
+        "50176": 5.025118756742813,
+        "50000": 5.030286326532064
+      },
+      "wall_seconds": 1031.772383024043
+    },
+    {
+      "tag": "resume-xt-42k",
+      "arm": "resume-xt",
+      "nfe": 2,
+      "step": 42000,
+      "grid": [
+        1.0,
+        0.4,
+        0.0
+      ],
+      "previous_fid": 4.974120829851984,
+      "checkpoint": "runs/imagenet-b2-40e-eight-arms/paired-release-seed0/checkpoints/resume-xt-42k.pt",
+      "id": "resume-xt-42k-nfe2--mid0p4",
+      "decode_width": 32,
+      "fid": {
+        "50176": 4.9076598070415685,
+        "50000": 4.913181561410283
+      },
+      "wall_seconds": 943.3749169509974
+    },
+    {
+      "tag": "resume-xt-42k",
+      "arm": "resume-xt",
+      "nfe": 2,
+      "step": 42000,
+      "grid": [
+        1.0,
+        0.36,
+        0.0
+      ],
+      "previous_fid": 4.974120829851984,
+      "checkpoint": "runs/imagenet-b2-40e-eight-arms/paired-release-seed0/checkpoints/resume-xt-42k.pt",
+      "id": "resume-xt-42k-nfe2",
+      "fid": {
+        "50176": 4.940875552369448,
+        "50000": 4.947348633447575
+      },
+      "wall_seconds": 811.9124804220046
+    },
+    {
+      "tag": "resume-xt-48k",
+      "arm": "resume-xt",
+      "nfe": 1,
+      "step": 48000,
+      "grid": [
+        1.0,
+        0.0
+      ],
+      "previous_fid": 6.15033366836002,
+      "checkpoint": "runs/imagenet-b2-40e-eight-arms/paired-release-seed0/checkpoints/resume-xt-48k.pt",
+      "id": "resume-xt-48k-nfe1",
+      "fid": {
+        "50176": 6.157010611816986,
+        "50000": 6.16682595688934
+      },
+      "wall_seconds": 754.7419226799975
+    },
+    {
+      "tag": "resume-xt-48k",
+      "arm": "resume-xt",
+      "nfe": 4,
+      "step": 48000,
+      "grid": [
+        1.0,
+        0.36,
+        0.198,
+        0.10890000000000001,
+        0.0
+      ],
+      "previous_fid": 5.022907703589283,
+      "checkpoint": "runs/imagenet-b2-40e-eight-arms/paired-release-seed0/checkpoints/resume-xt-48k.pt",
+      "id": "resume-xt-48k-nfe4",
+      "fid": {
+        "50176": 4.971683435399029,
+        "50000": 4.977898647786674
+      },
+      "wall_seconds": 935.1246252759593
+    },
+    {
+      "tag": "resume-xt-48k",
+      "arm": "resume-xt",
+      "nfe": 6,
+      "step": 48000,
+      "grid": [
+        1.0,
+        0.36,
+        0.198,
+        0.10890000000000001,
+        0.05989500000000002,
+        0.032942250000000006,
+        0.0
+      ],
+      "previous_fid": 5.042629791007755,
+      "checkpoint": "runs/imagenet-b2-40e-eight-arms/paired-release-seed0/checkpoints/resume-xt-48k.pt",
+      "id": "resume-xt-48k-nfe6",
+      "fid": {
+        "50176": 4.9875208613938184,
+        "50000": 4.993605320114682
+      },
+      "wall_seconds": 1072.626658994006
+    },
+    {
+      "tag": "start-24k",
+      "arm": "start-24k",
+      "step": 24000,
+      "nfe": 1,
+      "grid": [
+        1.0,
+        0.0
+      ],
+      "checkpoint": "runs/imagenet-b2-40e-eight-arms/paired-release-seed0/checkpoints/start-24k.pt",
+      "id": "start-24k-nfe1",
+      "fid": {
+        "50176": 6.213340718454731,
+        "50000": 6.223546979008745
+      },
+      "wall_seconds": 749.7453327380354
+    },
+    {
+      "tag": "start-24k",
+      "arm": "start-24k",
+      "step": 24000,
+      "nfe": 2,
+      "grid": [
+        1.0,
+        0.5,
+        0.0
+      ],
+      "checkpoint": "runs/imagenet-b2-40e-eight-arms/paired-release-seed0/checkpoints/start-24k.pt",
+      "id": "start-24k-nfe2",
+      "fid": {
+        "50176": 4.993035888269105,
+        "50000": 4.996822352000834
+      },
+      "wall_seconds": 810.3104422420147
+    },
+    {
+      "tag": "start-24k",
+      "arm": "start-24k",
+      "step": 24000,
+      "nfe": 4,
+      "grid": [
+        1.0,
+        0.6,
+        0.372,
+        0.23064,
+        0.0
+      ],
+      "checkpoint": "runs/imagenet-b2-40e-eight-arms/paired-release-seed0/checkpoints/start-24k.pt",
+      "id": "start-24k-nfe4",
+      "fid": {
+        "50176": 5.094030205594549,
+        "50000": 5.1004552874305205
+      },
+      "wall_seconds": 906.6941970160115
+    },
+    {
+      "tag": "start-24k",
+      "arm": "start-24k",
+      "step": 24000,
+      "nfe": 6,
+      "grid": [
+        1.0,
+        0.6,
+        0.372,
+        0.23064,
+        0.14299679999999998,
+        0.08865801599999999,
+        0.0
+      ],
+      "checkpoint": "runs/imagenet-b2-40e-eight-arms/paired-release-seed0/checkpoints/start-24k.pt",
+      "id": "start-24k-nfe6",
+      "fid": {
+        "50176": 5.1082000149961,
+        "50000": 5.114407072168035
+      },
+      "wall_seconds": 1057.166664992983
+    }
+  ]
+}

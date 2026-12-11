@@ -1,0 +1,43 @@
+{
+  "epochs": 128,
+  "steps_per_epoch": 781,
+  "total_steps": 99968,
+  "global_batch": 64,
+  "train_seed": 11,
+  "fid_seed": 0,
+  "samples": 50000,
+  "schedule": "linear warmup then cosine",
+  "warmup_steps": 250,
+  "peak_lr": 1e-05,
+  "end_lr": 1e-06,
+  "bellman_weight": 0.5,
+  "sampler": "fixed velocity",
+  "time_grids": {
+    "1": [
+      1.0,
+      0.0
+    ],
+    "2": [
+      1.0,
+      0.18375,
+      0.0
+    ],
+    "4": [
+      1.0,
+      0.27,
+      0.0546,
+      0.01764,
+      0.0
+    ],
+    "6": [
+      1.0,
+      0.265101,
+      0.015484,
+      0.011605,
+      0.006859,
+      0.004818,
+      0.0
+    ]
+  },
+  "source_sha256": "d8470251cd6a660db38c3725123413ed1d6d5cf9bb71793dde9e9262684029d3"
+}
