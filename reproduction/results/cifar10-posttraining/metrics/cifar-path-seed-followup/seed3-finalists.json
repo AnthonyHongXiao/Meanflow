@@ -1,0 +1,54 @@
+[
+  {
+    "job": {
+      "model": "velocity-e08",
+      "nfe": 6,
+      "seed": 3,
+      "samples": 50000,
+      "sampler": {
+        "times": [
+          1.0,
+          0.314,
+          0.154716,
+          0.072697,
+          0.047782,
+          0.023318,
+          0.0
+        ],
+        "initial_std": 1.014,
+        "gamma": 0.0,
+        "noise_where": "first",
+        "span_scale": 1.0,
+        "history": 0.0
+      }
+    },
+    "fid": 2.0267553329467773,
+    "wall_seconds": 232.62507074099267
+  },
+  {
+    "job": {
+      "model": "x_t-e09",
+      "nfe": 6,
+      "seed": 3,
+      "samples": 50000,
+      "sampler": {
+        "times": [
+          1.0,
+          0.314,
+          0.154716,
+          0.072697,
+          0.047782,
+          0.023318,
+          0.0
+        ],
+        "initial_std": 1.014,
+        "gamma": 0.0,
+        "noise_where": "first",
+        "span_scale": 1.0,
+        "history": 0.0
+      }
+    },
+    "fid": 2.025545120239258,
+    "wall_seconds": 230.6845151669695
+  }
+]

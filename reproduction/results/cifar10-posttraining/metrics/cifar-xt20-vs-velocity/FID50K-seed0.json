@@ -1,0 +1,322 @@
+{
+  "seed": 0,
+  "samples": 50000,
+  "results": [
+    {
+      "arm": "velocity",
+      "model": "velocity-e04",
+      "nfe": 1,
+      "epoch": 4,
+      "archive_seed0": 2.7952356338500977,
+      "fixed": {
+        "fid": 2.7948694229125977,
+        "sampler": {
+          "times": [
+            1.0,
+            0.0
+          ],
+          "initial_std": 1.0,
+          "gamma": 0.0,
+          "noise_where": "first",
+          "span_scale": 1.0,
+          "history": 0.0
+        }
+      },
+      "rollout_winner": {
+        "fid": 2.7948694229125977,
+        "sampler": {
+          "times": [
+            1.0,
+            0.0
+          ],
+          "initial_std": 1.0,
+          "gamma": 0.0,
+          "noise_where": "first",
+          "span_scale": 1.0,
+          "history": 0.0
+        }
+      }
+    },
+    {
+      "arm": "x_t",
+      "model": "x_t-e04",
+      "nfe": 1,
+      "epoch": 4,
+      "archive_seed0": 2.794102430343628,
+      "fixed": {
+        "fid": 2.794102430343628,
+        "sampler": {
+          "times": [
+            1.0,
+            0.0
+          ],
+          "initial_std": 1.0,
+          "gamma": 0.0,
+          "noise_where": "first",
+          "span_scale": 1.0,
+          "history": 0.0
+        }
+      },
+      "rollout_winner": {
+        "fid": 2.794102430343628,
+        "sampler": {
+          "times": [
+            1.0,
+            0.0
+          ],
+          "initial_std": 1.0,
+          "gamma": 0.0,
+          "noise_where": "first",
+          "span_scale": 1.0,
+          "history": 0.0
+        }
+      }
+    },
+    {
+      "arm": "velocity",
+      "model": "velocity-e08",
+      "nfe": 2,
+      "epoch": 8,
+      "archive_seed0": 2.4506618976593018,
+      "fixed": {
+        "fid": 2.450251817703247,
+        "sampler": {
+          "times": [
+            1.0,
+            0.18375,
+            0.0
+          ],
+          "initial_std": 1.0,
+          "gamma": 0.0,
+          "noise_where": "first",
+          "span_scale": 1.0,
+          "history": 0.0
+        }
+      },
+      "rollout_winner": {
+        "fid": 2.1708579063415527,
+        "sampler": {
+          "times": [
+            1.0,
+            0.321,
+            0.0
+          ],
+          "initial_std": 1.018,
+          "gamma": 0.0,
+          "noise_where": "first",
+          "span_scale": 1.0,
+          "history": 0.0
+        }
+      }
+    },
+    {
+      "arm": "x_t",
+      "model": "x_t-e08",
+      "nfe": 2,
+      "epoch": 8,
+      "archive_seed0": 2.449392080307007,
+      "fixed": {
+        "fid": 2.449392080307007,
+        "sampler": {
+          "times": [
+            1.0,
+            0.18375,
+            0.0
+          ],
+          "initial_std": 1.0,
+          "gamma": 0.0,
+          "noise_where": "first",
+          "span_scale": 1.0,
+          "history": 0.0
+        }
+      },
+      "rollout_winner": {
+        "fid": 2.1719045639038086,
+        "sampler": {
+          "times": [
+            1.0,
+            0.321,
+            0.0
+          ],
+          "initial_std": 1.018,
+          "gamma": 0.0,
+          "noise_where": "first",
+          "span_scale": 1.0,
+          "history": 0.0
+        }
+      }
+    },
+    {
+      "arm": "velocity",
+      "model": "velocity-e13",
+      "nfe": 4,
+      "epoch": 13,
+      "archive_seed0": 2.350393533706665,
+      "fixed": {
+        "fid": 2.351017713546753,
+        "sampler": {
+          "times": [
+            1.0,
+            0.27,
+            0.0546,
+            0.01764,
+            0.0
+          ],
+          "initial_std": 1.0,
+          "gamma": 0.0,
+          "noise_where": "first",
+          "span_scale": 1.0,
+          "history": 0.0
+        }
+      },
+      "rollout_winner": {
+        "fid": 2.085836410522461,
+        "sampler": {
+          "times": [
+            1.0,
+            0.342,
+            0.157155,
+            0.043053,
+            0.0
+          ],
+          "initial_std": 1.018,
+          "gamma": 0.0,
+          "noise_where": "first",
+          "span_scale": 1.0,
+          "history": 0.0
+        }
+      }
+    },
+    {
+      "arm": "x_t",
+      "model": "x_t-e10",
+      "nfe": 4,
+      "epoch": 10,
+      "archive_seed0": 2.3488078117370605,
+      "fixed": {
+        "fid": 2.3488078117370605,
+        "sampler": {
+          "times": [
+            1.0,
+            0.27,
+            0.0546,
+            0.01764,
+            0.0
+          ],
+          "initial_std": 1.0,
+          "gamma": 0.0,
+          "noise_where": "first",
+          "span_scale": 1.0,
+          "history": 0.0
+        }
+      },
+      "rollout_winner": {
+        "fid": 2.0961062908172607,
+        "sampler": {
+          "times": [
+            1.0,
+            0.281,
+            0.149887,
+            0.038391,
+            0.0
+          ],
+          "initial_std": 1.018,
+          "gamma": 0.0,
+          "noise_where": "first",
+          "span_scale": 1.0,
+          "history": 0.0
+        }
+      }
+    },
+    {
+      "arm": "velocity",
+      "model": "velocity-e08",
+      "nfe": 6,
+      "epoch": 8,
+      "archive_seed0": 2.379409074783325,
+      "fixed": {
+        "fid": 2.379134178161621,
+        "sampler": {
+          "times": [
+            1.0,
+            0.265101,
+            0.015484,
+            0.011605,
+            0.006859,
+            0.004818,
+            0.0
+          ],
+          "initial_std": 1.0,
+          "gamma": 0.0,
+          "noise_where": "first",
+          "span_scale": 1.0,
+          "history": 0.0
+        }
+      },
+      "rollout_winner": {
+        "fid": 2.066720962524414,
+        "sampler": {
+          "times": [
+            1.0,
+            0.314,
+            0.143015,
+            0.06179,
+            0.038763,
+            0.017467,
+            0.0
+          ],
+          "initial_std": 1.018,
+          "gamma": 0.0,
+          "noise_where": "first",
+          "span_scale": 1.0,
+          "history": 0.0
+        }
+      }
+    },
+    {
+      "arm": "x_t",
+      "model": "x_t-e09",
+      "nfe": 6,
+      "epoch": 9,
+      "archive_seed0": 2.3813891410827637,
+      "fixed": {
+        "fid": 2.3813891410827637,
+        "sampler": {
+          "times": [
+            1.0,
+            0.265101,
+            0.015484,
+            0.011605,
+            0.006859,
+            0.004818,
+            0.0
+          ],
+          "initial_std": 1.0,
+          "gamma": 0.0,
+          "noise_where": "first",
+          "span_scale": 1.0,
+          "history": 0.0
+        }
+      },
+      "rollout_winner": {
+        "fid": 2.066235303878784,
+        "sampler": {
+          "times": [
+            1.0,
+            0.314,
+            0.143015,
+            0.06179,
+            0.038763,
+            0.017467,
+            0.0
+          ],
+          "initial_std": 1.018,
+          "gamma": 0.0,
+          "noise_where": "first",
+          "span_scale": 1.0,
+          "history": 0.0
+        }
+      }
+    }
+  ]
+}

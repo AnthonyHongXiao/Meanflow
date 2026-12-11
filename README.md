@@ -16,6 +16,12 @@ logs/arguments, tests, and a matched sample panel.
 cover the Gsunshine CIFAR-10 ablation, the ImageNet-256 L/2 and XL/2
 uniform comparisons, and the follow-up CoTJ study.
 
+## December FID results
+
+- [CIFAR-10 post-training results and rollout validation](reproduction/results/cifar10-posttraining/README.md)
+- [ImageNet-256 SiT-B/2 results and training snapshot](reproduction/results/imagenet-b2-posttraining/README.md)
+
+
 ## Algorithms
 
 All methods preserve the original MeanFlow loss as `main_loss`. Let `z_t2r` be
