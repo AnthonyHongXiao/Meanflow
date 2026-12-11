@@ -1,14 +1,9 @@
 # ARVR-SPFlow: Bellman objectives for MeanFlow
 
-This is the cleaned research snapshot for the final CIFAR-10 comparison of
-original MeanFlow and three Bellman relaxations. The core implementation is
-[`meanflow/loss.py`](meanflow/loss.py); every algorithm-changing region is
-marked with `### %%%%` and explains both what changed and why.
-
-The repository intentionally excludes checkpoints, the full 50,176-image
-evaluation folders, caches, obsolete drafts, and superseded experiment code.
-It retains the exact final source, launcher, summarizer, metrics, representative
-logs/arguments, tests, and a matched sample panel.
+This repository tracks MeanFlow and Bellman post-training on CIFAR-10 and
+ImageNet-256. The current CIFAR-10 sampler uses a fixed-budget geometric
+time-grid search. ImageNet B/2 results include the original ZhuYu checkpoint
+and the best checkpoint evaluated for each velocity and endpoint arm.
 
 ## November Bellman experiments
 
@@ -20,9 +15,9 @@ uniform comparisons, and the follow-up CoTJ study.
 
 - [CIFAR-10 post-training results and rollout validation](reproduction/results/cifar10-posttraining/README.md)
 - [ImageNet-256 SiT-B/2 results and training snapshot](reproduction/results/imagenet-b2-posttraining/README.md)
+- [Geometric rollout sampler and calibration replay](reproduction/geometric_rollout.py)
 
-
-## Algorithms
+## Historical Bellman 1.0–3.0 objectives
 
 All methods preserve the original MeanFlow loss as `main_loss`. Let `z_t2r` be
 the student's direct update from time `t` to `r`, `z_r` the known interpolant
@@ -61,7 +56,7 @@ The absolute errors are compared tensor entry by tensor entry. Reduction occurs
 only after the dominance mask; the Bellman comparison is not an MSE between
 already reduced reconstruction errors.
 
-## Final experiment
+## September reference experiment
 
 Date: 2026-09-01. Architecture: unconditional CNN SongUNet. Dataset: CIFAR-10
 training split, 50,000 RGB images, decoded as `3 x 32 x 32` tensors and randomly
@@ -95,7 +90,7 @@ not be presented as free compute efficiency.
 
 ![Matched seed-11 samples](samples/2026-09-01_seed11/comparison_4column.png)
 
-## Files
+## Historical implementation
 
 - `meanflow/loss.py`: MeanFlow and all three Bellman objectives.
 - `meanflow/train.py`: shared SongUNet training loop, teacher lifecycle, loss,
@@ -106,7 +101,7 @@ not be presented as free compute efficiency.
 - `scripts/run_final_4arm_3seed.sh`: exact four-GPU study driver.
 - `results/2026-09-01_bellman_3/paired_summary.json`: complete per-seed evidence.
 - `results/2026-09-01_bellman_3/RESULTS.md`: compact interpretation and caveats.
-- `samples/2026-09-01_seed11/`: matched raw samples and comparison panel.
+- [Matched seed-11 comparison panel](samples/2026-09-01_seed11/comparison_4column.png)
 
 ## Test and run
 

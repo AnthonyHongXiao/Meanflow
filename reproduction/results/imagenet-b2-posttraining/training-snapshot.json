@@ -1,5 +1,5 @@
 {
-  "snapshot_utc": "2026-12-11T22:12:02+00:00",
+  "snapshot_utc": "2026-12-11T22:22:58+00:00",
   "phase": "running",
   "training": [
     "official_cosine_velocity",
@@ -13,12 +13,7 @@
     "resume_5e-7_w0p3_velocity",
     "resume_5e-7_w0p3_state"
   ],
-  "evaluating": [
-    [
-      "resume_high_velocity",
-      54000
-    ]
-  ],
+  "evaluating": [],
   "failed": {},
   "training_protocol": {
     "cadence": 6000,
@@ -59,15 +54,15 @@
         "warmup": 500
       },
       "phase": "running",
-      "step": 32725,
+      "step": 33050,
       "last_metrics": {
-        "bellman_loss": 0.00015743689579528208,
-        "eta_training_seconds": 349788.317323203,
-        "learning_rate": 9.433840162312686e-06,
-        "loss": 0.2919413582421839,
-        "meanflow_loss": 0.29186264448799193,
-        "sec_per_update": 2.016094213721808,
-        "weighted_bellman_loss": 7.871844789764104e-05
+        "bellman_loss": 0.00017332271621572914,
+        "eta_training_seconds": 348960.217682611,
+        "learning_rate": 9.422614313927786e-06,
+        "loss": 0.28485752968117595,
+        "meanflow_loss": 0.2847708663903177,
+        "sec_per_update": 2.1004909218405374,
+        "weighted_bellman_loss": 8.666135810786457e-05
       },
       "completed_fid_gates": [
         {
@@ -1242,15 +1237,15 @@
         "warmup": 500
       },
       "phase": "running",
-      "step": 33425,
+      "step": 33750,
       "last_metrics": {
-        "bellman_loss": 0.0010854136006628323,
-        "eta_training_seconds": 340935.8126694237,
-        "learning_rate": 9.409533964323611e-06,
-        "loss": 1.000542402267456,
-        "meanflow_loss": 0.9999996908009052,
-        "sec_per_update": 2.2484881046391094,
-        "weighted_bellman_loss": 0.0005427068003314162
+        "bellman_loss": 0.000842576956870289,
+        "eta_training_seconds": 340294.5303560551,
+        "learning_rate": 9.398087542359728e-06,
+        "loss": 1.0004209876060486,
+        "meanflow_loss": 0.9999996945261955,
+        "sec_per_update": 2.076815673878882,
+        "weighted_bellman_loss": 0.0004212884784351445
       },
       "completed_fid_gates": [
         {
@@ -2425,15 +2420,15 @@
         "warmup": 0
       },
       "phase": "running",
-      "step": 56650,
+      "step": 56950,
       "last_metrics": {
-        "bellman_loss": 0.0001375227009745572,
-        "eta_training_seconds": 298718.95546519855,
+        "bellman_loss": 0.0003748970481183278,
+        "eta_training_seconds": 298076.72343857744,
         "learning_rate": 3e-06,
-        "loss": 0.1875076883006841,
-        "meanflow_loss": 0.18749393452890217,
-        "sec_per_update": 1.9160384302795865,
-        "weighted_bellman_loss": 1.3752270112687981e-05
+        "loss": 0.26613147696480155,
+        "meanflow_loss": 0.26609398517757654,
+        "sec_per_update": 1.8881249884399585,
+        "weighted_bellman_loss": 3.7489705919213634e-05
       },
       "completed_fid_gates": [
         {
@@ -3608,15 +3603,15 @@
         "warmup": 0
       },
       "phase": "running",
-      "step": 57650,
+      "step": 57975,
       "last_metrics": {
-        "bellman_loss": 0.001117122062225917,
-        "eta_training_seconds": 287765.30365616945,
+        "bellman_loss": 0.0006999370204994193,
+        "eta_training_seconds": 287054.8129393131,
         "learning_rate": 3e-06,
-        "loss": 1.0001114308834076,
-        "meanflow_loss": 0.9999997057020664,
-        "sec_per_update": 1.966690623119939,
-        "weighted_bellman_loss": 0.00011171220737082876
+        "loss": 1.0000696629285812,
+        "meanflow_loss": 0.999999675899744,
+        "sec_per_update": 1.8621659329207614,
+        "weighted_bellman_loss": 6.999370375382341e-05
       },
       "completed_fid_gates": [
         {
@@ -4833,15 +4828,15 @@
         "warmup": 0
       },
       "phase": "running",
-      "step": 55975,
+      "step": 56300,
       "last_metrics": {
-        "bellman_loss": 0.0008624731276540842,
-        "eta_training_seconds": 306365.97248086083,
+        "bellman_loss": 0.0009886817956612504,
+        "eta_training_seconds": 305471.4756024989,
         "learning_rate": 1e-05,
-        "loss": 1.0004309266805649,
-        "meanflow_loss": 0.9999996870756149,
-        "sec_per_update": 2.219388570319861,
-        "weighted_bellman_loss": 0.0004312365638270421
+        "loss": 1.0004940181970596,
+        "meanflow_loss": 0.9999996796250343,
+        "sec_per_update": 1.8176112506794744,
+        "weighted_bellman_loss": 0.0004943408978306252
       },
       "completed_fid_gates": [
         {
@@ -5771,6 +5766,238 @@
           ],
           "scorer": "paired-adm-streaming-fp32-vae-bf16-dit",
           "step": 48000
+        },
+        {
+          "arm": "resume_high_velocity",
+          "elapsed_seconds": 2727.5159773940104,
+          "rows": [
+            {
+              "nfe": 1,
+              "screen": [],
+              "selected": {
+                "fid": 7.344569736551023,
+                "grid": [
+                  1.0,
+                  0.0
+                ],
+                "samples": 50000,
+                "seconds": 382.9699513830128,
+                "seed": 0
+              }
+            },
+            {
+              "nfe": 2,
+              "screen": [
+                {
+                  "fid": 8.799217545948181,
+                  "grid": [
+                    1.0,
+                    0.5,
+                    0.0
+                  ],
+                  "samples": 8192,
+                  "seconds": 68.62236846896121,
+                  "seed": 19
+                },
+                {
+                  "fid": 9.826049018481967,
+                  "grid": [
+                    1.0,
+                    0.25,
+                    0.0
+                  ],
+                  "samples": 8192,
+                  "seconds": 68.59394152800087,
+                  "seed": 19
+                },
+                {
+                  "fid": 9.080009028563097,
+                  "grid": [
+                    1.0,
+                    0.36,
+                    0.0
+                  ],
+                  "samples": 8192,
+                  "seconds": 68.54988792299991,
+                  "seed": 19
+                },
+                {
+                  "fid": 8.768753595122291,
+                  "grid": [
+                    1.0,
+                    0.6,
+                    0.0
+                  ],
+                  "samples": 8192,
+                  "seconds": 68.61589304101653,
+                  "seed": 19
+                }
+              ],
+              "selected": {
+                "fid": 5.1633387430426865,
+                "grid": [
+                  1.0,
+                  0.6,
+                  0.0
+                ],
+                "samples": 50000,
+                "seconds": 412.1667074309662,
+                "seed": 0
+              }
+            },
+            {
+              "nfe": 4,
+              "screen": [
+                {
+                  "fid": 8.93864965403992,
+                  "grid": [
+                    1.0,
+                    0.75,
+                    0.5,
+                    0.25,
+                    0.0
+                  ],
+                  "samples": 8192,
+                  "seconds": 78.06357034196844,
+                  "seed": 19
+                },
+                {
+                  "fid": 9.973043365212334,
+                  "grid": [
+                    1.0,
+                    0.25,
+                    0.1125,
+                    0.050625,
+                    0.0
+                  ],
+                  "samples": 8192,
+                  "seconds": 78.1871879399987,
+                  "seed": 19
+                },
+                {
+                  "fid": 9.234108098476781,
+                  "grid": [
+                    1.0,
+                    0.36,
+                    0.198,
+                    0.10890000000000001,
+                    0.0
+                  ],
+                  "samples": 8192,
+                  "seconds": 78.12282772402978,
+                  "seed": 19
+                },
+                {
+                  "fid": 8.797522305097175,
+                  "grid": [
+                    1.0,
+                    0.6,
+                    0.372,
+                    0.23064,
+                    0.0
+                  ],
+                  "samples": 8192,
+                  "seconds": 78.06400945497444,
+                  "seed": 19
+                }
+              ],
+              "selected": {
+                "fid": 5.104458879109245,
+                "grid": [
+                  1.0,
+                  0.6,
+                  0.372,
+                  0.23064,
+                  0.0
+                ],
+                "samples": 50000,
+                "seconds": 470.2968874860089,
+                "seed": 0
+              }
+            },
+            {
+              "nfe": 6,
+              "screen": [
+                {
+                  "fid": 9.041022204602143,
+                  "grid": [
+                    1.0,
+                    0.8333333333333334,
+                    0.6666666666666667,
+                    0.5,
+                    0.33333333333333337,
+                    0.16666666666666663,
+                    0.0
+                  ],
+                  "samples": 8192,
+                  "seconds": 87.20487102604238,
+                  "seed": 19
+                },
+                {
+                  "fid": 9.973475048616933,
+                  "grid": [
+                    1.0,
+                    0.25,
+                    0.1125,
+                    0.050625,
+                    0.022781250000000003,
+                    0.0102515625,
+                    0.0
+                  ],
+                  "samples": 8192,
+                  "seconds": 87.20636949699838,
+                  "seed": 19
+                },
+                {
+                  "fid": 9.262113005138474,
+                  "grid": [
+                    1.0,
+                    0.36,
+                    0.198,
+                    0.10890000000000001,
+                    0.05989500000000002,
+                    0.032942250000000006,
+                    0.0
+                  ],
+                  "samples": 8192,
+                  "seconds": 87.3499778410187,
+                  "seed": 19
+                },
+                {
+                  "fid": 8.808009932970435,
+                  "grid": [
+                    1.0,
+                    0.6,
+                    0.372,
+                    0.23064,
+                    0.14299679999999998,
+                    0.08865801599999999,
+                    0.0
+                  ],
+                  "samples": 8192,
+                  "seconds": 87.29554521699902,
+                  "seed": 19
+                }
+              ],
+              "selected": {
+                "fid": 5.120531301549988,
+                "grid": [
+                  1.0,
+                  0.6,
+                  0.372,
+                  0.23064,
+                  0.14299679999999998,
+                  0.08865801599999999,
+                  0.0
+                ],
+                "samples": 50000,
+                "seconds": 525.9941379919765,
+                "seed": 0
+              }
+            }
+          ],
+          "scorer": "paired-adm-streaming-fp32-vae-bf16-dit",
+          "step": 54000
         }
       ]
     }

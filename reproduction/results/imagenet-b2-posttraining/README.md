@@ -1,6 +1,6 @@
 # ImageNet-256 SiT-B/2 续训 FID
 
-快照采集于 2026-12-11 17:12（美东）。八组均源自 ZhuYu 发布的 SiT-B/2 240 epoch 权重。VT 和 XT 分别在速度空间和状态空间计算 Bellman 项。括号内的步数是从发布权重起算的累计续训步数。
+快照采集于 2026-12-11 17:22（美东）。八组均源自 ZhuYu 发布的 SiT-B/2 240 epoch 权重。VT 和 XT 分别在速度空间和状态空间计算 Bellman 项。括号内的步数是从发布权重起算的累计续训步数。
 
 ## 各组历史最佳检查点
 
@@ -21,5 +21,5 @@
 严格 50,000 张图的前缀分数也保留在原始数据中。不同组别和 NFE 可采用不同采样路径。例行训练持续更新，表中数据为采集时的快照。
 
 - [32 项已完成配对复测、基线和路径](release-seed-0.json)
-- [八组训练配置、最新日志指标和 24 个已完成的例行评估](training-snapshot.json)
+- [八组训练配置、最新日志指标和 25 个已完成的例行评估](training-snapshot.json)
 - [ZhuYu 权重和原版报告](https://github.com/zhuyu-cs/MeanFlow#reproduced-imagenet-results)

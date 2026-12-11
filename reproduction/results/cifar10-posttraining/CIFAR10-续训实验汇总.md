@@ -78,6 +78,6 @@
 | 20 epoch XT 与 VT 重放 | [XT 逐轮指标](metrics/cifar-xt20-vs-velocity/xt20/epoch-metrics.csv) · [Seed 0 FID‑50K](metrics/cifar-xt20-vs-velocity/FID50K-seed0.json) |
 | 两轮路径与种子搜索 | [配对确认](metrics/cifar-path-seed-followup/final-result.json) · [六步追加搜索](metrics/cifar-path-seed-deeper/final-result.json) |
 | 最终表的 32 项 FID‑50K | [评估结果](metrics/cifar-posttraining-four-seeds/final-result.json) · [配置](metrics/cifar-posttraining-four-seeds/protocol.json) |
-| 固定预算校准 | [配对验证](metrics/cifar-geometric-rollout/final-result.json) · [权重记录](metrics/cifar-geometric-rollout/selection.json) |
+| 固定预算校准 | [算法实现](../../geometric_rollout.py) · [候选 FID](metrics/cifar-geometric-rollout/scored-rollouts.json) · [配对验证](metrics/cifar-geometric-rollout/final-result.json) · [权重记录](metrics/cifar-geometric-rollout/selection.json) |
 
-按本文给出的候选生成方式、筛选预算和固定种子复做几何网格校准。历史最低值的路径与独立验证结果见对应的 JSON。
+在仓库根目录运行 `python reproduction/geometric_rollout.py`，可用 76 项已测 FID 重放六步校准的候选排序，并核验两种训练权重的入选路径和留出均值。重新采样时可调用 `rollout`，为 `calibrate_six_step` 提供同一权重和参考集下的 FID 计算函数。

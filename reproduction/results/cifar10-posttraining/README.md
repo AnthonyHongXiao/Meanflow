@@ -17,3 +17,20 @@ The [completed 6,000-step NFE 1 comparison](CIFAR10-NFE1-6K.md) includes the mat
 
 - [Final four-seed FID-50K table](metrics/cifar-posttraining-four-seeds/final-result.json)
 - [Held-out geometric rollout validation](metrics/cifar-geometric-rollout/final-result.json)
+
+## Geometric rollout sampler
+
+The [sampler implementation](../../geometric_rollout.py) exposes
+`calibrate_six_step(score)` for grid selection and `rollout(net, noise, schedule)`
+for sampling with the Gsunshine average-velocity network. The score callback
+accepts a schedule, sampling seed, and sample count and returns FID with the same
+checkpoint and reference set within each stage.
+
+Run the archived calibration replay from the repository root with Python 3.10 or newer.
+
+```sh
+python reproduction/geometric_rollout.py
+```
+
+The command uses the [76 measured FIDs](metrics/cifar-geometric-rollout/scored-rollouts.json)
+to reproduce the selected six-step grids and the two-seed held-out means.
