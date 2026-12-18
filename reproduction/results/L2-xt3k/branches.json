@@ -1,0 +1,135 @@
+{
+  "parent_step": 3000,
+  "parent_sha256": "d0a0f34585f31dcacaf74673239dd869bdf191da4ff12482d080a6cee2084269",
+  "steps": [
+    6000,
+    9000,
+    12000
+  ],
+  "added_steps": 9000,
+  "schedule": "linear from 1e-5 at step 3000 to 3e-6 at 4000, or direct 3e-6 from 3001",
+  "primary": {
+    "l_vt_direct_w0p1": {
+      "lr": 3e-06,
+      "mode": "velocity",
+      "schedule": "direct",
+      "size": "l",
+      "weight": 0.1
+    },
+    "l_vt_direct_w0p3": {
+      "lr": 3e-06,
+      "mode": "velocity",
+      "schedule": "direct",
+      "size": "l",
+      "weight": 0.3
+    },
+    "l_vt_linear_w0p3": {
+      "lr": 3e-06,
+      "mode": "velocity",
+      "schedule": "linear",
+      "size": "l",
+      "weight": 0.3
+    },
+    "l_xt_direct_w0p1": {
+      "lr": 3e-06,
+      "mode": "state",
+      "schedule": "direct",
+      "size": "l",
+      "weight": 0.1
+    },
+    "l_xt_direct_w0p3": {
+      "lr": 3e-06,
+      "mode": "state",
+      "schedule": "direct",
+      "size": "l",
+      "weight": 0.3
+    },
+    "l_xt_linear_w0p3": {
+      "lr": 3e-06,
+      "mode": "state",
+      "schedule": "linear",
+      "size": "l",
+      "weight": 0.3
+    }
+  },
+  "batch": 256,
+  "seed": 137,
+  "base_code_sha256": {
+    "bellmanflow_state_sweep_loss.py": "140e20f195fb555b3bc6db35de79b9908774a3f3c2bb7c84136de9919cccf25f",
+    "bellmanflow_sweep_loss.py": "4dfd57d21ad31869809987509d9b48c86d77211b02f1e813e7126fc6625805cf",
+    "eval_12k.py": "09272e714b5a46ff25d733f4835dff6f6b20d31cb3a803b5f8c57533981d0338",
+    "long_train_base.py": "19faed621c9364f603c98797d2c93f84f5316d03655f895eace1aeaa9c033414",
+    "promotion.py": "ce02b619d4384ea6c4ffa32cd8c27f3d196a000e8fdb49ce551db3d2c9e8140f",
+    "sit.py": "a5d831f088a00497d55b6b8122ba69543e47efe4cb725dcb0618ad1356caaa56",
+    "stage_3k.py": "05e3e40b316f50c3cbf3568c2dffdf5cef644762bbf6f498e725f9a0bdf46ed2",
+    "train_arm.py": "5ad66e29556b46b35f3edc3aa47ff092eec6cb0ca2b4281d2232fb897060b9c3"
+  },
+  "source_sha256": "3707da0abd6e747d450c4931f010e1cf58d3a38c7f15e2034c2451d8915ad828",
+  "grids": {
+    "1": [
+      1.0,
+      0.0
+    ],
+    "2": [
+      1.0,
+      0.2,
+      0.0
+    ],
+    "4": [
+      1.0,
+      0.25,
+      0.1125,
+      0.050625,
+      0.0
+    ],
+    "6": [
+      1.0,
+      0.25,
+      0.1125,
+      0.050625,
+      0.022781250000000003,
+      0.0102515625,
+      0.0
+    ]
+  },
+  "samples": 50176,
+  "eval_seed": 0,
+  "initial_updates": {
+    "l_vt_direct_w0p3": {
+      "step": 3001,
+      "learning_rate": 3e-06,
+      "loss": 1.0015319138765335,
+      "main_loss": 0.9999942779541016,
+      "bellman_loss": 0.005125470168422908,
+      "weighted_bellman_loss": 0.0015376411101897247,
+      "grad_norm": 5.269595623016357
+    },
+    "l_vt_linear_w0p3": {
+      "step": 3001,
+      "learning_rate": 9.993e-06,
+      "loss": 1.0015319138765335,
+      "main_loss": 0.9999942779541016,
+      "bellman_loss": 0.005125470168422908,
+      "weighted_bellman_loss": 0.0015376411101897247,
+      "grad_norm": 5.269595623016357
+    },
+    "l_xt_direct_w0p3": {
+      "step": 3001,
+      "learning_rate": 3e-06,
+      "loss": 0.24583232961595058,
+      "main_loss": 0.24559724889695644,
+      "bellman_loss": 0.0007835910219000652,
+      "weighted_bellman_loss": 0.0002350773169155218,
+      "grad_norm": 1.0377854108810425
+    },
+    "l_xt_linear_w0p3": {
+      "step": 3001,
+      "learning_rate": 9.993e-06,
+      "loss": 0.24583232961595058,
+      "main_loss": 0.24559724889695644,
+      "bellman_loss": 0.0007835910219000652,
+      "weighted_bellman_loss": 0.0002350773169155218,
+      "grad_norm": 1.0377854108810425
+    }
+  }
+}

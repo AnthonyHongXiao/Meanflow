@@ -1,0 +1,192 @@
+{
+  "vae": "$STUDY_HOME/.cache/huggingface/hub/models--stabilityai--sd-vae-ft-ema/snapshots/f04b2c4b98319346dad8c65879f680b1997b204a",
+  "fid_stats": "$STUDY_HOME/BellmanFlow_study_20261123/source/fid_stats/adm_in256_stats.npz",
+  "l": {
+    "name": "SiT-L/2",
+    "weights": "$STUDY_HOME/MeanFlow-imagenet-bellman-20261031/checkpoints/official/zhuyu_other_20261104/sit_l_2_meanflow_ema.pt",
+    "sha256": "3707da0abd6e747d450c4931f010e1cf58d3a38c7f15e2034c2451d8915ad828",
+    "parameter_count": 459399184,
+    "keys": 256,
+    "completed": 1797402645.2944467
+  },
+  "xl": {
+    "name": "SiT-XL/2",
+    "weights": "$STUDY_HOME/MeanFlow-imagenet-bellman-20261031/checkpoints/official/zhuyu_other_20261104/sit_xl_2_meanflow_ema.pt",
+    "sha256": "53e10388a188a1c16eadfabcb515916885373aae9497e73067a70788b3efec45",
+    "parameter_count": 676753952,
+    "keys": 296,
+    "completed": 1797402647.2519872
+  },
+  "lib": "$STUDY_HOME/BellmanFlow_study_20261123/source",
+  "data": "$STUDY_HOME/datasets/ImageNet/lmdb/train_sdvae_latents_lmdb_256",
+  "scratch": "$CHECKPOINT_ROOT",
+  "b2": "$STUDY_HOME/BellmanFlow_study_20261123/runs/imagenet-b2-ablation-72k-20261216",
+  "first_gate": 3000,
+  "eval_cadence": 3000,
+  "seed": 137,
+  "batch": 256,
+  "primary": {
+    "l_xt_lr1e-5_w0p3": {
+      "size": "l",
+      "mode": "state",
+      "weight": 0.3,
+      "lr": 1e-05,
+      "gpu": 0
+    },
+    "l_vt_lr1e-5_w0p3": {
+      "size": "l",
+      "mode": "velocity",
+      "weight": 0.3,
+      "lr": 1e-05,
+      "gpu": 1
+    },
+    "l_xt_lr1e-4_w0p5": {
+      "size": "l",
+      "mode": "state",
+      "weight": 0.5,
+      "lr": 0.0001,
+      "gpu": 2
+    },
+    "l_vt_lr1e-4_w0p5": {
+      "size": "l",
+      "mode": "velocity",
+      "weight": 0.5,
+      "lr": 0.0001,
+      "gpu": 3
+    },
+    "xl_xt_lr1e-5_w0p3": {
+      "size": "xl",
+      "mode": "state",
+      "weight": 0.3,
+      "lr": 1e-05,
+      "gpu": 4
+    },
+    "xl_vt_lr1e-5_w0p3": {
+      "size": "xl",
+      "mode": "velocity",
+      "weight": 0.3,
+      "lr": 1e-05,
+      "gpu": 5
+    },
+    "xl_xt_lr3e-6_w0p3": {
+      "size": "xl",
+      "mode": "state",
+      "weight": 0.3,
+      "lr": 3e-06,
+      "gpu": 4
+    },
+    "xl_vt_lr3e-6_w0p3": {
+      "size": "xl",
+      "mode": "velocity",
+      "weight": 0.3,
+      "lr": 3e-06,
+      "gpu": 5
+    },
+    "xl_xt_lr1e-5_w0p5": {
+      "size": "xl",
+      "mode": "state",
+      "weight": 0.5,
+      "lr": 1e-05,
+      "gpu": 4
+    },
+    "xl_vt_lr1e-5_w0p5": {
+      "size": "xl",
+      "mode": "velocity",
+      "weight": 0.5,
+      "lr": 1e-05,
+      "gpu": 5
+    },
+    "xl_xt_lr3e-6_w0p5": {
+      "size": "xl",
+      "mode": "state",
+      "weight": 0.5,
+      "lr": 3e-06,
+      "gpu": 4
+    },
+    "xl_vt_lr3e-6_w0p5": {
+      "size": "xl",
+      "mode": "velocity",
+      "weight": 0.5,
+      "lr": 3e-06,
+      "gpu": 5
+    }
+  },
+  "gates": [
+    3000,
+    6000,
+    9000,
+    12000
+  ],
+  "target": 12000,
+  "extension": [
+    15000,
+    18000,
+    21000,
+    24000
+  ],
+  "selection": {
+    "xt": "min NFE1 in first 12k",
+    "vt": "mean ranks of min source-frozen NFE 2,4,6 in first 12k",
+    "preserve_pairs": true
+  },
+  "sampler": "Geometric Rollout (frozen on source)",
+  "grids": {
+    "l": {
+      "1": [
+        1.0,
+        0.0
+      ],
+      "2": [
+        1.0,
+        0.2,
+        0.0
+      ],
+      "4": [
+        1.0,
+        0.25,
+        0.1125,
+        0.050625,
+        0.0
+      ],
+      "6": [
+        1.0,
+        0.25,
+        0.1125,
+        0.050625,
+        0.022781250000000003,
+        0.0102515625,
+        0.0
+      ]
+    },
+    "xl": {
+      "1": [
+        1.0,
+        0.0
+      ],
+      "2": [
+        1.0,
+        0.25,
+        0.0
+      ],
+      "4": [
+        1.0,
+        0.25,
+        0.1125,
+        0.050625,
+        0.0
+      ],
+      "6": [
+        1.0,
+        0.25,
+        0.1125,
+        0.050625,
+        0.022781250000000003,
+        0.0102515625,
+        0.0
+      ]
+    }
+  },
+  "uniform_two": true,
+  "supervisor": "manage_3k.py",
+  "maximum": 24000
+}

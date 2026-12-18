@@ -1,0 +1,36 @@
+{
+  "extension": [
+    15000,
+    18000,
+    21000,
+    24000
+  ],
+  "gates": [
+    3000,
+    4000,
+    5000,
+    6000,
+    9000,
+    12000
+  ],
+  "lanes": {
+    "xl_vt_lr1e-5_w0p3": 5,
+    "xl_vt_lr1e-5_w0p5": 5,
+    "xl_vt_lr3e-6_w0p3": 5,
+    "xl_vt_lr3e-6_w0p5": 5,
+    "xl_xt_lr1e-5_w0p3": 4,
+    "xl_xt_lr1e-5_w0p5": 4,
+    "xl_xt_lr3e-6_w0p3": 4,
+    "xl_xt_lr3e-6_w0p5": 4
+  },
+  "lr_ladder": [
+    1e-05,
+    3e-06,
+    1e-06
+  ],
+  "retired": "old L/2 stopped by user; see separate XT-3K forks",
+  "rule": "two strict successive FID increases since last LR change, at segment ends from 6K onward",
+  "selection": "min XT NFE1, VT mean ranks of minima for calibrated 2/4/6, preserve pairs",
+  "vt": "arithmetic mean frozen NFE 2/4/6",
+  "xt": "NFE 1"
+}
