@@ -1,4 +1,4 @@
-"""Rebuild the three figures from fid.csv using Python 3 and Matplotlib."""
+"""Rebuild the ImageNet figures from fid.csv using Python 3 and Matplotlib."""
 from pathlib import Path
 import csv
 import matplotlib as mpl
@@ -19,7 +19,7 @@ mpl.rcParams.update({'font.family':[zh,'DejaVu Sans'],'font.size':11.5,'axes.uni
 with (root/'fid.csv').open(encoding='utf-8-sig') as f:
     rows=list(csv.DictReader(f))
 
-def plot(size,title,subtitle,specs,xticks,ncol,foot):
+def plot(size,title,subtitle,specs,xticks,ncol,foot,filename=None):
     fig,axs=plt.subplots(2,2,figsize=(13.3,9.2))
     fig.subplots_adjust(left=.075,right=.968,bottom=.116,top=.734,wspace=.21,hspace=.44)
     fig.text(.045,.925,title,weight='bold',size=21)
@@ -54,7 +54,7 @@ def plot(size,title,subtitle,specs,xticks,ncol,foot):
         ax.margins(y=.16)
     fig.legend(handles=handles,ncol=ncol,loc='upper left',frameon=False,bbox_to_anchor=(.039,.847),
                columnspacing=1.55,handlelength=2.5,fontsize=11.2)
-    fig.savefig(root/(size+'2.png'),dpi=145,bbox_inches='tight',pad_inches=.22)
+    fig.savefig(root/(filename or size+'2.png'),dpi=145,bbox_inches='tight',pad_inches=.22)
     plt.close(fig)
 
 plot('B','B/2   |   降低对角比例后，多步 FID 更低','XT，LR = 3e-6。实线为 P = 50%，虚线为 P = 75%。相同颜色表示相同的 λ。',[
@@ -75,3 +75,22 @@ plot('XL','XL/2   |   从 3K 的 XT 切到 VT 后，一步与多步走势分开'
  ('xl_vt_lr1e-5_w0p3','全程 VT',blue,'-','o'),
  ('xl_vt_from_xt3k_linear_w0p3','3K XT → VT',teal,'-','D')],[3,4,5,6],3,
  '横轴为累计后训练步数，纵轴为 FID。切换组只有 3K 起点与 6K 结果。全程 XT 缺测处留空。采样 seed 0，每点 50,176 张。')
+
+plot('B','B/2   |   去掉对角样本后，Bellman 的一步优势只出现在中段',
+ '从 240 轮发布权重开始，XT，P = 0，LR = 2.1e-6。两组在 24K 的四档 FID 均由 λ = 0 领先。',[
+ ('b2_xt_r0_lr2p1e-6_w0','纯 MeanFlow   λ=0',blue,'--','s'),
+ ('b2_xt_r0_lr2p1e-6_w0p1','Bellman   λ=0.1',teal,'-','o')],[6,12,18,24],2,
+ '横轴为累计后训练步数，纵轴为 FID，越低越好。固定 Geometric B，采样 seed 0，每点 50,000 张。','B2-zero.png')
+
+controls=[
+ ('xl_xt_lr1e-5_w0p5','XT   1e-5   λ=0.5',gold,'-','o'),
+ ('xl_vt_lr1e-5_w0p5','VT   1e-5   λ=0.5',gold,'--','s'),
+ ('xl_xt_lr3e-6_w0p5','XT   3e-6   λ=0.5',purple,'-','o'),
+ ('xl_vt_lr3e-6_w0p5','VT   3e-6   λ=0.5',purple,'--','s'),
+ ('xl_xt_lr3e-6_w0p3','XT   3e-6   λ=0.3',teal,'-','o'),
+ ('xl_vt_lr3e-6_w0p3','VT   3e-6   λ=0.3',teal,'--','s'),
+ ('xl_vt_lr1e-5_w0p3','VT   1e-5   λ=0.3',blue,'--','D')]
+plot('XL','XL/2   |   橙色 XT 的一步 FID 上升，多步 FID 持续下降',
+ '从发布权重开始，P = 75%。图中七组均测齐 3K 至 6K。实线为 XT，虚线为 VT，颜色区分 LR 和 λ。',
+ controls,[3,4,5,6],4,
+ '横轴为累计后训练步数，纵轴为 FID，越低越好。固定几何路径，两步中间点为 0.25，采样 seed 0，每点 50,176 张。','XL2-controls.png')
