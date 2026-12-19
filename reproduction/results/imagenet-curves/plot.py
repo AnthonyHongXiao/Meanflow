@@ -146,3 +146,62 @@ def switch_paths():
     plt.close(fig)
 
 switch_paths()
+
+def b2_progress():
+    vals={(r['arm'],int(r['step'])//1000,int(r['nfe']),r['route']):float(r['fid'])
+          for r in rows if r['size']=='B'}
+    def get(names,t,n,route='fixed'):
+        hit=[vals[a,t,n,route] for a in names if (a,t,n,route) in vals]
+        assert len(hit)<=1
+        return hit[0] if hit else float('nan')
+    full=['lr3e-6_w0p1_official_state']
+    mix=['resume_3e-6_w0p1_state','b2_vt24_xt102_to144']
+    xt0=['b2_xt_r0_lr3e-6_w0p1','b2_xt_r0_lr3e-6_w0p1_to144']
+    for delta in (False,True):
+        fig,axs=plt.subplots(2,2,figsize=(13.5,8.5))
+        fig.subplots_adjust(left=.083,right=.97,bottom=.121,top=.756,wspace=.20,hspace=.43)
+        fig.text(.047,.92,'B/2   |   同一步数加入 Bellman 项后，FID 变化多少' if delta else
+                 'B/2   |   两条长训与历史全程 XT 的实测曲线',size=20,weight='bold')
+        fig.text(.047,.863,'纵轴为 FID(λ=0.1) − FID(λ=0)。零线下方表示 Bellman 的 FID 更低。两种设置分别配对。' if delta else
+                 '三条轨迹均用 LR = 3e-6、λ = 0.1。每档只连接有固定路径评测的相邻检查点。',size=12,color=muted)
+        for ax,n in zip(axs.flat,(1,2,4,6)):
+            ax.set_title(f'NFE = {n}',loc='left',weight='bold',size=14,pad=8)
+            ax.spines[:].set_visible(False)
+            ax.set_axisbelow(True)
+            ax.tick_params(length=0,pad=6)
+            ax.grid(axis='y',color='#DAE6EE',lw=.85)
+            ax.yaxis.set_major_formatter(FormatStrFormatter('%.3f'))
+            if delta:
+                ax.axhline(0,color=ink,lw=1.05)
+                for pos,neg,end,c,m,label in [
+                    (full,['lr3e-6_w0_state'],72,blue,'o','P = 75%    LR 3e-6'),
+                    (['b2_xt_r0_lr2p1e-6_w0p1'],['b2_xt_r0_lr2p1e-6_w0'],24,gold,'s','P = 0    LR 2.1e-6')]:
+                    ts=list(range(6,end+1,6))
+                    ys=[get(pos,t,n)-get(neg,t,n) for t in ts]
+                    assert all(y==y for y in ys)
+                    ax.plot(ts,ys,color=c,marker=m,lw=2.1,ms=6.1,mec='white',mew=.65,label=label)
+                ticks=[6,12,18,24,36,48,60,72]
+            else:
+                for names,start,c,m,ls,label in [
+                    (full,6,gray,'s','--','历史 XT   P=75%'),
+                    (mix,30,teal,'o','-','24K VT → XT   P=75%'),
+                    (xt0,6,blue,'D','-','全程 XT   P=0')]:
+                    ts=list(range(start,145,6))
+                    ys=[get(names,t,n) for t in ts]
+                    ax.plot(ts,ys,color=c,marker=m,ls=ls,lw=2.05,ms=5.1,mec='white',mew=.65,label=label)
+                if n==2:
+                    y=get(mix,30,2,'uniform')
+                    ax.scatter([30],[y],marker='x',s=60,c=gold,zorder=6)
+                    ax.annotate('均匀 0.5',(30,y),xytext=(-7,-20),textcoords='offset points',color=gold,ha='right',fontsize=9)
+                ticks=[6,24,48,72,96,120,144]
+                ax.set_xlim(0,149)
+            ax.set_xticks(ticks,[f'{t}K' for t in ticks])
+            ax.margins(y=.15)
+        fig.legend(*axs[0,0].get_legend_handles_labels(),ncol=3,loc='upper left',
+                   bbox_to_anchor=(.04,.844),frameon=False,fontsize=11.5,handlelength=2.6)
+        fig.text(.048,.031,'固定 Geometric B，seed 0，每点 50,000 张。仅比较同 LR、同 P、全程 XT 的实测点。不同步数来自同一训练轨迹。' if delta else
+                 '纵轴为 FID，越低越好。固定 Geometric B，seed 0，每点 50,000 张。切换组从 30K 起展示，橙色叉号只作均匀两步参照。',size=10.6,color=muted)
+        fig.savefig(root/('B2-delta.png' if delta else 'B2-long.png'),dpi=150,bbox_inches='tight',pad_inches=.22)
+        plt.close(fig)
+
+b2_progress()
