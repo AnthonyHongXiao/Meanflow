@@ -205,3 +205,34 @@ def b2_progress():
         plt.close(fig)
 
 b2_progress()
+
+def compare_p():
+    fig,axes=plt.subplots(1,2,figsize=(13.3,5.65))
+    fig.subplots_adjust(left=.083,right=.968,bottom=.205,top=.704,wspace=.24)
+    fig.text(.044,.91,'对角概率   |   从 0% 提高到 50%，哪一组更好？',weight='bold',size=19)
+    fig.text(.044,.828,'纵轴为 FID(50%) − FID(0%)。负值表示 50% 更好。两图的步数和纵轴范围不同。',color=muted,size=12)
+    for ax,base,half,title in [(axes[0],'b2_xt_r0_lr3e-6_w0p1','b2_xt_r50_lr3e-6_w0p1','B/2   ·   λ=0.1，LR 同为 3e-6'),
+                              (axes[1],'xl_xt_q00','xl_xt_q50','XL/2   ·   λ=0.5，LR 随 P 变化')]:
+        def series(arm,n):
+            return {int(r['step'])//1000:float(r['fid']) for r in rows if r['arm']==arm and int(r['nfe'])==n and r['route']=='fixed'}
+        common=sorted(set.intersection(*(set(series(a,n)) for a in [base,half] for n in [1,2,4,6])))
+        ax.spines[:].set_visible(False)
+        ax.set_axisbelow(True)
+        ax.grid(axis='y',color='#DAE6EE')
+        ax.axhline(0,color=ink,lw=1.2)
+        ax.tick_params(length=0,pad=5)
+        ax.set_title(title,loc='left',size=13.5,pad=12,weight='bold')
+        for n,c,m,ls in [(1,blue,'o','-'),(2,gold,'s','--'),(4,teal,'D','-'),(6,purple,'^',':')]:
+            b=series(base,n)
+            h=series(half,n)
+            delta=[h[t]-b[t] for t in common]
+            ax.plot(common,delta,marker=m,ls=ls,color=c,label=f'NFE {n}',lw=2.2,ms=6.7,mec='white',mew=.6)
+        ax.set_xticks(common,[str(x)+'K' for x in common])
+        ax.yaxis.set_major_formatter(FormatStrFormatter('%.3f'))
+        ax.margins(x=.1,y=.13)
+    fig.legend(*axes[0].get_legend_handles_labels(),ncol=4,loc='lower center',frameon=False,bbox_to_anchor=(.50,.055))
+    fig.text(.044,.024,'只比较同模型、同一步数的固定路径。B/2 的并行方式有差异。XL/2 的 LR 分别为 5e-6、7.071e-6。L/2 尚无同条件对照。',size=10.3,color=muted)
+    fig.savefig(root/'P-comparison.png',dpi=150,bbox_inches='tight',pad_inches=.22)
+    plt.close(fig)
+
+compare_p()
