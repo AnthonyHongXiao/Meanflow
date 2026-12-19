@@ -45,7 +45,7 @@ def plot(size,title,subtitle,specs,xticks,ncol,foot,filename=None):
                 values[3]=prefix
             if size=='XL' and arm=='xl_xt_lr1e-5_w0p3':
                 values[5]=float('nan')
-            ts=sorted(values)
+            ts=sorted(t for t in values if t in xticks)
             line,=ax.plot(ts,[values[t] for t in ts],ls=style,marker=m,lw=2.4,ms=6.5,label=label,
                           color=c,mec='white',mew=.7)
             if n==1:handles.append(line)
@@ -74,7 +74,7 @@ plot('XL','XL/2   |   从 3K 的 XT 切到 VT 后，一步与多步走势分开'
  ('xl_xt_lr1e-5_w0p3','全程 XT',coral,'--','s'),
  ('xl_vt_lr1e-5_w0p3','全程 VT',blue,'-','o'),
  ('xl_vt_from_xt3k_linear_w0p3','3K XT → VT',teal,'-','D')],[3,4,5,6],3,
- '横轴为累计后训练步数，纵轴为 FID。切换组只有 3K 起点与 6K 结果。全程 XT 缺测处留空。采样 seed 0，每点 50,176 张。')
+ '只展示 3K 至 6K。切换组从 3K 起每 3K 评测。全程 XT 缺测处留空。采样 seed 0，每点 50,176 张。')
 
 plot('B','B/2   |   去掉对角样本后，Bellman 的一步优势只出现在中段',
  '从 240 轮发布权重开始，XT，P = 0，LR = 2.1e-6。两组在 24K 的四档 FID 均由 λ = 0 领先。',[
@@ -94,3 +94,55 @@ plot('XL','XL/2   |   橙色 XT 的一步 FID 上升，多步 FID 持续下降',
  '从发布权重开始，P = 75%。图中七组均测齐 3K 至 6K。实线为 XT，虚线为 VT，颜色区分 LR 和 λ。',
  controls,[3,4,5,6],4,
  '横轴为累计后训练步数，纵轴为 FID，越低越好。固定几何路径，两步中间点为 0.25，采样 seed 0，每点 50,176 张。','XL2-controls.png')
+
+plot('B','B/2   |   五组 XT 的 24K 消融',
+ '同一发布权重起训。图例按 P、LR、λ 排列。实线为零对角组，虚线为 50% 对角组。',[
+ ('b2_xt_r0_lr3e-6_w0p1','0%     3e-6       λ=0.1',teal,'-','o'),
+ ('b2_xt_r0_lr2p1e-6_w0','0%     2.1e-6    λ=0',blue,'-','s'),
+ ('b2_xt_r0_lr2p1e-6_w0p1','0%     2.1e-6    λ=0.1',purple,'-','D'),
+ ('b2_xt_r50_lr3e-6_w0p1','50%   3e-6       λ=0.1',gold,'--','^'),
+ ('b2_xt_r50_lr3e-6_w0p3','50%   3e-6       λ=0.3',gray,'--','v')],[6,12,18,24],3,
+ '横轴为累计后训练步数，纵轴为 FID。固定 Geometric B，采样 seed 0，每点 50,000 张。多步按同一份权重的三档平均名次选择。','B2-five.png')
+
+plot('XL','XL/2   |   四组都测齐的窗口为 3K 和 6K',
+ '三条 XT 均为 λ=0.5，学习率随 P 改变。虚线从 λ=0.3 的 3K XT 权重切换到 VT。',[
+ ('xl_xt_q50','XT   50%   7.07e-6',teal,'-','o'),
+ ('xl_xt_q25','XT   25%   5.77e-6',purple,'-','D'),
+ ('xl_xt_q00','XT   0%   5e-6',gold,'-','s'),
+ ('xl_vt_from_xt3k_linear_w0p3','XT → VT   75%',blue,'--','^')],[3,6],4,
+ '横轴为累计后训练步数，纵轴为 FID。固定几何路径，采样 seed 0，每点 50,176 张。三条 XT 均在 9K 前触发梯度保护。','XL2-four.png')
+
+def switch_paths():
+    names=['xl_xt_lr1e-5_w0p3','xl_vt_from_xt3k_linear_w0p3','xl_vt_xt3k_continuation']
+    by_step={}
+    for r in rows:
+        t=int(r['step'])//1000
+        if t<3 or t%3 or r['arm']!=names[0 if t==3 else 1 if t<=9 else 2]:
+            continue
+        by_step.setdefault(t,{})[int(r['nfe']),r['route']]=float(r['fid'])
+    ts=list(range(3,max(by_step)+1,3))
+    fig,axs=plt.subplots(1,2,figsize=(13.3,5.8))
+    fig.subplots_adjust(left=.075,right=.965,bottom=.235,top=.70,wspace=.22)
+    fig.text(.045,.90,'XL/2   |   切换 VT 后，同一份权重的两步 FID 走势相反',weight='bold',size=20)
+    fig.text(.045,.82,'3K 是 XT 起点。第 3,001 步切换到 VT，至 4K 将 LR 降至 3e-6。全程 λ=0.3，P=75%。',size=12.5,color=muted)
+    for ax,title,spec in zip(axs,['固定路径下的四档 FID','只改变两步的中间点'],[
+        [(1,'fixed',coral,'NFE 1','o'),(2,'fixed',blue,'NFE 2','s'),(4,'fixed',gold,'NFE 4','D'),(6,'fixed',teal,'NFE 6','^')],
+        [(2,'fixed',blue,'固定 0.25','s'),(2,'uniform',teal,'均匀 0.50','o')]]):
+        ax.spines[:].set_visible(False)
+        ax.set_axisbelow(True)
+        ax.grid(axis='y',color='#DEE7ED')
+        ax.set_title(title,loc='left',size=14,weight='bold',pad=12)
+        ax.tick_params(length=0,pad=5)
+        ax.set_xticks(ts,[str(t)+'K' for t in ts])
+        for n,route,c,label,m in spec:
+            ys=[by_step.get(t,{}).get((n,route),float('nan')) for t in ts]
+            ax.plot(ts,ys,color=c,label=label,marker=m,ls='--' if n==6 else '-',lw=2.4,ms=6.5,mec='white',mew=.65)
+            if ax is axs[1]:
+                ax.annotate(f'{ys[-1]:.4f}',(ts[-1],ys[-1]),xytext=(-4,11),textcoords='offset points',color=c,ha='right',weight='bold')
+        ax.margins(y=.21,x=.05)
+        ax.legend(loc='upper center',bbox_to_anchor=(.5,-.11),ncol=4,frameon=False,fontsize=10.3,columnspacing=1.1)
+    fig.text(.045,.036,'横轴为累计后训练步数，纵轴为 FID，越低越好。采样 seed 0，每点 50,176 张。右图两条曲线分别报告，未逐点挑选路径。',color=muted)
+    fig.savefig(root/'XL2-paths.png',dpi=145,bbox_inches='tight',pad_inches=.22)
+    plt.close(fig)
+
+switch_paths()
