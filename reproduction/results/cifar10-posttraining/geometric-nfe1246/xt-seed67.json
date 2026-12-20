@@ -1,0 +1,121 @@
+{
+  "arm": "x_t",
+  "train_seed": 11,
+  "sampling_seed": 67,
+  "seed_origin": "previously selected with an XT 6-step reference schedule",
+  "generated_per_score": 50000,
+  "reference": "CIFAR-10 training set (50000)",
+  "delta": "geometric minus history",
+  "rows": [
+    {
+      "nfe": 1,
+      "epoch": 4,
+      "checkpoint_sha256": "a0aa15f3236d9edb0bb63e43dac725731e7d67fe0e1b1d1c79b28ed336d1f1e5",
+      "history": {
+        "times": [
+          1.0,
+          0.0
+        ],
+        "initial_std": 1.0,
+        "fid": 2.765306234359741
+      },
+      "geometric": {
+        "times": [
+          1.0,
+          0.0
+        ],
+        "initial_std": 1.0,
+        "fid": 2.765306234359741
+      },
+      "delta": 0.0,
+      "mode": "same_archived_one_step"
+    },
+    {
+      "nfe": 2,
+      "epoch": 8,
+      "checkpoint_sha256": "2732de7630e62a4fbf1f05631e5929245a6fbcc356a94c7f3fd1649367d75b1b",
+      "history": {
+        "times": [
+          1.0,
+          0.33,
+          0.0
+        ],
+        "initial_std": 1.011,
+        "fid": 2.050039052963257
+      },
+      "geometric": {
+        "times": [
+          1.0,
+          0.32,
+          0.0
+        ],
+        "initial_std": 1.01,
+        "fid": 2.059173107147217
+      },
+      "delta": 0.009134054183959961,
+      "mode": "frozen_rerun"
+    },
+    {
+      "nfe": 4,
+      "epoch": 10,
+      "checkpoint_sha256": "8dded07ba53bd08fa594043262a750673b842b3471de22309d884afe32cf68fb",
+      "history": {
+        "times": [
+          1.0,
+          0.35,
+          0.162584,
+          0.030861,
+          0.0
+        ],
+        "initial_std": 1.012,
+        "fid": 2.012878179550171
+      },
+      "geometric": {
+        "times": [
+          1.0,
+          0.343,
+          0.18865,
+          0.103757,
+          0.0
+        ],
+        "initial_std": 1.014,
+        "fid": 2.017540454864502
+      },
+      "delta": 0.004662275314331055,
+      "mode": "frozen_rerun"
+    },
+    {
+      "nfe": 6,
+      "epoch": 9,
+      "checkpoint_sha256": "2281e080e00741511cc4977690ff0993fb3451846f84719e7fd372b9b7ac4d0d",
+      "history": {
+        "times": [
+          1.0,
+          0.310571,
+          0.152922,
+          0.077296,
+          0.048203,
+          0.021603,
+          0.0
+        ],
+        "initial_std": 1.013819,
+        "fid": 1.989789366722107
+      },
+      "geometric": {
+        "times": [
+          1.0,
+          0.32,
+          0.21056,
+          0.0968,
+          0.05324,
+          0.029282,
+          0.0
+        ],
+        "initial_std": 1.014,
+        "fid": 1.989986538887024
+      },
+      "delta": 0.0001971721649169922,
+      "mode": "frozen_rerun"
+    }
+  ]
+}
