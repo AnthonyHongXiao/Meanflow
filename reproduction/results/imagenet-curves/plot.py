@@ -236,3 +236,48 @@ def compare_p():
     plt.close(fig)
 
 compare_p()
+
+
+def l2_extensions():
+    vals = {(r['arm'], int(r['step']) // 1000, int(r['nfe'])): float(r['fid'])
+            for r in rows if r['size'] == 'L' and r['route'] == 'fixed'}
+    def series(n, parts):
+        pts = {}
+        for arm in parts:
+            for (name, k, budget), value in vals.items():
+                if name == arm and budget == n:
+                    assert k not in pts or pts[k] == value
+                    pts[k] = value
+        return pts
+    fig, axes = plt.subplots(2, 2, figsize=(12, 7.8))
+    fig.subplots_adjust(left=.085, right=.965, bottom=.135, top=.735, wspace=.22, hspace=.44)
+    fig.text(.046, .914, 'L/2   /   从发布权重到两条补充实验', weight='bold', size=20)
+    fig.text(.046, .866, '横轴为累计后训练步数，纵轴为 FID。固定几何网格，评测 seed 0，每点 50,176 张。', color=muted)
+    vt = ['l_xt_lr1e-5_w0p3', 'l_vt_direct_w0p3', 'l_vt_direct_w0p3_from12k']
+    full = ['l_source', 'l_xt_official_r50_w0p1']
+    end = max(max(series(1, vt)), max(series(1, full)))
+    for ax, n in zip(axes.flat, [1, 2, 4, 6]):
+        for parts, c, marker, line, tag in [
+                (['l_source', 'l_xt_lr1e-5_w0p3'], gray, 'o', '-', '前 3K XT   P=75%   λ=0.3'),
+                (vt, teal, 'o', '-', '3K 后切 VT   P=75%   λ=0.3'),
+                (['l_xt_lr1e-5_w0p3','l_vt_direct_w0p1'], gold, '^', '--', '3K 后切 VT   P=75%   λ=0.1'),
+                (full, blue, 's', ':', '全程 XT   P=50%   λ=0.1')]:
+            pts = series(n, parts)
+            ts = range(min(pts), max(pts)+1, 3)
+            ax.plot(ts, [pts.get(t, float('nan')) for t in ts], ls=line, label=tag,
+                    color=c, marker=marker, ms=6, lw=2.15, markeredgewidth=.7, markeredgecolor='white')
+        ax.set_title(f'NFE = {n}', loc='left', weight='bold', size=14, pad=7)
+        ax.set_xticks(range(0, end+1, 3), ['0'] + [f'{t}K' for t in range(3, end+1, 3)])
+        ax.yaxis.set_major_formatter(FormatStrFormatter('%.2f'))
+        ax.set_axisbelow(True)
+        ax.grid(axis='y', color='#dbe5ee', lw=.8)
+        ax.spines[:].set_visible(False)
+        ax.tick_params(length=0, pad=6)
+        ax.margins(x=.055, y=.14)
+    fig.legend(*axes[0,0].get_legend_handles_labels(), ncol=4, loc='upper center',
+               frameon=False, fontsize=10.4, bbox_to_anchor=(.51,.843), columnspacing=1.3)
+    fig.text(.046,.042,'0 为发布权重。两条 VT 轨迹共享 3K XT，之后直接降到 3e-6。蓝线从发布权重以 3e-6 起训。只画已测点。',color=muted,size=10.6)
+    fig.savefig(root/'L2-extensions.png', dpi=130, bbox_inches='tight', pad_inches=.2)
+    plt.close(fig)
+
+l2_extensions()
