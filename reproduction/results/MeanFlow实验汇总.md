@@ -41,7 +41,7 @@ $$
 
 **两条新 XT 采用相同策略**　LR 1.5e-6、λ=0.1，前 3K 的 P 为 0，随后线性增加到 12K 的 50%，此后固定。6K 和 9K 分别为 16.7%、33.3%。前 750 步暂不计入 Bellman 项。三条候选均从累计 12K 到 36K 将 LR 余弦降至峰值的三分之一，最后 20% 的训练进一步衰减。新增日志记录非对角样本的原始均方误差和实际占比。P、LR 和 λ 一同变化时，实验只能检验整套配方。
 
-**先验与限制**　[ZhuYu 复现表](https://github.com/zhuyu-cs/MeanFlow#reproduced-imagenet-results) 在计划 240 轮的条目中注明 L/2 为 3.94（140 轮），XL/2 为 3.39（200 轮）。公开记录无法确认其后是否继续训练或 FID 是否回升。[AlphaFlow 表 1](https://arxiv.org/html/2510.20771v1) 中的标准 XL/2 在 240 轮为 **2.95 / 2.34**，没有同表同尺寸的 L/2 数值。论文指标供外部对照，需注明采样和训练协议的差异。
+**先验与限制**　[ZhuYu 复现表](https://github.com/zhuyu-cs/MeanFlow#reproduced-imagenet-results) 在计划 240 轮的条目中注明 L/2 为 3.94（140 轮），XL/2 为 3.39（200 轮）。L/2 选择 140 轮的原因仍未公开。对于标准 XL/2，ZhuYu 在 [Issue #33](https://github.com/zhuyu-cs/MeanFlow/issues/33#issuecomment-3316020500) 说明，团队按一步 FID 选出公开权重。作者称 [240 轮模型的两步 FID 可低于 3](https://github.com/zhuyu-cs/MeanFlow/issues/33#issuecomment-3322039917)，继续训练时[一步 FID 可能回升到 3.5 左右](https://github.com/zhuyu-cs/MeanFlow/issues/33#issuecomment-3322059133)。作者提醒这可能是个别现象。该讨论没有给出 240 轮同一权重的两档精确值，不能据此把 3.39 和低于 3 记作同一权重的成绩。[AlphaFlow 表 1](https://arxiv.org/html/2510.20771v1) 中的标准 XL/2 在 240 轮为 **2.95 / 2.34**，没有同表同尺寸的 L/2 数值。论文指标供外部对照，需注明采样和训练协议的差异。
 
 **训练预算与选组。** 有效 batch 为 256，丢弃不足一批的样本，每轮 5,004 次优化器更新。B/2 从 240 轮到 280 轮，XL/2 从 200 轮到 240 轮，各后训 **200,160** 步。L/2 从 140 轮到 240 轮，后训 **500,400** 步。已完成的消融步数计入总预算。B/2 每 6K 评测，L/2 和 XL/2 每 3K 评测，最终不足一个间隔也评测。
 
