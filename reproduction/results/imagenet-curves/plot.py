@@ -110,7 +110,7 @@ plot('XL','XL/2   |   四组都测齐的窗口为 3K 和 6K',
  ('xl_xt_q25','XT   25%   5.77e-6',purple,'-','D'),
  ('xl_xt_q00','XT   0%   5e-6',gold,'-','s'),
  ('xl_vt_from_xt3k_linear_w0p3','XT → VT   75%',blue,'--','^')],[3,6],4,
- '横轴为累计后训练步数，纵轴为 FID。固定几何路径，采样 seed 0，每点 50,176 张。三条 XT 均在 9K 前触发梯度保护。','XL2-four.png')
+ '横轴为累计后训练步数，纵轴为 FID。固定几何路径，采样 seed 0，每点 50,176 张。各组只比较共同测齐的两个检查点。','XL2-four.png')
 
 def switch_paths():
     names=['xl_xt_lr1e-5_w0p3','xl_vt_from_xt3k_linear_w0p3','xl_vt_xt3k_continuation']
@@ -123,7 +123,7 @@ def switch_paths():
     ts=list(range(3,max(by_step)+1,3))
     fig,axs=plt.subplots(1,2,figsize=(13.3,5.8))
     fig.subplots_adjust(left=.075,right=.965,bottom=.235,top=.70,wspace=.22)
-    fig.text(.045,.90,'XL/2   |   切换 VT 后，同一份权重的两步 FID 走势相反',weight='bold',size=20)
+    fig.text(.045,.90,'XL/2   |   切换 VT 后，两步 FID 受中间点影响',weight='bold',size=20)
     fig.text(.045,.82,'3K 是 XT 起点。第 3,001 步切换到 VT，至 4K 将 LR 降至 3e-6。全程 λ=0.3，P=75%。',size=12.5,color=muted)
     for ax,title,spec in zip(axs,['固定路径下的四档 FID','只改变两步的中间点'],[
         [(1,'fixed',coral,'NFE 1','o'),(2,'fixed',blue,'NFE 2','s'),(4,'fixed',gold,'NFE 4','D'),(6,'fixed',teal,'NFE 6','^')],
@@ -155,8 +155,8 @@ def b2_progress():
         assert len(hit)<=1
         return hit[0] if hit else float('nan')
     full=['lr3e-6_w0p1_official_state']
-    mix=['resume_3e-6_w0p1_state','b2_vt24_xt102_to144']
-    xt0=['b2_xt_r0_lr3e-6_w0p1','b2_xt_r0_lr3e-6_w0p1_to144']
+    mix=['resume_3e-6_w0p1_state','b2_vt24_xt102_to144','b2_vt24_xt_to280']
+    xt0=['b2_xt_r0_lr3e-6_w0p1','b2_xt_r0_lr3e-6_w0p1_to144','b2_xt_p0_to280']
     for delta in (False,True):
         fig,axs=plt.subplots(2,2,figsize=(13.5,8.5))
         fig.subplots_adjust(left=.083,right=.97,bottom=.121,top=.756,wspace=.20,hspace=.43)
@@ -186,15 +186,15 @@ def b2_progress():
                     (full,6,gray,'s','--','历史 XT   P=75%'),
                     (mix,30,teal,'o','-','24K VT → XT   P=75%'),
                     (xt0,6,blue,'D','-','全程 XT   P=0')]:
-                    ts=list(range(start,145,6))
+                    ts=sorted({t for a,t,b,r in vals if a in names and b==n and r=='fixed' and t>=start})
                     ys=[get(names,t,n) for t in ts]
                     ax.plot(ts,ys,color=c,marker=m,ls=ls,lw=2.05,ms=5.1,mec='white',mew=.65,label=label)
                 if n==2:
                     y=get(mix,30,2,'uniform')
                     ax.scatter([30],[y],marker='x',s=60,c=gold,zorder=6)
                     ax.annotate('均匀 0.5',(30,y),xytext=(-7,-20),textcoords='offset points',color=gold,ha='right',fontsize=9)
-                ticks=[6,24,48,72,96,120,144]
-                ax.set_xlim(0,149)
+                ticks=[6,24,48,72,96,120,144,168,186]
+                ax.set_xlim(0,193)
             ax.set_xticks(ticks,[f'{t}K' for t in ticks])
             ax.margins(y=.15)
         fig.legend(*axs[0,0].get_legend_handles_labels(),ncol=3,loc='upper left',
@@ -249,10 +249,10 @@ def l2_extensions():
                     assert k not in pts or pts[k] == value
                     pts[k] = value
         return pts
-    fig, axes = plt.subplots(2, 2, figsize=(12, 7.8))
+    fig, axes = plt.subplots(2, 2, figsize=(13.6, 8.55))
     fig.subplots_adjust(left=.085, right=.965, bottom=.135, top=.735, wspace=.22, hspace=.44)
-    fig.text(.046, .914, 'L/2   /   从发布权重到两条补充实验', weight='bold', size=20)
-    fig.text(.046, .866, '横轴为累计后训练步数，纵轴为 FID。固定几何网格，评测 seed 0，每点 50,176 张。', color=muted)
+    fig.text(.046, .917, 'L/2   |   切换到 VT 后，一步与多步在不同阶段达到最低 FID', weight='bold', size=20)
+    fig.text(.046, .866, '横轴为累计后训练步数。固定几何网格，seed 0，每点 50,176 张。圆环标出绿色曲线在切换后的最低 FID。', color=muted)
     vt = ['l_xt_lr1e-5_w0p3', 'l_vt_direct_w0p3', 'l_vt_direct_w0p3_from12k']
     full = ['l_source', 'l_xt_official_r50_w0p1']
     end = max(max(series(1, vt)), max(series(1, full)))
@@ -266,6 +266,15 @@ def l2_extensions():
             ts = range(min(pts), max(pts)+1, 3)
             ax.plot(ts, [pts.get(t, float('nan')) for t in ts], ls=line, label=tag,
                     color=c, marker=marker, ms=6, lw=2.15, markeredgewidth=.7, markeredgecolor='white')
+        g = series(n, vt)
+        key = min((k for k in g if k > 3), key=g.get)
+        ax.scatter([key], [g[key]], s=117, facecolor='none', edgecolor=teal, linewidth=1.35, zorder=5)
+        ax.annotate(f'{key}K   {g[key]:.4f}', (key,g[key]), color=teal, weight='bold', xytext=(0,-20),
+                    textcoords='offset points', ha='center', fontsize=10.3)
+        for parts,c in [(vt,teal), (full,blue)]:
+            y = series(n,parts)
+            e = max(y)
+            ax.annotate(f'{y[e]:.4f}',(e,y[e]),xytext=(7,0),textcoords='offset points',color=c,fontsize=10.4,weight='bold',va='center')
         ax.set_title(f'NFE = {n}', loc='left', weight='bold', size=14, pad=7)
         ax.set_xticks(range(0, end+1, 3), ['0'] + [f'{t}K' for t in range(3, end+1, 3)])
         ax.yaxis.set_major_formatter(FormatStrFormatter('%.2f'))
@@ -273,11 +282,49 @@ def l2_extensions():
         ax.grid(axis='y', color='#dbe5ee', lw=.8)
         ax.spines[:].set_visible(False)
         ax.tick_params(length=0, pad=6)
-        ax.margins(x=.055, y=.14)
+        ax.margins(y=.235)
+        ax.set_xlim(-.8,27.5)
     fig.legend(*axes[0,0].get_legend_handles_labels(), ncol=4, loc='upper center',
                frameon=False, fontsize=10.4, bbox_to_anchor=(.51,.843), columnspacing=1.3)
-    fig.text(.046,.042,'0 为发布权重。两条 VT 轨迹共享 3K XT，之后直接降到 3e-6。蓝线从发布权重以 3e-6 起训。只画已测点。',color=muted,size=10.6)
+    fig.text(.046,.042,'0 为发布权重。两条 VT 线从同一份 3K XT 直接降至 3e-6。蓝线从起点用 3e-6，19,535 步触发保护，最后一次完整评测为 18K。',color=muted,size=10.6)
     fig.savefig(root/'L2-extensions.png', dpi=130, bbox_inches='tight', pad_inches=.2)
     plt.close(fig)
 
 l2_extensions()
+
+def l2_vt_detail():
+    arms=['l_xt_lr1e-5_w0p3','l_vt_direct_w0p3','l_vt_direct_w0p3_from12k']
+    vals={(int(r['step'])//1000,int(r['nfe']),r['route']):float(r['fid']) for r in rows if r['arm'] in arms}
+    ts=list(range(3,25,3))
+    fig,axs=plt.subplots(1,2,figsize=(13.6,5.5))
+    fig.subplots_adjust(left=.073,right=.963,top=.712,bottom=.234,wspace=.21)
+    fig.text(.042,.891,'L/2   |   同一条 XT → VT 轨迹，后半程的两步 FID 取决于中间点',size=19,weight='bold')
+    fig.text(.043,.804,'3K 为 XT 权重。之后切换到 VT 并直接降至 LR 3e-6，λ=0.3，P=75%。每点 50,176 张，评测 seed 0。',color=muted,size=12)
+    for i,(ax,title,spec) in enumerate(zip(axs,['固定网格下各档 FID 的最低点','同一份权重，两条两步路径'],[
+        [(1,'fixed',coral,'NFE 1','o','-'),(2,'fixed',blue,'NFE 2','s','-'),(4,'fixed',gold,'NFE 4','D','-'),(6,'fixed',teal,'NFE 6','^','--')],
+        [(2,'fixed',blue,'固定 0.20','s','-'),(2,'uniform',teal,'均匀 0.50','o','-')]])):
+        ax.spines[:].set_visible(False)
+        ax.tick_params(length=0,pad=6)
+        ax.grid(axis='y',color='#DEE7ED')
+        ax.set_axisbelow(True)
+        ax.set_title(title,loc='left',size=13.5,weight='bold',pad=11)
+        ax.set_xticks(ts,[str(t)+'K' for t in ts])
+        ax.set_xlim(2,25)
+        for n,route,c,lab,m,ls in spec:
+            vs=[vals[k,n,route] for k in ts]
+            ax.plot(ts,vs,marker=m,color=c,ls=ls,label=lab,lw=2.25,ms=6.5,mew=.6,mec='white')
+            if i==0:
+                k=ts[vs.index(min(vs))]
+                ax.scatter(k,min(vs),s=107,facecolor='none',edgecolor=c,zorder=7,lw=1.25)
+            else:
+                ax.annotate(f'{vs[-1]:.4f}',(24,vs[-1]),xytext=(0,11 if route=='uniform' else -19),textcoords='offset points',ha='right',color=c,weight='bold')
+        if i==0:
+            for x,y,l,c,offset in [(6,vals[6,1,'fixed'],'6K',coral,(-14,-29)),(12,vals[12,2,'fixed'],'12K',blue,(0,-20)),(15,vals[15,6,'fixed'],'15K',teal,(1,13))]:
+                ax.annotate(l,(x,y),xytext=offset,textcoords='offset points',size=10.5,ha='center',color=c,weight='bold')
+        ax.margins(y=.195)
+        ax.legend(loc='upper center',bbox_to_anchor=(.5,-.117),frameon=False,ncol=4,fontsize=10.4,columnspacing=1.2)
+    fig.text(.043,.034,'左图四步与六步几乎重合，均在 15K 最低。右图 12K 后两条线方向相反，固定路径在每次比较中仍然更低。',color=muted,size=11)
+    fig.savefig(root/'L2-vt-detail.png',dpi=145,bbox_inches='tight',pad_inches=.21)
+    plt.close(fig)
+
+l2_vt_detail()
