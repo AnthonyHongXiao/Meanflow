@@ -357,19 +357,6 @@
         "id": "cosine-xt-6k-nfe1"
       },
       {
-        "tag": "resume-xt-48k",
-        "arm": "resume-xt",
-        "nfe": 1,
-        "step": 48000,
-        "grid": [
-          1.0,
-          0.0
-        ],
-        "previous_fid": 6.15033366836002,
-        "checkpoint": "runs/imagenet-b2-40e-eight-arms/paired-release-seed0/checkpoints/resume-xt-48k.pt",
-        "id": "resume-xt-48k-nfe1"
-      },
-      {
         "tag": "cosine-vt-6k",
         "arm": "cosine-vt",
         "nfe": 1,
@@ -447,20 +434,6 @@
         "previous_fid": 4.966629569844713,
         "checkpoint": "runs/imagenet-b2-40e-eight-arms/paired-release-seed0/checkpoints/resume-vt-42k.pt",
         "id": "resume-vt-42k-nfe2"
-      },
-      {
-        "tag": "resume-xt-42k",
-        "arm": "resume-xt",
-        "nfe": 2,
-        "step": 42000,
-        "grid": [
-          1.0,
-          0.36,
-          0.0
-        ],
-        "previous_fid": 4.974120829851984,
-        "checkpoint": "runs/imagenet-b2-40e-eight-arms/paired-release-seed0/checkpoints/resume-xt-42k.pt",
-        "id": "resume-xt-42k-nfe2"
       },
       {
         "tag": "cosine-xt-24k",
@@ -549,22 +522,6 @@
         "previous_fid": 5.0220402949892105,
         "checkpoint": "runs/imagenet-b2-40e-eight-arms/paired-release-seed0/checkpoints/resume-vt-48k.pt",
         "id": "resume-vt-48k-nfe4"
-      },
-      {
-        "tag": "resume-xt-48k",
-        "arm": "resume-xt",
-        "nfe": 4,
-        "step": 48000,
-        "grid": [
-          1.0,
-          0.36,
-          0.198,
-          0.10890000000000001,
-          0.0
-        ],
-        "previous_fid": 5.022907703589283,
-        "checkpoint": "runs/imagenet-b2-40e-eight-arms/paired-release-seed0/checkpoints/resume-xt-48k.pt",
-        "id": "resume-xt-48k-nfe4"
       },
       {
         "tag": "high-vt-36k",
@@ -665,24 +622,6 @@
         "previous_fid": 5.040370970224785,
         "checkpoint": "runs/imagenet-b2-40e-eight-arms/paired-release-seed0/checkpoints/resume-vt-48k.pt",
         "id": "resume-vt-48k-nfe6"
-      },
-      {
-        "tag": "resume-xt-48k",
-        "arm": "resume-xt",
-        "nfe": 6,
-        "step": 48000,
-        "grid": [
-          1.0,
-          0.36,
-          0.198,
-          0.10890000000000001,
-          0.05989500000000002,
-          0.032942250000000006,
-          0.0
-        ],
-        "previous_fid": 5.042629791007755,
-        "checkpoint": "runs/imagenet-b2-40e-eight-arms/paired-release-seed0/checkpoints/resume-xt-48k.pt",
-        "id": "resume-xt-48k-nfe6"
       },
       {
         "tag": "high-vt-48k",
@@ -1212,107 +1151,6 @@
         "50000": 5.030286326532064
       },
       "wall_seconds": 1031.772383024043
-    },
-    {
-      "tag": "resume-xt-42k",
-      "arm": "resume-xt",
-      "nfe": 2,
-      "step": 42000,
-      "grid": [
-        1.0,
-        0.4,
-        0.0
-      ],
-      "previous_fid": 4.974120829851984,
-      "checkpoint": "runs/imagenet-b2-40e-eight-arms/paired-release-seed0/checkpoints/resume-xt-42k.pt",
-      "id": "resume-xt-42k-nfe2--mid0p4",
-      "decode_width": 32,
-      "fid": {
-        "50176": 4.9076598070415685,
-        "50000": 4.913181561410283
-      },
-      "wall_seconds": 943.3749169509974
-    },
-    {
-      "tag": "resume-xt-42k",
-      "arm": "resume-xt",
-      "nfe": 2,
-      "step": 42000,
-      "grid": [
-        1.0,
-        0.36,
-        0.0
-      ],
-      "previous_fid": 4.974120829851984,
-      "checkpoint": "runs/imagenet-b2-40e-eight-arms/paired-release-seed0/checkpoints/resume-xt-42k.pt",
-      "id": "resume-xt-42k-nfe2",
-      "fid": {
-        "50176": 4.940875552369448,
-        "50000": 4.947348633447575
-      },
-      "wall_seconds": 811.9124804220046
-    },
-    {
-      "tag": "resume-xt-48k",
-      "arm": "resume-xt",
-      "nfe": 1,
-      "step": 48000,
-      "grid": [
-        1.0,
-        0.0
-      ],
-      "previous_fid": 6.15033366836002,
-      "checkpoint": "runs/imagenet-b2-40e-eight-arms/paired-release-seed0/checkpoints/resume-xt-48k.pt",
-      "id": "resume-xt-48k-nfe1",
-      "fid": {
-        "50176": 6.157010611816986,
-        "50000": 6.16682595688934
-      },
-      "wall_seconds": 754.7419226799975
-    },
-    {
-      "tag": "resume-xt-48k",
-      "arm": "resume-xt",
-      "nfe": 4,
-      "step": 48000,
-      "grid": [
-        1.0,
-        0.36,
-        0.198,
-        0.10890000000000001,
-        0.0
-      ],
-      "previous_fid": 5.022907703589283,
-      "checkpoint": "runs/imagenet-b2-40e-eight-arms/paired-release-seed0/checkpoints/resume-xt-48k.pt",
-      "id": "resume-xt-48k-nfe4",
-      "fid": {
-        "50176": 4.971683435399029,
-        "50000": 4.977898647786674
-      },
-      "wall_seconds": 935.1246252759593
-    },
-    {
-      "tag": "resume-xt-48k",
-      "arm": "resume-xt",
-      "nfe": 6,
-      "step": 48000,
-      "grid": [
-        1.0,
-        0.36,
-        0.198,
-        0.10890000000000001,
-        0.05989500000000002,
-        0.032942250000000006,
-        0.0
-      ],
-      "previous_fid": 5.042629791007755,
-      "checkpoint": "runs/imagenet-b2-40e-eight-arms/paired-release-seed0/checkpoints/resume-xt-48k.pt",
-      "id": "resume-xt-48k-nfe6",
-      "fid": {
-        "50176": 4.9875208613938184,
-        "50000": 4.993605320114682
-      },
-      "wall_seconds": 1072.626658994006
     },
     {
       "tag": "start-24k",

@@ -155,15 +155,14 @@ def b2_progress():
         assert len(hit)<=1
         return hit[0] if hit else float('nan')
     full=['lr3e-6_w0p1_official_state']
-    mix=['resume_3e-6_w0p1_state','b2_vt24_xt102_to144','b2_vt24_xt_to280']
     xt0=['b2_xt_r0_lr3e-6_w0p1','b2_xt_r0_lr3e-6_w0p1_to144','b2_xt_p0_to280']
     for delta in (False,True):
         fig,axs=plt.subplots(2,2,figsize=(13.5,8.5))
         fig.subplots_adjust(left=.083,right=.97,bottom=.121,top=.756,wspace=.20,hspace=.43)
         fig.text(.047,.92,'B/2   |   同一步数加入 Bellman 项后，FID 变化多少' if delta else
-                 'B/2   |   两条长训与历史全程 XT 的实测曲线',size=20,weight='bold')
+                 'B/2   |   全程 XT 的对角采样比例对照',size=20,weight='bold')
         fig.text(.047,.863,'纵轴为 FID(λ=0.1) − FID(λ=0)。零线下方表示 Bellman 的 FID 更低。两种设置分别配对。' if delta else
-                 '三条轨迹均用 LR = 3e-6、λ = 0.1。每档只连接有固定路径评测的相邻检查点。',size=12,color=muted)
+                 '两组均从 240 轮发布权重起训，LR = 3e-6，λ = 0.1。仅连接已评测的检查点。',size=12,color=muted)
         for ax,n in zip(axs.flat,(1,2,4,6)):
             ax.set_title(f'NFE = {n}',loc='left',weight='bold',size=14,pad=8)
             ax.spines[:].set_visible(False)
@@ -184,23 +183,20 @@ def b2_progress():
             else:
                 for names,start,c,m,ls,label in [
                     (full,6,gray,'s','--','历史 XT   P=75%'),
-                    (mix,30,teal,'o','-','24K VT → XT   P=75%'),
                     (xt0,6,blue,'D','-','全程 XT   P=0')]:
                     ts=sorted({t for a,t,b,r in vals if a in names and b==n and r=='fixed' and t>=start})
                     ys=[get(names,t,n) for t in ts]
                     ax.plot(ts,ys,color=c,marker=m,ls=ls,lw=2.05,ms=5.1,mec='white',mew=.65,label=label)
-                if n==2:
-                    y=get(mix,30,2,'uniform')
-                    ax.scatter([30],[y],marker='x',s=60,c=gold,zorder=6)
-                    ax.annotate('均匀 0.5',(30,y),xytext=(-7,-20),textcoords='offset points',color=gold,ha='right',fontsize=9)
-                ticks=[6,24,48,72,96,120,144,168,186]
-                ax.set_xlim(0,193)
+                end=max(t for a,t,b,r in vals if a in xt0+full and r=='fixed')
+                ticks=[6]+list(range(24,end+1,24))
+                if end-ticks[-1]>=9:ticks.append(end)
+                ax.set_xlim(0,end+5)
             ax.set_xticks(ticks,[f'{t}K' for t in ticks])
             ax.margins(y=.15)
-        fig.legend(*axs[0,0].get_legend_handles_labels(),ncol=3,loc='upper left',
+        fig.legend(*axs[0,0].get_legend_handles_labels(),ncol=2,loc='upper left',
                    bbox_to_anchor=(.04,.844),frameon=False,fontsize=11.5,handlelength=2.6)
         fig.text(.048,.031,'固定 Geometric B，seed 0，每点 50,000 张。仅比较同 LR、同 P、全程 XT 的实测点。不同步数来自同一训练轨迹。' if delta else
-                 '纵轴为 FID，越低越好。固定 Geometric B，seed 0，每点 50,000 张。切换组从 30K 起展示，橙色叉号只作均匀两步参照。',size=10.6,color=muted)
+                 '纵轴为 FID，越低越好。固定 Geometric B，seed 0，每点 50,000 张。蓝线为 P=0 的当前长训，灰线为独立起训的 P=75% 对照。',size=10.6,color=muted)
         fig.savefig(root/('B2-delta.png' if delta else 'B2-long.png'),dpi=150,bbox_inches='tight',pad_inches=.22)
         plt.close(fig)
 
@@ -328,3 +324,42 @@ def l2_vt_detail():
     plt.close(fig)
 
 l2_vt_detail()
+
+def l2_diagonal():
+    fig,axs=plt.subplots(2,2,figsize=(13.5,8.9))
+    fig.subplots_adjust(left=.070,right=.974,bottom=.136,top=.785,wspace=.19,hspace=.43)
+    fig.text(.037,.925,'L/2   |   全程 XT 的对角采样比例',size=21,weight='bold')
+    fig.text(.038,.878,'ZhuYu 140 epoch 起点    ·    LR = 3e-6    ·    λ = 0.1    ·    训练 seed 137    ·    评测 seed 0    ·    每点 50,176 张，FID 越低越好',size=12,color=muted)
+    for ax,n in zip(axs.flat,(1,2,4,6)):
+        vals={(r['arm'],int(r['step'])//1000):float(r['fid']) for r in rows if r['size']=='L' and int(r['nfe'])==n and r['route']=='fixed'}
+        origin=vals['l_source',0]
+        bluepts={s:v for (a,s),v in vals.items() if a=='l_xt_official_r50_w0p1'}
+        orangepts={s:v for (a,s),v in vals.items() if a in ('l_xt','l_xt_long')}
+        ax.spines[:].set_visible(False)
+        ax.set_axisbelow(True)
+        ax.grid(axis='y',color='#E2EAF0',lw=.8)
+        ax.tick_params(length=0,pad=6)
+        ax.set_title('NFE = '+str(n),loc='left',weight='bold',size=14,pad=6)
+        ax.set_xticks([0,3,6,9,12,15,18],['0','3K','6K','9K','12K','15K','18K'])
+        ax.set_xlim(-.6,20.5)
+        ymin=min(*bluepts.values(),origin)
+        ymax=max(*bluepts.values(),origin)
+        ax.set_ylim(ymin-.21*(ymax-ymin),ymax+.18*(ymax-ymin))
+        for s in (6,12):
+            ax.axvspan(s-.37,s+.37,facecolor='#F2F5F8',zorder=-1)
+        for pts,c,m,ls,label in [(bluepts,blue,'o','-','P(r=t) = 50%'),(orangepts,gold,'D','--','P(r=t) = 75%')]:
+            x=sorted(pts)
+            ax.plot(x,[pts[t] for t in x],color=c,marker=m,ls=ls,ms=7,mec='white',mew=.8,lw=2.25,label=label,zorder=4)
+            for s in x:
+                if s in (6,12) or (s==3 and n==1) or s==18:
+                    dx,dy=(9,0) if s==18 else (-5,14) if s in (6,12) and c==blue else (4,-16)
+                    ax.annotate(f'{pts[s]:.4f}',(s,pts[s]),xytext=(dx,dy),textcoords='offset points',ha='left' if s==18 else 'center',va='center',color=c,size=10.6,weight='bold',zorder=5)
+        ax.axhline(origin,ls=':',lw=1.4,color=gray)
+        ax.plot([0],[origin],marker='s',color=gray,ms=6,ls='',label='发布权重')
+        ax.annotate(f'{origin:.4f}',(0,origin),xytext=(4,11),textcoords='offset points',color=muted,fontsize=10.2)
+    fig.legend(*axs[0,0].get_legend_handles_labels(),ncol=3,loc='upper right',bbox_to_anchor=(.977,.975),frameon=False,fontsize=12)
+    fig.text(.039,.043,'灰色竖带标出两组都有评测的 6K 和 12K。多步使用 L/2 固定路径。50% 组在 19,535 步停止，最后一次 FID 在 18K。',color=muted,size=11.4)
+    fig.savefig(root/'L2-diagonal.png',dpi=155,bbox_inches='tight',pad_inches=.17)
+    plt.close(fig)
+
+l2_diagonal()
