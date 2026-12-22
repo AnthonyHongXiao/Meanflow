@@ -404,7 +404,52 @@ def plot_l_failure():
     plt.close(fig)
 
 
+def plot_sum_followup(size, name, upto, output):
+    xl = size == "xl"
+    a = series[name]
+    idx = 1 if xl else 3
+    arm = "XL/2" if xl else "L/2"
+    label = ("ZhuYu 200 轮    ·    LR 3e-6    ·    λ=0.1" if xl else
+             "ZhuYu 140 轮    ·    LR 1e-5    ·    λ=0.3")
+    title = ("18K 时一步继续恶化，两步接近发布起点" if xl else
+             "12K 时两档 FID 均升高，一步增幅更大")
+    fig = canvas(arm + "    /    " + title, label + "    ·    P=50%    ·    全程 XT    ·    SUM    ·    训练 seed 137",50176,8.8)
+    dots = [r for r in a["eval"] if r["step"]<=upto]
+    x = [0] + sorted({r["step"]//1000 for r in dots})
+    assert len(dots)==2*(len(x)-1) and x[-1]*1000==upto
+    for k, lab in enumerate(("一步    /    1 → 0","两步    /    1 → h → 0"),1):
+        ax = axes(fig, .078+.46*(k-1), .538, .398, .245, lab)
+        y = [data["base"][size][k-1]] + [r["selected"]["fid"] for r in dots if r["nfe"]==k]
+        ax.axhline(y[0],ls=":",lw=1.3,color=muted)
+        line(ax,x,y,idx)
+        ax.set_xticks(x,["发布权重"]+[f"{s}K" for s in x[1:]])
+        ax.set_xlim(-1.7,x[-1]+1.7)
+        ax.margins(y=.30)
+        for j,(t,v) in enumerate(zip(x,y)):
+            yp = -21 if v < (min(y)+max(y))*.5 else 10
+            ax.annotate(f"{v:.4f}",(t,v),xytext=(0,yp),textcoords="offset points",ha="center",
+                        fontsize=11.5,color=colors[idx] if j else ink,weight="bold",
+                        bbox={"facecolor":"white","edgecolor":"none","pad":.6})
+    h = [0.25 if xl else 0.20] + [r["selected"]["grid"][1] for r in dots if r["nfe"]==2]
+    fig.text(.046,.447,"两步中间点 h    /    从发布权重起，每 6K 由 Geometric Rollout 独立选择",fontsize=11.5,color=muted)
+    fig.text(.954,.447,"  →  ".join(f"{v:g}" for v in h),ha="right",fontsize=12,weight="bold",color=colors[idx])
+    keys=[("raw_mse_nondiag","非对角样本 MSE"),("grad_norm","裁剪前梯度范数"),("jvp_norm","JVP 范数")]
+    m=[v for v in a["metrics"] if v["end_step"]<=upto]
+    for j,(key,lab) in enumerate(keys):
+        ax=axes(fig,.077+.307*j,.142,.253,.185,lab)
+        line(ax,[v["end_step"]/1000 for v in m],[v[key] for v in m],idx,True)
+        ticks = [1]+list(range(3,x[-1]+1,3))
+        ax.set_xticks(ticks,[f"{t}K" for t in ticks])
+        ax.yaxis.set_major_locator(MaxNLocator(4))
+        ax.margins(y=.2)
+    fig.text(.046,.042,"横轴为累计后训练步数。上排水平虚线表示发布起点，两图纵轴范围不同。下排每点为完整 1K 步的中位数。",fontsize=11.5,color=muted)
+    fig.savefig(root/output,dpi=150)
+    plt.close(fig)
+
+
 if __name__ == "__main__":
+    plot_sum_followup("l", "l_xt_w3_p50", 12000, "l-p50-12k.png")
+    plot_sum_followup("xl", "xl_xt_w1_p50", 18000, "xl-p50-18k.png")
     plot_l_failure()
     plot_xl_stop()
     plot_xl_stop_w3()
