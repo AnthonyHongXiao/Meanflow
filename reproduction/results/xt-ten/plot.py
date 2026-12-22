@@ -100,6 +100,8 @@ def plot_size(size):
             m = arms[i]["metrics"]
             line(ax,[v["end_step"]/1000 for v in m],[v[key] for v in m],i,True)
         ticks = [1]+list(range(2,limit+1,2))
+        if limit % 2 and limit>1:
+            ticks.append(limit)
         ax.set_xticks(ticks,[str(u)+"K" for u in ticks])
         ax.set_xlim(.68,limit+.33)
         ax.margins(y=.17)
@@ -198,30 +200,42 @@ def plot_xl_pair():
 
 
 def plot_l_detail():
-    arm = series["l_xt_w1_p0"]
-    diag = arm["diagnostics"]
-    peak = diag["peak_grad_norm"]
-    m = diag["regular_steps"]
-    fig = plt.figure(figsize=(15.6,6.35))
-    fig.text(.044,.905,"L/2    /    6K 评测后的梯度变化",fontsize=22,weight="bold",color=ink)
-    fig.text(.955,.91,"XT    ·    LR 1e-5    ·    λ=0.1    ·    P=0",fontsize=13,ha="right",color=ink)
-    fig.text(.046,.837,"每 10 步取一次训练记录，红点另标异常日志中的最高值。竖虚线是完成 6K 训练的位置。",color=muted,fontsize=12)
-    for j,(key,title) in enumerate([("grad_norm","裁剪前梯度范数"),("jvp_norm","JVP 范数"),
-                                    ("raw_mse_nondiag","非对角 MSE  ·  对数坐标")]):
-        ax = axes(fig,.067+.309*j,.225,.262,.498,title)
-        if j==2:
-            ax.set_yscale("log")
-        ax.axvline(6000,color="#96A2AF",ls="--",lw=1.6)
-        ax.plot([v["step"] for v in m],[v[key] for v in m],lw=2,color=colors[0],marker="o",ms=3.3)
-        ax.set_xticks([5800,5900,6000,6100,6200,6300])
-        ax.margins(x=.03,y=.12)
-        if j==0:
-            ax.scatter(peak["step"],peak[key],s=57,color="#BA3424",zorder=6)
-            ax.annotate(f'{peak["step"]} 步    {peak[key]:.2f}',(peak["step"],peak[key]),
-                        xytext=(-15,-3),textcoords="offset points",ha="right",color="#BA3424",
-                        weight="bold",fontsize=12)
-    fig.text(.046,.09,"横轴为累计后训练步数。此处只展示训练量，6K 之后尚无正式 FID，不能由误差缩小推断生成质量提高。",
-             color=muted,fontsize=12)
+    p0 = series["l_xt_w1_p0"]["diagnostics"]
+    p50 = series["l_xt_w1_p50"]["diagnostics"]
+    fig = plt.figure(figsize=(15.6,7.5))
+    fig.text(.044,.92,"L/2    /    梯度尖峰与联合保护",fontsize=22,weight="bold",color=ink)
+    fig.text(.955,.925,"全程 XT    ·    LR 1e-5    ·    λ=0.1",fontsize=13,ha="right",color=ink)
+    fig.text(.046,.85,"左图每 10 步取点，另标两次梯度峰值。右图放大另一个配方停止前的 5 步，阴影表示两项都达到 15。",color=muted,fontsize=12)
+    ax=axes(fig,.068,.26,.40,.48,"P=0    /    裁剪前梯度范数")
+    regs=p0["regular_steps"]
+    ax.plot([v["step"] for v in regs],[v["grad_norm"] for v in regs],color=colors[0],lw=1.8)
+    ax.axvline(6000,color="#96A2AF",ls="--",lw=1.4)
+    for i,m in enumerate(p0["peaks"]):
+        ax.scatter(m["step"],m["grad_norm"],s=55,color=colors[2],zorder=4)
+        ax.annotate(f'{m["step"]} 步   {m["grad_norm"]:.2f}',(m["step"],m["grad_norm"]),
+                    xytext=(-9 if i==0 else 9, 7),textcoords="offset points",ha="right" if i==0 else "left",
+                    color=colors[2],weight="bold",fontsize=11)
+    ax.set_ylim(0,106)
+    ax.set_xticks([5800,6000,6200,6400,6600,6800,7000])
+    ax.margins(x=.025)
+    ax=axes(fig,.54,.26,.41,.48,"P=50%    /    6,730 步触发保护")
+    last=p50["last_five"]
+    x=[v["step"] for v in last]
+    for v in last:
+        if min(v["grad_norm"],v["jvp_norm"])>=15:
+            ax.axvspan(v["step"]-.42,v["step"]+.42,color="#FCF0E6",zorder=-1)
+    ax.axhline(15,color="#6F7982",ls=":",lw=1.7)
+    ax.text(6725.66,13.45,"15",color=muted,fontsize=10)
+    for key,col,marker,txt in [("grad_norm",colors[1],"o","裁剪前梯度范数"),("jvp_norm",colors[3],"D","JVP 范数")]:
+        y=[v[key] for v in last]
+        ax.plot(x,y,color=col,lw=2.2,marker=marker,ms=7,mec="white",label=txt)
+        ax.text(6730.09,y[-1],f"{y[-1]:.2f}",va="center",color=col,weight="bold",fontsize=11)
+    ax.legend(frameon=False,loc="lower center",ncol=2,fontsize=11,labelcolor=ink)
+    ax.set_ylim(0,41)
+    ax.set_xticks(x)
+    ax.set_xlim(6725.58,6730.58)
+    fig.text(.067,.15,"横轴为后训练步数。P=0 在 6,407 步的 JVP 范数为 0.98，梯度尖峰后继续训练。",color=ink,fontsize=12)
+    fig.text(.067,.08,"P=50% 的最后 5 步中有 4 步同时超过阈值。6,730 步已保存训练状态，最近一次正式 FID 仍在 6K。",color=muted,fontsize=12)
     fig.savefig(root/"l-6k-grad.png",dpi=150)
     plt.close(fig)
 
