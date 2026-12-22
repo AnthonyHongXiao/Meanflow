@@ -143,7 +143,7 @@ def plot_b():
         ax.set_xlim(min(x)-3,max(x)+3)
         ax.margins(y=.29)
         for i in sorted({vals.index(min(vals)),len(x)-1}):
-            ax.annotate(f"{vals[i]:.4f}",(x[i],vals[i]),xytext=(7,16) if i==len(x)-1 else (0,-18),
+            ax.annotate(f"{vals[i]:.4f}",(x[i],vals[i]),xytext=(-8,-15) if k and i==len(x)-1 else ((7,16) if i==len(x)-1 else (0,-18)),
                         textcoords="offset points",ha="center",color=colors[0],fontsize=11,weight="bold")
     fig.text(.046,.427,"108K 之后的训练指标    /    每 1K 步的中位数",fontsize=14,weight="bold",color=ink)
     for j,(key,title) in enumerate([("bellman_loss","原始 Bellman 损失"),("grad_norm","裁剪前梯度范数"),("jvp_norm","JVP 范数")]):
@@ -496,7 +496,31 @@ def plot_xl_mean_stop():
     plt.close(fig)
 
 
+def plot_xl_20709():
+    tail = series["xl_xt_w3_p50"]["diagnostics"]["tail"]
+    assert tail[-1]["step"] == 20709
+    fig = plt.figure(figsize=(14.4, 5.65))
+    fig.text(.048, .885, "XL/2    /    λ=0.3、P=50% 的 XT 在第 20,709 步触发保护", fontsize=20, color=ink, weight="bold")
+    fig.text(.048, .797, "ZhuYu 200 轮    ·    LR 3e-6    ·    SUM    ·    训练 seed 137    ·    只显示最后 100 步内记录到的数值", fontsize=12, color=muted)
+    for j,(key,lab,ceiling,color) in enumerate([("grad_norm","裁剪前梯度范数",36,colors[2]), ("jvp_norm","JVP 范数",130,colors[3])]):
+        ax = axes(fig,.078+.47*j,.20,.397,.462,lab)
+        x = [v["step"] for v in tail]
+        y = [v[key] for v in tail]
+        ax.axvspan(20703,20709,color="#fff0df")
+        ax.axhline(15,color=muted,ls="--",lw=1)
+        ax.text(20611,15+.045*ceiling,"15",color=muted,fontsize=11)
+        ax.scatter(x,y,c=color,s=43,edgecolors="white",lw=.7,zorder=4)
+        ax.set_xlim(20607,20719)
+        ax.set_ylim(0,ceiling)
+        ax.set_xticks([20620,20640,20660,20680,20700])
+        ax.annotate(f"{max(y):.2f}", (x[y.index(max(y))],max(y)),xytext=(0,10),textcoords="offset points",ha="center",fontsize=12,weight="bold",color=color)
+    fig.text(.048,.065,"横轴为累计后训练步数。每 10 步记录一次，异常另记。虚线为联合告警阈值，浅橙色标出最后五条记录所在区间。",fontsize=11,color=muted)
+    fig.savefig(root/"xl-20709.png",dpi=150)
+    plt.close(fig)
+
+
 if __name__ == "__main__":
+    plot_xl_20709()
     plot_xl_mean_stop()
     plot_sum_followup("l", "l_xt_w3_p50", 12000, "l-p50-12k.png")
     plot_sum_followup("xl", "xl_xt_w1_p50", 18000, "xl-p50-18k.png")
