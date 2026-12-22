@@ -1,0 +1,156 @@
+"""Rebuild the paired FID and training curves from the published, numeric records."""
+from pathlib import Path
+import json
+import matplotlib as mpl
+mpl.use("Agg")
+import matplotlib.pyplot as plt
+from matplotlib import font_manager as fm
+from matplotlib.lines import Line2D
+from matplotlib.ticker import MaxNLocator
+
+root = Path(__file__).resolve().parent
+data = json.loads((root / "results.json").read_bytes())
+series = data["series"]
+font = next(x for x in ("Microsoft YaHei", "Noto Sans CJK SC", "PingFang SC", "SimHei")
+            if x in {f.name for f in fm.fontManager.ttflist})
+mpl.rcParams.update({"font.family":font, "axes.unicode_minus":False, "axes.spines.top":False,
+                     "axes.spines.right":False, "axes.spines.left":False})
+ink, muted, rule = "#152E45", "#53687A", "#DFE7ED"
+colors = ["#08675C", "#2456B2", "#BF4A18", "#8146A6"]
+names = ["λ=0.1   P=0", "λ=0.1   P=50%", "λ=0.3   P=0", "λ=0.3   P=50%"]
+styles = ["-", "--", "-", "--"]
+marks = ["o", "s", "D", "^"]
+
+
+def canvas(title, subtitle, count, height=10.2):
+    fig = plt.figure(figsize=(15.6, height))
+    fig.text(.044, .942, title, fontsize=22, weight="bold", color=ink)
+    fig.text(.046, .898, subtitle, fontsize=12, color=muted)
+    fig.text(.955, .944, "FID 越低越好    /    seed 0    /    {:,} 张".format(count),
+             ha="right", fontsize=12, color=muted)
+    fig.add_artist(Line2D([.044, .955], [.873, .873], transform=fig.transFigure, lw=1, color=rule))
+    return fig
+
+
+def axes(fig, x, y, w, h, title):
+    ax = fig.add_axes([x, y, w, h])
+    ax.set_axisbelow(True)
+    ax.tick_params(colors=muted, length=0, labelsize=10, pad=6)
+    ax.yaxis.set_major_locator(MaxNLocator(5))
+    ax.spines["bottom"].set_color(rule)
+    ax.grid(axis="y", color=rule, lw=.8)
+    ax.set_title(title, fontsize=13, color=ink, weight="bold", pad=10, loc="left")
+    return ax
+
+
+def line(ax, x, y, i, small=False):
+    ax.plot(x, y, color=colors[i], lw=1.9 if small else 2.4, ls=styles[i],
+            marker=marks[i], ms=5.4 if small else 8, mec="white", mew=.8)
+
+
+def plot_size(size):
+    xl = size == "xl"
+    prefix = "XL/2" if xl else "L/2"
+    arms = [series[size+"_xt_"+s] for s in ("w1_p0", "w1_p50", "w3_p0", "w3_p50")]
+    base = data["base"][size]
+    shown = [i for i,a in enumerate(arms) if any(r["step"]==6000 for r in a["eval"])]
+    sub = ("ZhuYu 200 轮  ·  LR 3e-6" if xl else "ZhuYu 140 轮  ·  LR 1e-5")
+    fig = canvas(prefix+"    /    全程 XT 的首个 6K 检查点",
+                 sub+"    ·    训练 seed 137    ·    两步按权重独立搜路    ·    已测齐 %s / 4 组"%len(shown), 50176)
+    for i in range(4):
+        h = Line2D([.065+.23*i,.095+.23*i],[.84,.84],transform=fig.transFigure,lw=2.2,
+                   ls=styles[i],color=colors[i],marker=marks[i],markevery=[1],ms=6)
+        fig.add_artist(h)
+        fig.text(.105+.23*i,.84,names[i],fontsize=12,color=colors[i],va="center",weight="bold")
+    for k,ttl in enumerate(["一步    /    1 → 0", "两步    /    1 → h → 0"],1):
+        ax = axes(fig, .076+.466*(k-1),.560,.414,.212,ttl)
+        pts = []
+        for i in shown:
+            r = next(z for z in arms[i]["eval"] if z["nfe"]==k and z["step"]==6000)["selected"]
+            pts.append((r["fid"],i,r["grid"][1]))
+        b = base[k-1]
+        vals = [b]+[p[0] for p in pts]
+        delta = max(vals)-min(vals)
+        ax.set_xlim(-.37,11.4)
+        ax.set_ylim(min(vals)-.17*delta,max(vals)+.22*delta)
+        ax.set_xticks([0,6],["发布权重","6K"])
+        ax.annotate(f"{b:.4f}", (0,b),xytext=(2,10 if xl else 24),textcoords="offset points",color=ink,fontsize=11)
+        for v,i,h in pts:
+            line(ax,[0,6],[b,v],i)
+            label = f"{v:.4f}" + (f"    h={h:g}" if k==2 else "")
+            adjust = (.0015 if i==3 else -.0015 if i==0 else 0) if xl and k==2 else 0
+            ax.text(6.35,v+adjust,label,va="center",fontsize=11,color=colors[i],weight="bold")
+        ax.scatter(0,b,s=62,c=ink,edgecolor="white",zorder=5)
+    fig.text(.045,.482,"训练指标    /    每 1K 步的中位数",color=ink,weight="bold",fontsize=15)
+    fig.text(.953,.482,"横轴为累计后训练步数，曲线截止于各组最后一个完整窗口",ha="right",color=muted,fontsize=11)
+    items = [("loss","总损失   ·   P=0",[0,2]), ("loss","总损失   ·   P=50%",[1,3]),
+             ("raw_mse_nondiag","非对角样本 MSE",range(4)), ("bellman_loss","原始 Bellman 损失",range(4)),
+             ("grad_norm","裁剪前梯度范数",range(4)), ("jvp_norm","JVP 范数",range(4))]
+    limit = max(a["metrics"][-1]["end_step"]//1000 for a in arms)
+    for j,(key,title,ix) in enumerate(items):
+        ax = axes(fig,.076+.307*(j%3),.313-.213*(j//3),.263,.113,title)
+        for i in ix:
+            m = arms[i]["metrics"]
+            line(ax,[v["end_step"]/1000 for v in m],[v[key] for v in m],i,True)
+        ticks = [1]+list(range(2,limit+1,2))
+        ax.set_xticks(ticks,[str(u)+"K" for u in ticks])
+        ax.set_xlim(.68,limit+.33)
+        ax.margins(y=.17)
+        ax.yaxis.set_major_locator(MaxNLocator(3))
+    fig.text(.045,.024,"前 750 步未加 Bellman 项。不同 P 的总损失分图展示。上方仅连接两次实测，无法由此识别拐点。",
+             fontsize=11,color=muted)
+    fig.savefig(root/(size+"-6k.png"),dpi=150)
+    plt.close(fig)
+
+
+def plot_b():
+    b = series["b_xt_p0_to280"]
+    geo = root.parent / "B2-144K" / "geometric"
+    rows = {}
+    for f in ["confirmed.json","rollout-108k.json"]:
+        source = json.loads((geo/f).read_bytes())
+        assert source["count"]==50000 and source["confirmation_seed"]==0
+        for r in source["rows"]:
+            if r["nfe"]==2:
+                assert r["grid"]==min(r["screen"],key=lambda z:z[1])[0]
+                rows[r["step"]//1000]=[r["nfe1"],r["seed0"],r["fixed_fid"],r["grid"][1]]
+    for r in b["eval"]:
+        if r["nfe"]==2:
+            one = next(t["selected"]["fid"] for t in b["eval"] if t["nfe"]==1 and t["step"]==r["step"])
+            rows[r["step"]//1000] = [one,r["selected"]["fid"],r["fixed_B"]["fid"],r["selected"]["grid"][1]]
+    x = sorted(rows)
+    fig = canvas("B/2    /    90K 至 120K 的一步和两步 FID",
+                 "ZhuYu 240 轮  ·  全程 XT  ·  LR 3e-6  ·  λ=0.1  ·  P=0  ·  训练 seed 137",50000,8.1)
+    for k,title in enumerate(["一步   /   1 → 0","两步   /   1 → h → 0"]):
+        ax=axes(fig,.079+.464*k,.526,.40,.255,title)
+        vals=[rows[s][k] for s in x]
+        if k:
+            ax.plot(x,[rows[s][2] for s in x],ls="--",color="#778496",marker="s",lw=2,ms=6,label="固定 B，h=0.36")
+            ax.plot(x,vals,color=colors[0],marker="o",lw=2.5,ms=7,label="Geometric Rollout")
+            ax.legend(loc="lower right",fontsize=10,frameon=False,labelcolor=muted)
+        else:
+            line(ax,x,vals,0)
+        ax.set_xticks(x,[str(u)+"K" for u in x])
+        ax.set_xlim(min(x)-3,max(x)+3)
+        ax.margins(y=.29)
+        for i in (vals.index(min(vals)),len(x)-1):
+            ax.annotate(f"{vals[i]:.4f}",(x[i],vals[i]),xytext=(0,10 if i==len(x)-1 else -18),
+                        textcoords="offset points",ha="center",color=colors[0],fontsize=11,weight="bold")
+    fig.text(.046,.427,"108K 之后的训练指标    /    每 1K 步的中位数",fontsize=14,weight="bold",color=ink)
+    for j,(key,title) in enumerate([("bellman_loss","原始 Bellman 损失"),("grad_norm","裁剪前梯度范数"),("jvp_norm","JVP 范数")]):
+        ax=axes(fig,.079+.307*j,.149,.255,.18,title)
+        m=b["metrics"]
+        line(ax,[v["end_step"]/1000 for v in m],[v[key] for v in m],0,True)
+        ax.set_xticks([110,114,118,122],["110K","114K","118K","122K"])
+        ax.yaxis.set_major_locator(MaxNLocator(4))
+        ax.margins(y=.17)
+    fig.text(.045,.046,"横轴为累计后训练步数。两步先用 seed 19、每条路径 8,192 张选出 h，再用 seed 0 评测。固定 B 独立报告。",
+             fontsize=11,color=muted)
+    fig.savefig(root/"b-120k.png",dpi=150)
+    plt.close(fig)
+
+
+if __name__ == "__main__":
+    plot_size("xl")
+    plot_size("l")
+    plot_b()
