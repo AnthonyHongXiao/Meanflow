@@ -128,7 +128,7 @@ def plot_b():
             one = next(t["selected"]["fid"] for t in b["eval"] if t["nfe"]==1 and t["step"]==r["step"])
             rows[r["step"]//1000] = [one,r["selected"]["fid"],r["fixed_B"]["fid"],r["selected"]["grid"][1]]
     x = sorted(rows)
-    fig = canvas("B/2    /    90K 至 120K 的一步和两步 FID",
+    fig = canvas(f"B/2    /    90K 至 {max(x)}K 的一步和两步 FID",
                  "ZhuYu 240 轮  ·  全程 XT  ·  LR 3e-6  ·  λ=0.1  ·  P=0  ·  训练 seed 137",50000,8.1)
     for k,title in enumerate(["一步   /   1 → 0","两步   /   1 → h → 0"]):
         ax=axes(fig,.079+.464*k,.526,.40,.255,title)
@@ -136,14 +136,14 @@ def plot_b():
         if k:
             ax.plot(x,[rows[s][2] for s in x],ls="--",color="#778496",marker="s",lw=2,ms=6,label="固定 B，h=0.36")
             ax.plot(x,vals,color=colors[0],marker="o",lw=2.5,ms=7,label="Geometric Rollout")
-            ax.legend(loc="lower right",fontsize=10,frameon=False,labelcolor=muted)
+            ax.legend(loc="lower center",fontsize=10,frameon=False,labelcolor=muted)
         else:
             line(ax,x,vals,0)
         ax.set_xticks(x,[str(u)+"K" for u in x])
         ax.set_xlim(min(x)-3,max(x)+3)
         ax.margins(y=.29)
-        for i in (vals.index(min(vals)),len(x)-1):
-            ax.annotate(f"{vals[i]:.4f}",(x[i],vals[i]),xytext=(0,10 if i==len(x)-1 else -18),
+        for i in sorted({vals.index(min(vals)),len(x)-1}):
+            ax.annotate(f"{vals[i]:.4f}",(x[i],vals[i]),xytext=(7,16) if i==len(x)-1 else (0,-18),
                         textcoords="offset points",ha="center",color=colors[0],fontsize=11,weight="bold")
     fig.text(.046,.427,"108K 之后的训练指标    /    每 1K 步的中位数",fontsize=14,weight="bold",color=ink)
     for j,(key,title) in enumerate([("bellman_loss","原始 Bellman 损失"),("grad_norm","裁剪前梯度范数"),("jvp_norm","JVP 范数")]):
@@ -156,7 +156,7 @@ def plot_b():
         ax.margins(y=.17)
     fig.text(.045,.046,"横轴为累计后训练步数。两步先用 seed 19、每条路径 8,192 张选出 h，再用 seed 0 评测。固定 B 独立报告。",
              fontsize=11,color=muted)
-    fig.savefig(root/"b-120k.png",dpi=150)
+    fig.savefig(root/"b-progress.png",dpi=150)
     plt.close(fig)
 
 
@@ -240,7 +240,36 @@ def plot_l_detail():
     plt.close(fig)
 
 
+def plot_l_stop():
+    last = series["l_xt_w3_p0"]["diagnostics"]["last_ten"]
+    fig = plt.figure(figsize=(15.6,6.4))
+    fig.text(.044,.91,"L/2    /    6K 领先组在 6,408 步停止",fontsize=22,weight="bold",color=ink)
+    fig.text(.954,.914,"全程 XT    ·    LR 1e-5    ·    λ=0.3    ·    P=0",ha="right",fontsize=13,color=ink)
+    fig.text(.046,.836,"横轴为停止前连续 10 次更新的步数。橙色点标出裁剪前梯度范数达到 30 的 8 次更新。",fontsize=12,color=muted)
+    x = [v["step"] for v in last]
+    for i,(key,title) in enumerate([("grad_norm","裁剪前梯度范数"),("jvp_norm","JVP 范数")]):
+        ax = axes(fig,.07+.465*i,.225,.409,.49,title)
+        y = [z[key] for z in last]
+        ax.plot(x,y,color=ink,lw=2)
+        ax.scatter(x,y,s=62,c=[colors[2] if i==0 and v>=30 else colors[0] for v in y],
+                   zorder=4,edgecolor="white",lw=.7)
+        ax.set_xticks(x)
+        ax.set_xlim(x[0]-.5,x[-1]+.6)
+        ax.set_ylim(0,115 if i==0 else 1.72)
+        if i==0:
+            ax.axhline(30,color=colors[2],ls="--",lw=1.3)
+            ax.text(6407.96,23,"阈值 30",color=colors[2],ha="right",fontsize=10)
+        for index in (y.index(max(y)),len(y)-1):
+            ax.annotate(f"{y[index]:.2f}",(x[index],y[index]),xytext=(0,10),textcoords="offset points",
+                        ha="center",color=ink,weight="bold",fontsize=11)
+    fig.text(.046,.08,"两图纵轴尺度不同。此窗口内 JVP 范数最高仅 1.41，停止由连续窗口内的高梯度触发。6,408 步保留了训练状态，未测 FID。",
+             fontsize=11.5,color=muted)
+    fig.savefig(root/"l-6408.png",dpi=150)
+    plt.close(fig)
+
+
 if __name__ == "__main__":
+    plot_l_stop()
     plot_l_detail()
     plot_xl_pair()
     plot_size("xl")
