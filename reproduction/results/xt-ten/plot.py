@@ -230,7 +230,7 @@ def plot_xl_all():
                          color=colors[i],weight="bold",fontsize=12)
         ax.scatter(0,b,s=64,c=ink,edgecolor="white",zorder=5)
     fig.text(.068,.159,"两步中间点 h 的变化    /    6K → 12K，颜色与上方图例对应。发布权重 h = 0.25。",fontsize=11,color=ink)
-    fig.text(.068,.044,"横轴为累计后训练步数。水平点线标出发布起点。绿线在 15,967 步触发保护，停点未测 FID。",fontsize=11,color=muted)
+    fig.text(.068,.044,"横轴为累计后训练步数。水平点线标出发布起点。绿线与橙线分别在 15,967 和 13,474 步停止，两处停点均未测 FID。",fontsize=11,color=muted)
     fig.savefig(root/"xl-12k.png",dpi=150)
     plt.close(fig)
 
@@ -333,8 +333,40 @@ def plot_xl_stop():
     plt.close(fig)
 
 
+def plot_xl_stop_w3():
+    d=series["xl_xt_w3_p0"]["diagnostics"]
+    fig=plt.figure(figsize=(15.6,6.7))
+    fig.text(.045,.916,"XL/2    /    13,474 步触发联合保护",fontsize=22,weight="bold",color=ink)
+    fig.text(.953,.92,"全程 XT    ·    LR 3e-6    ·    SUM    ·    λ=0.3    ·    P=0",ha="right",fontsize=13,color=ink)
+    fig.text(.045,.84,"两图都以更新步数为横轴。左图每 10 步取点，右图放大停止前连续 5 步。横虚线标出两项的联合保护阈值。",fontsize=12,color=muted)
+    for i,(key,title) in enumerate([("tail","12,900 至 13,460 步"),("last_five","停止前 5 步    /    阴影内两项均超过 15")]):
+        ax=axes(fig,.066+i*.468,.24,.415,.48,title)
+        a=d[key]
+        x=[v["step"] for v in a]
+        if i:
+            for row in a:
+                if min(row["grad_norm"],row["jvp_norm"])>=15:
+                    ax.axvspan(row["step"]-.42,row["step"]+.42,color="#FCF0E6",zorder=-1)
+        ax.axhline(15,ls="--",color="#6F7982",lw=1.4)
+        for k,c,m,lab in [("grad_norm",colors[2],"o","裁剪前梯度范数"),("jvp_norm",colors[1],"s","JVP 范数")]:
+            y=[v[k] for v in a]
+            ax.plot(x,y,color=c,marker=m,ms=7 if i else 3.2,lw=2 if i else 1.5,label=lab)
+            if i:
+                ax.text(x[-1]+.11,y[-1],f"{y[-1]:.2f}",color=c,weight="bold",va="center",fontsize=11)
+        ax.set_ylim(0,max(42,max(max(r["grad_norm"],r["jvp_norm"]) for r in a)*1.3))
+        ticks=x if i else range(12900,13461,100)
+        ax.set_xticks(ticks,[f'{n:,}' for n in ticks])
+        ax.set_xlim((13469.55,13474.64) if i else (12886,13473))
+        ax.legend(loc="lower center" if i else "upper left",ncol=2,fontsize=11,labelcolor=ink,frameon=False)
+    fig.text(.045,.113,"最后五步中有四步同时越过阈值，停点已保存。最近一次正式评测在 12K，不能由此推算 13,474 步的 FID。",
+             color=ink,fontsize=12)
+    fig.savefig(root/"xl-13474.png",dpi=150)
+    plt.close(fig)
+
+
 if __name__ == "__main__":
     plot_xl_stop()
+    plot_xl_stop_w3()
     plot_l_stop()
     plot_l_detail()
     plot_xl_pair()
