@@ -268,7 +268,37 @@ def plot_l_stop():
     plt.close(fig)
 
 
+def plot_xl_stop():
+    d=series["xl_xt_w1_p0"]["diagnostics"]
+    fig=plt.figure(figsize=(15.6,6.7))
+    fig.text(.045,.916,"XL/2    /    15,967 步触发联合保护",fontsize=22,weight="bold",color=ink)
+    fig.text(.953,.92,"全程 XT    ·    LR 3e-6    ·    λ=0.1    ·    P=0",ha="right",fontsize=13,color=ink)
+    fig.text(.045,.84,"两图都以更新步数为横轴。左图每 10 步取点，右图放大停止前连续 5 步。横虚线标出两项的联合保护阈值。",fontsize=12,color=muted)
+    for i,(key,title) in enumerate([("tail","15,400 至 15,960 步"),("last_five","停止前 5 步    /    阴影内两项均超过 15")]):
+        ax=axes(fig,.066+i*.468,.24,.415,.48,title)
+        a=d[key]
+        x=[v["step"] for v in a]
+        if i:
+            ax.axvspan(15963.65,15967.35,color="#FCF0E6",zorder=-1)
+        ax.axhline(15,ls="--",color="#6F7982",lw=1.4)
+        for k,c,m,lab in [("grad_norm",colors[2],"o","裁剪前梯度范数"),("jvp_norm",colors[1],"s","JVP 范数")]:
+            y=[v[k] for v in a]
+            ax.plot(x,y,color=c,marker=m,ms=7 if i else 3.2,lw=2 if i else 1.5,label=lab)
+            if i:
+                ax.text(x[-1]+.11,y[-1],f"{y[-1]:.2f}",color=c,weight="bold",va="center",fontsize=11)
+        ax.set_ylim(0,46)
+        ticks=x if i else range(15400,15961,100)
+        ax.set_xticks(ticks,[f'{n:,}' for n in ticks])
+        ax.set_xlim((15962.75,15967.64) if i else (15386,15973))
+        ax.legend(loc="lower center" if i else "upper left",ncol=2,fontsize=11,labelcolor=ink,frameon=False)
+    fig.text(.045,.113,"15,964 至 15,967 步连续四次同时越过阈值，停点已保存。最近一次正式评测在 12K，不能由此推算 15,967 步的 FID。",
+             color=ink,fontsize=12)
+    fig.savefig(root/"xl-15967.png",dpi=150)
+    plt.close(fig)
+
+
 if __name__ == "__main__":
+    plot_xl_stop()
     plot_l_stop()
     plot_l_detail()
     plot_xl_pair()
