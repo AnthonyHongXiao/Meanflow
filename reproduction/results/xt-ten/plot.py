@@ -150,7 +150,47 @@ def plot_b():
     plt.close(fig)
 
 
+def plot_xl_pair():
+    fig = canvas("XL/2    /    6K 后的两组 XT 对照",
+                 "ZhuYu 200 轮   ·   LR 3e-6   ·   λ=0.1   ·   训练 seed 137   ·   每份权重独立选路",50176,7.0)
+    for i in range(2):
+        lft = .076 + i*.164
+        fig.add_artist(Line2D([lft,lft+.036],[.818,.818],transform=fig.transFigure,
+                              color=colors[i],ls=styles[i],lw=2.4,marker=marks[i],markevery=[1]))
+        fig.text(lft+.045,.818,["P = 0","P = 50%"][i],fontsize=13,color=colors[i],weight="bold",va="center")
+    fig.text(.955,.818,"两组在 12K 的一步 FID 都高于起点，两步仍低于起点。",
+             fontsize=12,ha="right",color=ink,va="center")
+    for k,title in enumerate(["一步   /   1 → 0","两步   /   1 → h → 0"],1):
+        b=data["base"]["xl"][k-1]
+        ax=axes(fig,.078+.467*(k-1),.215,.4,.485,title)
+        ax.set_xlim(-1,15.5)
+        ax.set_ylim((3.232,3.69) if k==1 else (3.262,3.407))
+        ax.set_xticks([0,6,12],["发布权重","6K","12K"])
+        ax.axhline(b,color="#93A3B2",ls=":",lw=1.6)
+        ax.annotate(f"{b:.4f}",(0,b),xytext=(2,12),textcoords="offset points",
+                    color=ink,fontsize=12,weight="bold")
+        for i,n in enumerate(["xl_xt_w1_p0","xl_xt_w1_p50"]):
+            m=[r["selected"] for r in sorted(series[n]["eval"],key=lambda r:r["step"])
+               if r["nfe"]==k and r["step"] in (6000,12000)]
+            assert len(m)==2
+            vals=[b]+[z["fid"] for z in m]
+            line(ax,[0,6,12],vals,i)
+            delta = -23 if i==0 else 12
+            ax.annotate(f"{vals[1]:.4f}", (6,vals[1]),xytext=(0,delta),textcoords="offset points",
+                        ha="center",color=colors[i],fontsize=12,weight="bold",
+                        bbox=dict(facecolor="white",edgecolor="none",pad=.5))
+            ax.text(12.32,vals[-1],f"{vals[-1]:.4f}",color=colors[i],va="center",fontsize=12,weight="bold")
+        ax.scatter(0,b,s=62,c=ink,edgecolor="white",zorder=5)
+    fig.text(.076,.098,"两步中间点 h   /   发布权重为 0.25。P=0 从 0.20 改为 0.25，P=50% 从 0.155860 改为 0.224009。",
+             color=muted,fontsize=11)
+    fig.text(.076,.043,"虚线水平基准为发布权重的 FID。横轴是累计后训练步数，两个面板的纵轴范围不同。λ=0.3 两组尚无 12K 结果。",
+             color=muted,fontsize=11)
+    fig.savefig(root/"xl-w1-12k.png",dpi=150)
+    plt.close(fig)
+
+
 if __name__ == "__main__":
+    plot_xl_pair()
     plot_size("xl")
     plot_size("l")
     plot_b()
