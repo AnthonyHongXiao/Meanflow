@@ -101,7 +101,7 @@ def plot_size(size):
             line(ax,[v["end_step"]/1000 for v in m],[v[key] for v in m],i,True)
         ticks = [1]+list(range(2,limit+1,2))
         if limit % 2 and limit>1:
-            ticks.append(limit)
+            ticks[-1] = limit
         ax.set_xticks(ticks,[str(u)+"K" for u in ticks])
         ax.set_xlim(.68,limit+.33)
         ax.margins(y=.17)
@@ -364,7 +364,48 @@ def plot_xl_stop_w3():
     plt.close(fig)
 
 
+def plot_l_failure():
+    arm = series["l_xt_w1_p0"]
+    diag = arm["diagnostics"]
+    pt = diag["unpaired_fid"]
+    assert pt["step"] == 12000 and pt["seed"] == 0 and pt["samples"] == 50176
+    assert pt["grid"] == [1.,0.] and not diag["nfe2_measured"]
+    f6 = next(r["selected"]["fid"] for r in arm["eval"] if r["step"] == 6000 and r["nfe"] == 1)
+    fig = canvas("L/2    /    12K 的一步 FID 触发评测保护",
+                 "ZhuYu 140 轮    ·    XT    ·    LR 1e-5    ·    λ=0.1    ·    P=0    ·    训练 seed 137    ·    SUM",50176,8.2)
+    ax = axes(fig,.077,.245,.395,.516,"一步 FID    /    1 → 0")
+    x = [0,6,12]
+    y = [data["base"]["l"][0],f6,pt["fid"]]
+    line(ax,x,y,0)
+    ax.set_xticks(x,["发布权重","6K","12K"])
+    ax.set_xlim(-1,13.3)
+    ax.set_ylim(0,53)
+    ax.axhline(diag["guard_fid"],ls="--",color=colors[2],lw=1.3)
+    ax.text(-.4,11.6,"停止阈值 10",fontsize=11,color=colors[2])
+    for i,(u,v) in enumerate(zip(x,y)):
+        ax.annotate(f"{v:.4f}",(u,v),xytext=(-23,11) if i==1 else (0,11),textcoords="offset points",
+                    color=colors[2] if i==2 else colors[0],fontsize=13,ha="center",weight="bold")
+    ax.scatter(12,y[-1],color=colors[2],s=85,zorder=5,edgecolor="white")
+    for i,(key,title) in enumerate([("raw_mse_nondiag","非对角样本 MSE    /    对数刻度"),("jvp_norm","JVP 范数")]):
+        ax=axes(fig,.566,.568-.323*i,.38,.193,title)
+        rows=[v for v in arm["metrics"] if v["end_step"]<=12000]
+        t=[v["end_step"]//1000 for v in rows]
+        if not i:
+            ax.set_yscale("log")
+            ax.set_yticks([.03,.1,1,10],["0.03","0.1","1","10"])
+            ax.minorticks_off()
+        line(ax,t,[v[key] for v in rows],1,True)
+        ax.set_xticks([1,3,6,9,12],["1K","3K","6K","9K","12K"])
+        ax.axvline(6,color=muted,ls=":",lw=1.3)
+        ax.margins(y=.16)
+    fig.text(.064,.115,"横轴为后训练步数。左图仅连接三次实测。右图每点为 1K 步的中位数，6K 后两项读数下降，一步 FID 却显著恶化。",fontsize=12,color=ink)
+    fig.text(.064,.057,"12K 已完成 50,176 张的一步评测，随后停止。两步尚未开始搜路，该检查点不参与两档联合排名。",fontsize=11.5,color=muted)
+    fig.savefig(root/"l-12k-stop.png",dpi=150)
+    plt.close(fig)
+
+
 if __name__ == "__main__":
+    plot_l_failure()
     plot_xl_stop()
     plot_xl_stop_w3()
     plot_l_stop()
