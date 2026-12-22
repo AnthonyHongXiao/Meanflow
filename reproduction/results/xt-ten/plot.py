@@ -447,7 +447,45 @@ def plot_sum_followup(size, name, upto, output):
     plt.close(fig)
 
 
+
+def plot_xl_mean_stop():
+    mean = series["xl_xt_w1_p50_mean"]["diagnostics"]
+    summed = series["xl_xt_w1_p50"]["diagnostics"]
+    fig = plt.figure(figsize=(15.6, 6.9))
+    fig.text(.045, .914, "XL/2    /    MEAN 在 4,874 步触发停训保护", fontsize=22, weight="bold", color=ink)
+    fig.text(.955, .92, "全程 XT    ·    LR 3e-6    ·    λ=0.1    ·    P=50%", ha="right", fontsize=13, color=ink)
+    fig.text(.045, .838, "两组都从 200 轮发布权重起训。左图每 10 步取点，右图放大 MEAN 最后 5 步。虚线为联合保护阈值 15。", fontsize=12, color=muted)
+    ax = axes(fig, .066, .24, .415, .48, "裁剪前梯度范数    /    相同训练步数")
+    for rec, c, label in [(summed, colors[0], "SUM"), (mean, colors[2], "MEAN")]:
+        seq = rec["aligned"]
+        ax.plot([r["step"] for r in seq], [r["grad_norm"] for r in seq], color=c, label=label, lw=2, marker="o", ms=3)
+    ax.axhline(15, ls="--", color=muted, lw=1.3)
+    ax.set_xticks([4200,4300,4400,4500,4600,4700,4800,4870])
+    ax.set_xlim(4185,4885)
+    ax.set_ylim(0,39)
+    ax.legend(frameon=False, ncol=2, loc="upper left", fontsize=12)
+    ax = axes(fig, .534, .24, .415, .48, "MEAN 停止前    /    阴影标出两项同时达标的 4 步")
+    rows = mean["last_five"]
+    x = [r["step"] for r in rows]
+    for r in rows:
+        if min(r["grad_norm"], r["jvp_norm"]) >= 15:
+            ax.axvspan(r["step"]-.42, r["step"]+.42, color="#FCEEE3", zorder=-1)
+    ax.axhline(15, ls="--", color=muted, lw=1.3)
+    for k,c,m,label in [("grad_norm",colors[2],"o","裁剪前梯度范数"),("jvp_norm",colors[1],"s","JVP 范数")]:
+        y = [r[k] for r in rows]
+        ax.plot(x,y,color=c,marker=m,ms=7,lw=2,label=label)
+        ax.text(x[-1]+.1,y[-1],f"{y[-1]:.2f}",color=c,weight="bold",va="center",fontsize=11)
+    ax.set_xticks(x)
+    ax.set_xlim(4869.55,4874.67)
+    ax.set_ylim(0,81)
+    ax.legend(frameon=False, ncol=2, loc="upper left", fontsize=11)
+    fig.text(.045,.11,"同一训练种子下，MEAN 在首次 6K 评测前停止。SUM 完成 6K 评测，但两组没有可配对的 FID。", color=ink, fontsize=12)
+    fig.savefig(root/"xl-mean-4874.png", dpi=150)
+    plt.close(fig)
+
+
 if __name__ == "__main__":
+    plot_xl_mean_stop()
     plot_sum_followup("l", "l_xt_w3_p50", 12000, "l-p50-12k.png")
     plot_sum_followup("xl", "xl_xt_w1_p50", 18000, "xl-p50-18k.png")
     plot_l_failure()
