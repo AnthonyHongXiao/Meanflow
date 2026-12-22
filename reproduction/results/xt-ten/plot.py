@@ -193,9 +193,45 @@ def plot_xl_pair():
         ax.scatter(0,b,s=62,c=ink,edgecolor="white",zorder=5)
     fig.text(.076,.098,"两步中间点 h   /   发布权重为 0.25。P=0 从 0.20 改为 0.25，P=50% 从 0.155860 改为 0.224009。",
              color=muted,fontsize=11)
-    fig.text(.076,.043,"虚线水平基准为发布权重的 FID。横轴是累计后训练步数，两个面板的纵轴范围不同。λ=0.3 两组尚无 12K 结果。",
+    fig.text(.076,.043,"虚线水平基准为发布权重的 FID。横轴是累计后训练步数，两个面板的纵轴范围不同。本图单列 λ=0.1 的两条轨迹。",
              color=muted,fontsize=11)
     fig.savefig(root/"xl-w1-12k.png",dpi=150)
+    plt.close(fig)
+
+
+
+def plot_xl_all():
+    fig = canvas("XL/2    /    12K 时四组一步均回升，两步仍优于起点",
+                 "ZhuYu 200 轮    ·    全程 XT    ·    LR 3e-6    ·    训练 seed 137    ·    Geometric Rollout 逐权重选路", 50176, 7.8)
+    for i in range(4):
+        xs = .068+.225*i
+        fig.add_artist(Line2D([xs,xs+.031],[.823,.823],transform=fig.transFigure,lw=2.3,
+                              ls=styles[i],color=colors[i],marker=marks[i],markevery=[1],ms=7))
+        fig.text(xs+.044,.823,names[i],fontsize=12,color=colors[i],va="center",weight="bold")
+    for k,title in enumerate(["一步   /   1 → 0", "两步   /   1 → h → 0"],1):
+        ax=axes(fig,.075+.465*(k-1),.258,.415,.455,title)
+        b=data["base"]["xl"][k-1]
+        ax.set_xlim(-.65,16.25)
+        ax.set_ylim((3.215,4.17) if k==1 else (3.239,3.405))
+        ax.set_xticks([0,6,12],["发布权重","6K","12K"])
+        ax.axhline(b,color="#93A3B2",ls=":",lw=1.6)
+        ax.annotate(f"{b:.4f}",(0,b),xytext=(-5,13),textcoords="offset points",
+                    color=ink,fontsize=11,weight="bold")
+        for i,s in enumerate(("w1_p0","w1_p50","w3_p0","w3_p50")):
+            m={r["step"]:r["selected"] for r in series["xl_xt_"+s]["eval"] if r["nfe"]==k}
+            vals=[b,m[6000]["fid"],m[12000]["fid"]]
+            line(ax,[0,6,12],vals,i)
+            dest=vals[-1] if k==1 else [3.337,3.320,3.303,3.2602][i]
+            ax.plot([12.2,12.85],[vals[-1],dest],color=colors[i],lw=1)
+            ax.text(13,dest,f"{vals[-1]:.4f}",fontsize=12,color=colors[i],va="center",weight="bold")
+            if k==2:
+                x0=.068+.225*i
+                fig.text(x0,.106,f'{m[6000]["grid"][1]:g}  →  {m[12000]["grid"][1]:g}',
+                         color=colors[i],weight="bold",fontsize=12)
+        ax.scatter(0,b,s=64,c=ink,edgecolor="white",zorder=5)
+    fig.text(.068,.159,"两步中间点 h 的变化    /    6K → 12K，颜色与上方图例对应。发布权重 h = 0.25。",fontsize=11,color=ink)
+    fig.text(.068,.044,"横轴为累计后训练步数。水平点线标出发布起点。绿线在 15,967 步触发保护，停点未测 FID。",fontsize=11,color=muted)
+    fig.savefig(root/"xl-12k.png",dpi=150)
     plt.close(fig)
 
 
@@ -302,6 +338,7 @@ if __name__ == "__main__":
     plot_l_stop()
     plot_l_detail()
     plot_xl_pair()
+    plot_xl_all()
     plot_size("xl")
     plot_size("l")
     plot_b()
