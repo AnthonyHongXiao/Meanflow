@@ -79,7 +79,14 @@ def plot_size(size):
             line(ax,[0,6],[b,v],i)
             label = f"{v:.4f}" + (f"    h={h:g}" if k==2 else "")
             adjust = (.0015 if i==3 else -.0015 if i==0 else 0) if xl and k==2 else 0
-            ax.text(6.35,v+adjust,label,va="center",fontsize=11,color=colors[i],weight="bold")
+            if xl:
+                ax.text(6.35,v+adjust,label,va="center",fontsize=11,color=colors[i],weight="bold")
+            else:
+                # Spread terminal labels only. Markers stay at their measured FID.
+                target = ([4.001, 4.039, 3.961, 3.981] if k==1 else
+                          [3.995, 4.035, 3.918, 3.956])[i]
+                ax.plot([6.1,6.8],[v,target],color=colors[i],lw=1.1,alpha=.8)
+                ax.text(6.95,target,label,va="center",fontsize=11,color=colors[i],weight="bold")
         ax.scatter(0,b,s=62,c=ink,edgecolor="white",zorder=5)
     fig.text(.045,.482,"训练指标    /    每 1K 步的中位数",color=ink,weight="bold",fontsize=15)
     fig.text(.953,.482,"横轴为累计后训练步数，曲线截止于各组最后一个完整窗口",ha="right",color=muted,fontsize=11)
@@ -141,7 +148,8 @@ def plot_b():
         ax=axes(fig,.079+.307*j,.149,.255,.18,title)
         m=b["metrics"]
         line(ax,[v["end_step"]/1000 for v in m],[v[key] for v in m],0,True)
-        ax.set_xticks([110,114,118,122],["110K","114K","118K","122K"])
+        ticks = list(range(110, m[-1]["end_step"]//1000+1, 4))
+        ax.set_xticks(ticks, [f"{v}K" for v in ticks])
         ax.yaxis.set_major_locator(MaxNLocator(4))
         ax.margins(y=.17)
     fig.text(.045,.046,"横轴为累计后训练步数。两步先用 seed 19、每条路径 8,192 张选出 h，再用 seed 0 评测。固定 B 独立报告。",
@@ -189,7 +197,37 @@ def plot_xl_pair():
     plt.close(fig)
 
 
+def plot_l_detail():
+    arm = series["l_xt_w1_p0"]
+    diag = arm["diagnostics"]
+    peak = diag["peak_grad_norm"]
+    m = diag["regular_steps"]
+    fig = plt.figure(figsize=(15.6,6.35))
+    fig.text(.044,.905,"L/2    /    6K 评测后的梯度变化",fontsize=22,weight="bold",color=ink)
+    fig.text(.955,.91,"XT    ·    LR 1e-5    ·    λ=0.1    ·    P=0",fontsize=13,ha="right",color=ink)
+    fig.text(.046,.837,"每 10 步取一次训练记录，红点另标异常日志中的最高值。竖虚线是完成 6K 训练的位置。",color=muted,fontsize=12)
+    for j,(key,title) in enumerate([("grad_norm","裁剪前梯度范数"),("jvp_norm","JVP 范数"),
+                                    ("raw_mse_nondiag","非对角 MSE  ·  对数坐标")]):
+        ax = axes(fig,.067+.309*j,.225,.262,.498,title)
+        if j==2:
+            ax.set_yscale("log")
+        ax.axvline(6000,color="#96A2AF",ls="--",lw=1.6)
+        ax.plot([v["step"] for v in m],[v[key] for v in m],lw=2,color=colors[0],marker="o",ms=3.3)
+        ax.set_xticks([5800,5900,6000,6100,6200,6300])
+        ax.margins(x=.03,y=.12)
+        if j==0:
+            ax.scatter(peak["step"],peak[key],s=57,color="#BA3424",zorder=6)
+            ax.annotate(f'{peak["step"]} 步    {peak[key]:.2f}',(peak["step"],peak[key]),
+                        xytext=(-15,-3),textcoords="offset points",ha="right",color="#BA3424",
+                        weight="bold",fontsize=12)
+    fig.text(.046,.09,"横轴为累计后训练步数。此处只展示训练量，6K 之后尚无正式 FID，不能由误差缩小推断生成质量提高。",
+             color=muted,fontsize=12)
+    fig.savefig(root/"l-6k-grad.png",dpi=150)
+    plt.close(fig)
+
+
 if __name__ == "__main__":
+    plot_l_detail()
     plot_xl_pair()
     plot_size("xl")
     plot_size("l")
