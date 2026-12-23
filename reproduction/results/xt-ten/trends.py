@@ -92,6 +92,56 @@ def draw_imf(size):
     fig.savefig(root / f"{size}-imf.png", dpi=156)
     plt.close(fig)
 
+def draw_b():
+    b = arms["b_imf_xt_w1_p50"]
+    fig = plt.figure(figsize=(15.4, 9.35))
+    label(fig, .034, .94, "B/2     |     iMF 与原 MeanFlow 的同预算对照", 20, bold=True)
+    label(fig, .035, .875, "ZhuYu 240 轮起点    /    XT    /    LR 3e-6    /    λ 0.1    /    P=50%    /    评测 seed 0    /    每档 50,000 张", 12, gray)
+    label(fig, .965, .94, "两组均使用 Bellman     ·     FID 越低越好", 12, gray, align="right")
+    for j in range(2):
+        left = [.039,.531][j]
+        label(fig, left, .795, ["一步    /    1 → 0", "两步    /    1 → h → 0"][j], 13.3, bold=True)
+        ax = fig.add_axes([left+.049,.504,.235,.24])
+        axis(ax)
+        x = [e["step"]//1000 for e in b["eval"] if e["nfe"] == j+1]
+        for i, (key, title) in enumerate([("selected","iMF · 搜路"),("fixed_B","iMF · 固定"),("control","原 MF · 固定")]):
+            if j == 0 and i == 1:
+                continue
+            entries = [e for e in (b["fixed_control"] if i == 2 else b["eval"]) if e["nfe"] == j+1]
+            values = [e if i == 2 else e[key] for e in entries]
+            assert x == [e["step"]//1000 for e in entries]
+            y = [e["fid"] for e in values]
+            style = opts(i)
+            if i == 1:
+                style.update(mfc="none", mec=colors[i], mew=1.2, ms=10)
+            ax.plot(x,y,**style)
+            if not j:
+                title = "iMF" if not i else "原 MF"
+            p = (.5*i if j == 0 else i)
+            msg = title + (f' · {values[-1]["grid"][1]:g}' if j else "")
+            label(fig, left+.305, .725-.088*p, msg, 10.8, colors[i])
+            label(fig, left+.305, .693-.088*p, f"{y[-1]:.6f}", 12, colors[i], True)
+        ax.set_xlim(min(x)-3,max(x)+3)
+        ax.set_xticks(x,[str(k)+"K" for k in x])
+        ax.yaxis.set_major_formatter(FormatStrFormatter("%.3f"))
+        ax.margins(y=.22)
+    for m,(key,title,fac) in enumerate([("grad_norm","裁剪前梯度范数",1),("jvp_norm","JVP 范数",1),
+                                        ("raw_mse_nondiag","非对角 MSE",1),("weighted_bellman_loss","加权 Bellman 损失  × 10⁵",1e5)]):
+        left = .061+.242*m
+        ax = fig.add_axes([left,.15,.182,.208])
+        label(fig,left,.408,title,12.5,bold=True)
+        axis(ax)
+        x = [u["step"]//1000 for u in b["metrics"]]
+        ax.plot(x,[u[key]*fac for u in b["metrics"]],**opts(0))
+        ticks = x[::max(1,(len(x)+5)//6)]
+        ax.set_xticks(ticks,[str(z)+"K" for z in ticks])
+        ax.margins(x=.07,y=.16)
+    label(fig,.036,.074,"上排比较同一步数的固定路径。两步另列 iMF 独立搜路结果，右侧标注最近一次完整评测。",11.5,gray)
+    label(fig,.036,.032,"下排仅展示 iMF 每千步的训练中位数。每 10 步记录一次，前 750 步关闭辅助项。",11.0,gray)
+    label(fig,.97,.032,asof,10.5,gray,align="right")
+    fig.savefig(root/"b-imf.png",dpi=156)
+    plt.close(fig)
+
 def draw_cifar(nfe):
     series = data["cifar"]
     start = data["cifar_source"][nfe-1]["fid"]
@@ -146,6 +196,7 @@ def draw_cifar(nfe):
     plt.close(fig)
 
 if __name__ == "__main__":
+    draw_b()
     for size in ("l", "xl"):
         draw_imf(size)
     for nfe in (1, 2):
