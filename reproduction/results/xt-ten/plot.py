@@ -113,7 +113,12 @@ def plot_size(size):
 
 
 def plot_b():
-    b = series["b_xt_p0_to280"]
+    b = dict(series["b_xt_p0_to280"])
+    recent = json.loads((root / "current.json").read_bytes())["arms"]["b_xt_p0_to280"]
+    last = max(t["step"] for t in b["eval"])
+    b["eval"] = b["eval"] + [t for t in recent["eval"] if t["step"] > last]
+    end = max(t["step"] for t in b["eval"])
+    b["metrics"] = [dict(t, end_step=t["step"]) for t in recent["metrics"] if t["step"] <= end]
     geo = root.parent / "B2-144K" / "geometric"
     rows = {}
     for f in ["confirmed.json","rollout-108k.json"]:
@@ -150,7 +155,7 @@ def plot_b():
         ax=axes(fig,.079+.307*j,.149,.255,.18,title)
         m=b["metrics"]
         line(ax,[v["end_step"]/1000 for v in m],[v[key] for v in m],0,True)
-        ticks = list(range(110, m[-1]["end_step"]//1000+1, 4))
+        ticks = list(range(110, m[-1]["end_step"]//1000+1, 6))
         ax.set_xticks(ticks, [f"{v}K" for v in ticks])
         ax.yaxis.set_major_locator(MaxNLocator(4))
         ax.margins(y=.17)
