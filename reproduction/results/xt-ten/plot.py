@@ -519,7 +519,87 @@ def plot_xl_20709():
     plt.close(fig)
 
 
+def plot_cifar_first():
+    records = data["cifar"]
+    base = [v["fid"] for v in records["official"]["selected"]]
+    rows = [(lr, w, p, records[f"xt_lr{lr}_w{w}_p{p}"])
+            for lr in ("3e-6", "1e-5") for w in (1, 3) for p in (0, 50)]
+    fig, axes = plt.subplots(1, 2, figsize=(13.4, 6.6))
+    fig.subplots_adjust(left=.228, right=.969, top=.736, bottom=.177, wspace=.135)
+    fig.text(.034, .914, "CIFAR-10    |    首轮八组 XT 的两档 FID 均略低于起点",
+             color=ink, weight="bold", fontsize=19)
+    fig.text(.035, .847, "Gsunshine SongUNet    ·    781 步    ·    训练 seed 11    ·    评测 seed 67    ·    每点 50,000 张",
+             color=muted, fontsize=12)
+    fig.text(.035, .757, "峰值 LR       λ        P(r=t)", color=ink, fontsize=12, weight="bold")
+    for i, ax in enumerate(axes):
+        ax.set_title(f"NFE = {i+1}       官方起点 {base[i]:.6f}", loc="left", pad=10,
+                     weight="bold", color=ink, fontsize=13)
+        ax.set_xlim(-.00535, .00195)
+        ax.set_ylim(7.65, -.65)
+        ax.set_yticks([])
+        ax.set_xticks([-.005, -.004, -.003, -.002, -.001, 0], ["−5", "−4", "−3", "−2", "−1", "0"])
+        ax.tick_params(length=0, colors=muted, pad=7)
+        ax.spines["bottom"].set_color(rule)
+        ax.grid(axis="x", color=rule, lw=.8)
+        ax.axvline(0, color=muted, lw=1.1)
+        for y in [1.5, 3.5, 5.5]:
+            ax.axhline(y, color=rule, lw=1.2 if y == 3.5 else .6)
+        for j, (lr, w, p, rec) in enumerate(rows):
+            assert rec["epoch"] == 1 and rec["step"] == 781
+            val = rec["selected"][i]["fid"]
+            col = "#116A63" if p == 0 else "#3157AC"
+            if i == 0:
+                for x, label in [(-.49, lr), (-.277, f"0.{w}"), (-.137, f"{p}%")]:
+                    ax.text(x, j, label, color=col, transform=ax.get_yaxis_transform(),
+                            ha="left", va="center", fontsize=11.5)
+            ax.hlines(j, val-base[i], 0, color=col, lw=2.5, alpha=.48)
+            ax.scatter(val-base[i], j, marker="s" if p else "o", s=64, color=col, zorder=3)
+            ax.text(.00023, j, f"{val:.6f}", color=col, va="center", fontsize=11.5)
+    fig.text(.035, .052, "横轴为相对官方的 FID 差值（× 0.001），越靠左越好。右侧数字是实测 FID。两步为每份权重单独选路。", color=muted, fontsize=11.5)
+    fig.savefig(root/"cifar-epoch1.png", dpi=160)
+    plt.close(fig)
+
+
+def plot_xl_24k():
+    import csv
+    p = root / "xl-w1-p50-24k"
+    with p.with_suffix(".csv").open(encoding="utf8") as f:
+        data = [(int(r["step"])/1000, float(r["nfe1"]), float(r["nfe2"]) if r["nfe2"] else None)
+                for r in csv.DictReader(f)]
+    assert data[-1][2] is None and data[-1][0] == 24
+    fig=plt.figure(figsize=(12,5.6),facecolor='white')
+    a,b=fig.subplots(1,2,gridspec_kw={'width_ratios':[1.55,1]})
+    fig.subplots_adjust(left=.075,right=.966,top=.74,bottom=.22,wspace=.24)
+    blue='#174DAB';green='#087869';red='#BC3824';dark='#152E45'
+    fig.text(.035,.91,'XL/2   原 MeanFlow + XT Bellman',color=dark,fontsize=19,weight='bold')
+    fig.text(.035,.846,'ZhuYu 200 轮起训     LR = 3e−6     λ = 0.1     P(r=t) = 50%     FID 越低越好',color='#44596F')
+    for ax in [a,b]:
+     ax.spines[['top','right','left']].set_visible(False);ax.spines['bottom'].set_color('#A2B0BA')
+     ax.grid(axis='y',color='#DFE7EE',lw=.9);ax.set_axisbelow(True)
+     ax.tick_params(colors='#425A6B',length=0,pad=7)
+     ax.set_title('0–18K    已测齐两档 FID' if ax==a else '0–24K    一步 FID 全程',loc='left',color=dark,pad=10,weight='bold',fontsize=12)
+     ax.set_xticks([0,6,12,18]+([24] if ax==b else []),['官方','6K','12K','18K']+(['24K'] if ax==b else []))
+     ax.set_xlim(-1.85,20 if ax==a else 26.8)
+    a.set_ylim(3.245,3.96);b.set_ylim(0,50)
+    for j,c,label,m in [(1,blue,'NFE = 1','o'),(2,green,'NFE = 2','s')]:
+     x=[d[0] for d in data[:-1]];y=[d[j] for d in data[:-1]]
+     a.plot(x,y,lw=2.4,marker=m,color=c,mec='white',ms=8,label=label)
+     for i,(xx,yy) in enumerate(zip(x,y)):
+      a.annotate('%.4f'%yy,(xx,yy),xytext=(-10 if xx==12 and j==1 else 0,11 if j==1 else -19),textcoords='offset points',color=c,weight='bold',fontsize=10,ha='center')
+    a.legend(frameon=False,loc='upper left',ncol=2)
+    b.plot([d[0] for d in data],[d[1] for d in data],lw=2.3,marker='o',ms=7,color=blue,mec='white')
+    b.scatter([24],[data[-1][1]],c=red,s=90,zorder=5)
+    b.text(22.4,data[-1][1],f'{data[-1][1]:.4f}',ha='right',va='center',color=red,fontsize=15,weight='bold')
+    b.text(.4,30,'24K 触发保护停止',color=red,weight='bold');b.text(.4,25,'两步 FID 缺测',color=dark)
+    fig.text(.035,.080,'每点 50,176 张，seed 0。两步用 Geometric Rollout 单独选点。两图纵轴刻度不同。',color='#44596F',fontsize=10)
+    fig.savefig(p.with_suffix('.png'),dpi=175)
+    fig.savefig('training-monitor/check-xl24.png',dpi=82)
+    plt.close(fig)
+
+
 if __name__ == "__main__":
+    plot_cifar_first()
+    plot_xl_24k()
     plot_xl_20709()
     plot_xl_mean_stop()
     plot_sum_followup("l", "l_xt_w3_p50", 12000, "l-p50-12k.png")
