@@ -1,0 +1,152 @@
+"""Replot the verified post-training assessments from current.json."""
+import json
+from pathlib import Path
+import matplotlib as mpl
+mpl.use("Agg")
+import matplotlib.pyplot as plt
+from matplotlib import font_manager as fm
+from matplotlib.lines import Line2D
+from matplotlib.ticker import MaxNLocator, FormatStrFormatter
+
+root = Path(__file__).resolve().parent
+data = json.loads((root / "current.json").read_bytes())
+arms = data["arms"]
+font_names = {x.name for x in fm.fontManager.ttflist}
+font = next(x for x in ["Microsoft YaHei", "Noto Sans CJK SC", "PingFang SC", "SimHei"] if x in font_names)
+mpl.rcParams.update({"font.family": font, "font.size": 11, "axes.unicode_minus": False,
+                     "axes.spines.top": False, "axes.spines.right": False,
+                     "axes.spines.left": False, "axes.spines.bottom": False})
+navy, gray, rule = "#152E45", "#52697A", "#DBE5ED"
+colors = ["#066957", "#2752B3", "#AF421F"]
+markers = ["o", "s", "^"]
+styles = ["-", "--", "-."]
+names = ["XT  P=50%", "VT  P=50%", "XT  P=0"]
+asof = data["as_of_utc"][:16].replace("T", " ") + " UTC"
+
+def label(fig, x, y, msg, sz=11, color=navy, bold=False, align="left"):
+    fig.text(x, y, msg, color=color, fontsize=sz, va="center", ha=align,
+             weight="bold" if bold else "normal")
+
+def axis(ax):
+    ax.tick_params(length=0, pad=6, colors=gray, labelsize=10.5)
+    ax.grid(axis="y", color=rule, lw=.85)
+    ax.set_axisbelow(True)
+    ax.yaxis.set_major_locator(MaxNLocator(4))
+
+def opts(i):
+    return dict(color=colors[i], marker=markers[i], ls=styles[i], ms=8 if i == 0 else 6,
+                lw=2.5 if i == 0 else 2, mec="white", mew=.6)
+
+def draw_imf(size):
+    xl = size == "xl"
+    sub = [arms[size + "_imf_" + s] for s in ["xt_w1_p50", "vt_w1_p50", "xt_w1_p0"][:3 if xl else 2]]
+    base = data["source"][size]
+    fig = plt.figure(figsize=(15.4, 9.35))
+    label(fig, .034, .939, size.upper() + "/2     |     iMF + Bellman 的两档 FID 与训练指标", 20, bold=True)
+    label(fig, .035, .878, f"ZhuYu {200 if xl else 140} 轮起点    /    LR 3e-6    /    λ 0.1    /    评测 seed 0    /    每点 50,176 张    /    FID 越低越好", 12, gray)
+    fig.legend(handles=[Line2D([], [], label=names[i], **opts(i)) for i in range(len(sub))],
+               loc="upper right", bbox_to_anchor=(.98, .966), frameon=False, ncol=len(sub), fontsize=11.3)
+    for j in range(2):
+        left = [.071, .565][j]
+        ax = fig.add_axes([left, .51, .322, .271])
+        axis(ax)
+        name = "一步    1 → 0" if j == 0 else "两步    1 → h → 0，逐权重选择 h"
+        label(fig, left, .81, name, 13.2, bold=True)
+        ax.axhline(base[j], ls=":", lw=1.35, color=gray)
+        ax.yaxis.set_major_formatter(FormatStrFormatter("%.3f"))
+        high = max(p["step"] for a in sub for p in a["eval"]) // 1000
+        ticks = list(range(0, high + 1, 3))
+        ax.set_xticks(ticks, ["发布起点"] + [f"{z}K" for z in ticks[1:]])
+        ax.set_xlim(-.04*high, high*1.04)
+        ax.margins(y=.175)
+        for i, a in enumerate(sub):
+            e = [p for p in a["eval"] if p["nfe"] == j+1]
+            if not e:
+                continue
+            x = [0] + [v["step"] / 1000 for v in e]
+            y = [base[j]] + [v["selected"]["fid"] for v in e]
+            ax.plot(x, y, **opts(i))
+            label(fig, left+.341, .657-.074*i, names[i], 10.2, colors[i])
+            label(fig, left+.341, .629-.074*i, f"{y[-1]:.6f}", 11.5, colors[i], True)
+        ax.scatter([0], [base[j]], color=navy, s=56, zorder=9, edgecolors="white")
+        label(fig, left+.341, .733, "发布起点", 10.2, gray)
+        label(fig, left+.341, .704, f"{base[j]:.6f}", 11.5, navy, True)
+    for m, (key, title) in enumerate([("grad_norm", "裁剪前梯度范数"), ("jvp_norm", "JVP 范数"),
+                                     ("raw_mse_nondiag", "非对角 MSE"), ("weighted_bellman_loss", "加权 Bellman 损失  × 10⁴")]):
+        left = .061 + .242*m
+        ax = fig.add_axes([left, .153, .184, .216])
+        axis(ax)
+        label(fig, left, .411, title, 12.5, bold=True)
+        maxbin = 0
+        for i,a in enumerate(sub):
+            vals = a["metrics"]
+            t = [v["step"]//1000 for v in vals]
+            maxbin = max(maxbin, *t)
+            ax.plot(t, [v[key]*(10000 if m == 3 else 1) for v in vals], **opts(i))
+        ticks = list(range(1, maxbin+1, 1 if maxbin <= 6 else 2))
+        ax.set_xticks(ticks, [f"{u}K" for u in ticks])
+        ax.margins(x=.07, y=.14)
+    label(fig, .036, .072, "上排只画已完成的正式 FID。下排每点取完整 1K 步内每 10 步记录的中位数，前 750 步关闭辅助项，故首段该项的中位数为 0。", 11.5, gray)
+    label(fig, .036, .032, "训练 seed 137。两种参数化共用速度主损失，XT 与 VT 只改变两跳误差的计算空间。", 11, gray)
+    label(fig, .97, .032, asof, 10.5, gray, align="right")
+    fig.savefig(root / f"{size}-imf.png", dpi=156)
+    plt.close(fig)
+
+def draw_cifar(nfe):
+    series = data["cifar"]
+    start = data["cifar_source"][nfe-1]["fid"]
+    ids = [f"xt_lr{lr}_w{w}_p{p}" for lr in ["3e-6", "1e-5"] for w in [1, 3] for p in [0, 50]]
+    palette = ["#154FB5", "#2774B4", "#AF4A0F", "#BB6B04", "#026C58", "#0E8D88", "#81379C", "#BC5090"]
+    longest = max(len(a["epochs"]) for a in series.values())
+    common = min(len(a["epochs"]) for a in series.values())
+    epochs = sorted(set([1, common, longest]))
+    fig = plt.figure(figsize=(16, 8.4))
+    label(fig, .035, .936, f"CIFAR-10     |     NFE = {nfe}     ·     八组 XT 的逐轮 FID", 21, bold=True)
+    label(fig, .035, .868, "Gsunshine    /    训练 seed 11    /    评测 seed 67    /    50,000 张    /    " +
+          ("1 → 0" if nfe == 1 else "Geometric Rollout · 逐权重选路"), 12, gray)
+    label(fig, .964, .933, "目标 20 轮    /    越低越好", 12.5, gray, align="right")
+    label(fig, .964, .87, f"官方起点   {start:.6f}", 12.5, bold=True, align="right")
+    ax = fig.add_axes([.077, .18, .448, .60])
+    axis(ax)
+    ax.yaxis.set_major_locator(MaxNLocator(6, steps=[1, 2, 5, 10]))
+    ax.yaxis.set_major_formatter(FormatStrFormatter("%.3f"))
+    ax.axhline(start, ls=":", lw=1.15, color=gray)
+    ticks = list(range(0, longest+1, 1 if longest <= 6 else 2))
+    ax.set_xticks(ticks, ["官方"] + [f"第 {k} 轮" for k in ticks[1:]])
+    ax.set_xlim(-.04*longest, longest*1.03)
+    ax.grid(axis="x", ls=":", lw=1, color=rule)
+    ax.margins(y=.08)
+    for x,t in [(.577,"组别"),(.630,"峰值 LR"),(.671,"λ"),(.706,"P")]:
+        label(fig, x, .768, t, 11, gray, True, "center")
+    for j,ep in enumerate(epochs):
+        label(fig, .774+.094*j, .768, f"第 {ep} 轮", 11.4, gray, True, "right")
+    for i, n in enumerate(ids):
+        a=series[n]
+        ep=a["epochs"]
+        x = [0]+[u["epoch"] for u in ep]
+        y = [start]+[u["selected"][nfe-1]["fid"] for u in ep]
+        color = palette[i]
+        style = dict(color=color, ls=(i%4*1.6, (3.3, 2.15)) if i%2 else "-", lw=2.4 if i<4 else 1.85,
+                     marker=["o","s","D","^"][i//2], ms=7.5 if i<4 else 6.2,
+                     mec=color, mfc="white" if i%2 else color, mew=1.1)
+        ax.plot(x, y, markevery=list(range(1,len(x))), **style)
+        yloc=.694-.066*i
+        fig.add_artist(Line2D([.548,.562,.576],[yloc]*3,markevery=[1],transform=fig.transFigure,**style))
+        label(fig, .584, yloc, "ABCDEFGH"[i], 11.7, color, True)
+        label(fig, .63, yloc, ["3e-6","1e-5"][i//4], 11.5, align="center")
+        label(fig, .671, yloc, f"{a['spec']['weight']:.1f}", 11.5, align="center")
+        label(fig, .706, yloc, f"{a['spec']['p']:.0%}", 11.5, align="center")
+        for j,k in enumerate(epochs):
+            label(fig,.774+j*.094,yloc, f"{y[k]:.5f}" if k in x else "—", 11.1, color if k in x else gray, k==common,"right")
+    ax.scatter([0],[start],s=63,c=navy,zorder=10,edgecolors="white")
+    label(fig, .551, .151, f"八组共同测至第 {common} 轮，粗体为同轮读数。", 11, gray)
+    label(fig, .035, .067, "实线表示 P=0，虚线表示 P=50%。每轮 781 步，部分曲线接近重合。未测轮次留空。", 11.5, gray)
+    label(fig, .97, .067, asof, 10.5, gray, align="right")
+    fig.savefig(root / f"cifar-nfe{nfe}.png", dpi=150)
+    plt.close(fig)
+
+if __name__ == "__main__":
+    for size in ("l", "xl"):
+        draw_imf(size)
+    for nfe in (1, 2):
+        draw_cifar(nfe)
