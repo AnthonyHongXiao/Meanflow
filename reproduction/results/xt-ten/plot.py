@@ -148,7 +148,7 @@ def plot_b():
         ax.set_xlim(min(x)-3,max(x)+3)
         ax.margins(y=.29)
         for i in sorted({vals.index(min(vals)),len(x)-1}):
-            ax.annotate(f"{vals[i]:.4f}",(x[i],vals[i]),xytext=(6,-18) if k and i==len(x)-1 else ((7,16) if i==len(x)-1 else (0,-18)),
+            ax.annotate(f"{vals[i]:.4f}",(x[i],vals[i]),xytext=(7,16) if i==len(x)-1 else (0,-18),
                         textcoords="offset points",ha="center",color=colors[0],fontsize=11,weight="bold")
     fig.text(.046,.427,"108K 之后的训练指标    /    每 1K 步的中位数",fontsize=14,weight="bold",color=ink)
     for j,(key,title) in enumerate([("bellman_loss","原始 Bellman 损失"),("grad_norm","裁剪前梯度范数"),("jvp_norm","JVP 范数")]):
