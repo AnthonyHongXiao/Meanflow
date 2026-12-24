@@ -217,9 +217,64 @@ def draw_cifar(nfe):
     fig.savefig(root / f"cifar-nfe{nfe}.png", dpi=150)
     plt.close(fig)
 
+def draw_batch(nfe):
+    """Plot only real, confirmed pairs. Each series stops at its own last epoch."""
+    idx = nfe - 1
+    start = data["cifar_source"][idx]["fid"]
+    entries = [(64, data["cifar"]["xt_lr3e-6_w1_p0"]["epochs"])]
+    entries.extend((b, data["cifar_batch"][str(b)]["epochs"]) for b in (256, 1024))
+    common = min(len(seq) for _, seq in entries)
+    palette = ["#1760B4", "#B34615", "#007D67"]
+    fig = plt.figure(figsize=(15.6, 7.6))
+    label(fig, .041, .930, f"CIFAR-10    /    有效批量与{'一步' if nfe == 1 else '两步'}生成", 21.5, bold=True)
+    label(fig, .96, .931, f"NFE = {nfe}     ·     FID 越低越好", 13.2, gray, True, "right")
+    label(fig, .042, .862, "Gsunshine    /    MF-BETA · XT    /    LR 3e-6    /    λ 0.1    /    P = 0    /    训练 seed 11    /    评测 seed 67，每档 50,000 张", 12, gray)
+    ax = fig.add_axes([.078, .228, .590, .524])
+    axis(ax)
+    ax.set_ylabel("FID", color=gray, labelpad=8)
+    ax.set_xlabel("后训练轮数", color=gray, labelpad=6)
+    ax.set_xticks(range(0, 21, 2))
+    ax.set_xlim(-.4, 20.4)
+    ax.yaxis.set_major_formatter(FormatStrFormatter("%.3f"))
+    ax.yaxis.set_major_locator(MaxNLocator(6))
+    ax.axhline(start, color="#8999A9", lw=1.4, ls=":")
+    if common < 20:
+        ax.axvspan(common, 20.4, color="#EEF3F8", zorder=-1)
+    for i, (bs, seq) in enumerate(entries):
+        steps = 50000 // bs
+        xx = [0] + [e["epoch"] for e in seq]
+        yy = [start] + [e["selected"][idx]["fid"] for e in seq]
+        assert xx == list(range(len(seq)+1)) and all(e["step"] == e["epoch"] * steps for e in seq)
+        color = palette[i]
+        style = dict(color=color, marker=["o","s","^"][i], ms=6.6, lw=2.4,
+                     ls=["-", "--", "-."][i], mfc="white" if i==1 else color,
+                     mec=color if i==1 else "white", mew=1.25 if i==1 else .65)
+        ax.plot(xx, yy, **style)
+        best = min(range(1,len(yy)),key=yy.__getitem__)
+        ax.scatter(best, yy[best], s=147, linewidth=1.55, facecolor="none", edgecolor=color, zorder=8)
+        y = .691 - i*.168
+        fig.add_artist(Line2D([.709,.729,.749], [y]*3, markevery=[1], transform=fig.transFigure, **style))
+        label(fig,.761,y,f"Batch {bs:,}",13.3,color,True)
+        label(fig,.965,y,f"每轮 {steps} 步",10.8,gray,align="right")
+        label(fig,.709,y-.048,f"最低    {yy[best]:.6f}   ·   第 {best} 轮",11.6,navy,True)
+        label(fig,.709,y-.092,f"第 {xx[-1]} 轮    {yy[-1]:.6f}   ·   {seq[-1]['step']:,} 步",10.8,gray)
+    ax.scatter([0],[start],s=48,color=navy,edgecolor="white",zorder=11)
+    ax.margins(y=.116)
+    label(fig,.711,.778,f"发布起点    {start:.6f}",12.4,navy,True)
+    suffix = f"   第 {common} 轮后仅显示已完成的评测。" if common < 20 else ""
+    label(fig,.043,.100,"空心外圈标出各组后训最低值。每组预热 250 步，实际覆盖的轮数不同。" + suffix,11.5,gray)
+    policy = ("一步统一走 1 → 0，初始噪声标准差为 1。" if nfe==1 else
+              "两步用 Geometric Rollout 分别选择中间点和噪声标准差。Batch 256 在第 19 轮更换了两项参数。")
+    label(fig,.043,.050,policy,11.3,gray)
+    label(fig,.967,.050,asof,10.5,gray,align="right")
+    fig.savefig(root / f"cifar-batch-nfe{nfe}.png", dpi=150)
+    plt.close(fig)
+
+
 if __name__ == "__main__":
     draw_b()
     for size in ("l", "xl", "snap"):
         draw_imf(size)
     for nfe in (1, 2):
         draw_cifar(nfe)
+        draw_batch(nfe)

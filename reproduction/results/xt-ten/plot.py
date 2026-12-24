@@ -141,16 +141,16 @@ def plot_b():
         if k:
             ax.plot(x,[rows[s][2] for s in x],ls="--",color="#778496",marker="s",lw=2,ms=6,label="固定 B，h=0.36")
             ax.plot(x,vals,color=colors[0],marker="o",lw=2.5,ms=7,label="Geometric Rollout")
-            ax.legend(loc="lower center",fontsize=10,frameon=False,labelcolor=muted)
+            ax.legend(loc="lower left", ncol=2, fontsize=9.5,frameon=False,labelcolor=muted)
         else:
             line(ax,x,vals,0)
         xt = x[::2] if len(x)>12 else x
-        if xt[-1] != x[-1]: xt.append(x[-1])
+        if xt[-1] != x[-1]: xt[-1] = x[-1]
         ax.set_xticks(xt,[str(u)+"K" for u in xt])
         ax.set_xlim(min(x)-3,max(x)+3)
-        ax.margins(y=.29)
+        ax.margins(y=(.53 if k else .29))
         for i in sorted({vals.index(min(vals)),len(x)-1}):
-            ax.annotate(f"{vals[i]:.4f}",(x[i],vals[i]),xytext=(7,16) if i==len(x)-1 else (0,-18),
+            ax.annotate(f"{vals[i]:.4f}",(x[i],vals[i]),xytext=(9,16) if i==len(x)-1 else (0,-18),
                         textcoords="offset points",ha="center",color=colors[0],fontsize=11,weight="bold")
     fig.text(.046,.427,"108K 之后的训练指标    /    每 1K 步的中位数",fontsize=14,weight="bold",color=ink)
     for j,(key,title) in enumerate([("bellman_loss","原始 BETA 损失"),("grad_norm","裁剪前梯度范数"),("jvp_norm","JVP 范数")]):
