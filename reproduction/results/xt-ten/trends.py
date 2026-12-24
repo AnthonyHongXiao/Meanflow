@@ -39,13 +39,17 @@ def opts(i):
 
 def draw_imf(size):
     xl, snap = size == "xl", size == "snap"
+    if xl:
+        group_colors = ["#0066C0", "#D04D14", "#078371"]
+    else:
+        group_colors = colors
     if snap:
         labels = ["XT  P=50%", "XT  P=0"]
         sub = [dict(metrics=arms[n]["metrics"],
                     eval=[dict(step=e["step"], **row) for e in data["snap"].get(n, []) for row in e["rows"]])
                for n in ("snap_xt_p50", "snap_xt_p0")]
         base = [r["selected"]["fid"] for r in data["snap"]["official"][0]["rows"]]
-        title = "Snap XL/2     |     MeanFlow + Bellman"
+        title = "Snap XL/2     |     MF-BETA"
         subtitle = "发布 EMA    /    CFG，α=0    /    LR 3e-6    /    λ 0.1    /    每点 50,000 张，种子 0 至 49,999"
         mse = ("raw_mse", "原始 MSE")
         note = "两步先用 8,192 张独立选路，起始种子 950,000。发布起点与后训权重使用相同的正式评测种子。"
@@ -53,14 +57,14 @@ def draw_imf(size):
         labels = names
         sub = [arms[size + "_imf_" + s] for s in ["xt_w1_p50", "vt_w1_p50", "xt_w1_p0"][:3 if xl else 2]]
         base = data["source"][size]
-        title = size.upper() + "/2     |     iMF + Bellman 的两档 FID 与训练指标"
+        title = size.upper() + "/2     |     iMF-BETA 的两档 FID 与训练指标"
         subtitle = f"ZhuYu {200 if xl else 140} 轮起点    /    LR 3e-6    /    λ 0.1    /    评测 seed 0    /    每点 50,176 张"
         mse = ("raw_mse_nondiag", "非对角 MSE")
         note = "训练 seed 137。两种参数化共用速度主损失，XT 与 VT 只改变两跳误差的计算空间。"
     fig = plt.figure(figsize=(15.4, 9.35))
     label(fig, .034, .939, title, 20, bold=True)
     label(fig, .035, .878, subtitle + "    /    FID 越低越好", 12, gray)
-    fig.legend(handles=[Line2D([], [], label=labels[i], **opts(i)) for i in range(len(sub))],
+    fig.legend(handles=[Line2D([], [], label=labels[i], **{**opts(i), "color": group_colors[i]}) for i in range(len(sub))],
                loc="upper right", bbox_to_anchor=(.98, .966), frameon=False, ncol=len(sub), fontsize=11.3)
     for j in range(2):
         left = [.071, .565][j]
@@ -72,6 +76,7 @@ def draw_imf(size):
         ax.yaxis.set_major_formatter(FormatStrFormatter("%.3f"))
         high = max(p["step"] for a in sub for p in a["eval"]) // 1000
         ticks = list(range(0, high + 1, (6 if snap else 3) * max(1, (high + (35 if snap else 17)) // (36 if snap else 18))))
+        if high not in ticks: ticks.append(high)
         ax.set_xticks(ticks, ["发布起点"] + [f"{z}K" for z in ticks[1:]])
         ax.set_xlim(-.04*high, high*1.04)
         ax.margins(y=.175)
@@ -81,14 +86,14 @@ def draw_imf(size):
                 continue
             x = [0] + [v["step"] / 1000 for v in e]
             y = [base[j]] + [v["selected"]["fid"] for v in e]
-            ax.plot(x, y, **opts(i))
-            label(fig, left+.341, .657-.074*i, f"{labels[i]} · {x[-1]:g}K", 9.9, colors[i])
-            label(fig, left+.341, .629-.074*i, f"{y[-1]:.6f}", 11.5, colors[i], True)
+            ax.plot(x, y, **{**opts(i), "color": group_colors[i]})
+            label(fig, left+.341, .657-.074*i, f"{labels[i]} · {x[-1]:g}K", 9.9, group_colors[i])
+            label(fig, left+.341, .629-.074*i, f"{y[-1]:.6f}", 11.5, group_colors[i], True)
         ax.scatter([0], [base[j]], color=navy, s=56, zorder=9, edgecolors="white")
         label(fig, left+.341, .733, "发布起点", 10.2, gray)
         label(fig, left+.341, .704, f"{base[j]:.6f}", 11.5, navy, True)
     for m, (key, title) in enumerate([("grad_norm", "裁剪前梯度范数"), ("jvp_norm", "JVP 范数"),
-                                     mse, ("weighted_bellman_loss", "加权 Bellman 损失  × 10⁴")]):
+                                     mse, ("weighted_bellman_loss", "加权 BETA 损失  × 10⁴")]):
         left = .061 + .242*m
         ax = fig.add_axes([left, .153, .184, .216])
         axis(ax)
@@ -98,7 +103,7 @@ def draw_imf(size):
             vals = a["metrics"]
             t = [v["step"]//1000 for v in vals]
             maxbin = max(maxbin, *t)
-            ax.plot(t, [v[key]*(10000 if m == 3 else 1) for v in vals], **opts(i))
+            ax.plot(t, [v[key]*(10000 if m == 3 else 1) for v in vals], **{**opts(i), "color": group_colors[i]})
         ticks = list(range(1, maxbin+1, max(1, (maxbin+5)//6)))
         ax.set_xticks(ticks, [f"{u}K" for u in ticks])
         ax.margins(x=.07, y=.14)
@@ -113,7 +118,7 @@ def draw_b():
     fig = plt.figure(figsize=(15.4, 9.35))
     label(fig, .034, .94, "B/2     |     iMF 与原 MeanFlow 的同预算对照", 20, bold=True)
     label(fig, .035, .875, "ZhuYu 240 轮起点    /    XT    /    LR 3e-6    /    λ 0.1    /    P=50%    /    评测 seed 0    /    每档 50,000 张", 12, gray)
-    label(fig, .965, .94, "两组均使用 Bellman     ·     FID 越低越好", 12, gray, align="right")
+    label(fig, .965, .94, "两组均使用 BETA     ·     FID 越低越好", 12, gray, align="right")
     for j in range(2):
         left = [.039,.531][j]
         label(fig, left, .795, ["一步    /    1 → 0", "两步    /    1 → h → 0"][j], 13.3, bold=True)
@@ -142,7 +147,7 @@ def draw_b():
         ax.yaxis.set_major_formatter(FormatStrFormatter("%.3f"))
         ax.margins(y=.22)
     for m,(key,title,fac) in enumerate([("grad_norm","裁剪前梯度范数",1),("jvp_norm","JVP 范数",1),
-                                        ("raw_mse_nondiag","非对角 MSE",1),("weighted_bellman_loss","加权 Bellman 损失  × 10⁵",1e5)]):
+                                        ("raw_mse_nondiag","非对角 MSE",1),("weighted_bellman_loss","加权 BETA 损失  × 10⁵",1e5)]):
         left = .061+.242*m
         ax = fig.add_axes([left,.15,.182,.208])
         label(fig,left,.408,title,12.5,bold=True)
@@ -178,7 +183,8 @@ def draw_cifar(nfe):
     ax.yaxis.set_major_formatter(FormatStrFormatter("%.3f"))
     ax.axhline(start, ls=":", lw=1.15, color=gray)
     ticks = list(range(0, longest+1, 1 if longest <= 6 else 2))
-    ax.set_xticks(ticks, ["官方"] + [f"第 {k} 轮" for k in ticks[1:]])
+    ax.set_xticks(ticks, ["官方"] + [f"{k}" for k in ticks[1:]])
+    ax.set_xlabel("后训练轮数", color=gray, labelpad=5)
     ax.set_xlim(-.04*longest, longest*1.03)
     ax.grid(axis="x", ls=":", lw=1, color=rule)
     ax.margins(y=.08)

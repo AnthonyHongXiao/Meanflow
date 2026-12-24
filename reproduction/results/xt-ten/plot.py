@@ -144,18 +144,20 @@ def plot_b():
             ax.legend(loc="lower center",fontsize=10,frameon=False,labelcolor=muted)
         else:
             line(ax,x,vals,0)
-        ax.set_xticks(x,[str(u)+"K" for u in x])
+        xt = x[::2] if len(x)>12 else x
+        if xt[-1] != x[-1]: xt.append(x[-1])
+        ax.set_xticks(xt,[str(u)+"K" for u in xt])
         ax.set_xlim(min(x)-3,max(x)+3)
         ax.margins(y=.29)
         for i in sorted({vals.index(min(vals)),len(x)-1}):
             ax.annotate(f"{vals[i]:.4f}",(x[i],vals[i]),xytext=(7,16) if i==len(x)-1 else (0,-18),
                         textcoords="offset points",ha="center",color=colors[0],fontsize=11,weight="bold")
     fig.text(.046,.427,"108K 之后的训练指标    /    每 1K 步的中位数",fontsize=14,weight="bold",color=ink)
-    for j,(key,title) in enumerate([("bellman_loss","原始 Bellman 损失"),("grad_norm","裁剪前梯度范数"),("jvp_norm","JVP 范数")]):
+    for j,(key,title) in enumerate([("bellman_loss","原始 BETA 损失"),("grad_norm","裁剪前梯度范数"),("jvp_norm","JVP 范数")]):
         ax=axes(fig,.079+.307*j,.149,.255,.18,title)
         m=b["metrics"]
         line(ax,[v["end_step"]/1000 for v in m],[v[key] for v in m],0,True)
-        ticks = list(range(110, m[-1]["end_step"]//1000+1, 6))
+        ticks = list(range(110, m[-1]["end_step"]//1000+1, 10))
         ax.set_xticks(ticks, [f"{v}K" for v in ticks])
         ax.yaxis.set_major_locator(MaxNLocator(4))
         ax.margins(y=.17)
