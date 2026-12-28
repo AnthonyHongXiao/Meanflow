@@ -122,6 +122,21 @@ def main():
                                 probe_seed=d["probe_seed"],probes=d["probes"],arm=k,
                                 **{f"{metric}_{stat}":x for metric,data in vals.items() for stat,x in data.items()}))
     write("readout",out)
+    if (HERE/"xl-moments.json").exists():
+        mdata = read(HERE/"xl-moments.json")
+        assert mdata["sha256"]==records["xl-9-24-h068"]["sha256"] and mdata["h"]==.68
+        pieces = []
+        for seed in mdata["seeds"]+["pooled"]:
+            for nfe in (1,2):
+                a,b = sorted((r for r in mdata["rows"] if r["seed"]==seed and r["nfe"]==nfe),
+                             key=lambda r:r["arm"])
+                assert (a["arm"],b["arm"])==("A","B")
+                diffs = dict(arm="B-A",seed=seed,nfe=nfe,n=b["n"],
+                             **{key:b[key]-a[key] for key in ["mean","scale","shape","fid"]})
+                for r in (a,b,diffs):
+                    verify(r["fid"],r["mean"]+r["scale"]+r["shape"])
+                    pieces.append(r)
+        write("fid_moments",pieces)
     recs = []
     for row in rows(HERE.parents[1]/"je_followup"/"pilot"/"paired_fid.csv"):
         if row["checkpoint"]=="bellman_6k" and row["method"] in ("fixed_B","uniform","rollout"):
