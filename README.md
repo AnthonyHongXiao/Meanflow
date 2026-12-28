@@ -1,5 +1,7 @@
 # ARVR-SPFlow: Bellman objectives for MeanFlow
 
+[JE-SPLIT-02 · Research notes and training handoff](reproduction/je_followup/README.md) compares one- and two-step generation across B/2, L/2 and XL/2. The [execution plan](reproduction/je_followup/PLAN.md) separates pending Jacobian measurements from completed B/2 sampling pilots.
+
 This repository tracks MeanFlow and Bellman post-training on CIFAR-10 and
 ImageNet-256. The current CIFAR-10 sampler uses a fixed-budget geometric
 time-grid search. ImageNet B/2 results include the original ZhuYu checkpoint

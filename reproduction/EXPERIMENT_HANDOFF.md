@@ -1,5 +1,7 @@
 # MeanFlow / Bellman 实验交接
 
+> 续接实验请先读 [JE-SPLIT-02 的执行单](je_followup/PLAN.md) 和 [12 月训练端任务](FOLLOWUP-20261224.md)。下文保留首次搭建环境和历史实验的说明。
+
 在另一台电脑上按本文准备、运行并记录实验。先做 CIFAR‑10 消融和 ImageNet Table 2 的 uniform 对照，然后再尝试 CoTJ。本文的已测分数来自旧档案，下面的命令会生成新的结果。
 
 ## 准备
