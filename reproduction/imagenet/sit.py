@@ -151,12 +151,13 @@ class SiT(nn.Module):
         use_cfg=False,
         z_dims=[768],
         projector_dim=2048,
+        learn_sigma=False,
         **block_kwargs # fused_attn
     ):
         super().__init__()
         self.path_type = path_type
         self.in_channels = in_channels
-        self.out_channels = in_channels
+        self.out_channels = 2 * in_channels if learn_sigma else in_channels
         self.patch_size = patch_size
         self.num_heads = num_heads
         self.use_cfg = use_cfg
@@ -259,7 +260,8 @@ class SiT(nn.Module):
         x = self.final_layer(x, c)  # (N, T, patch_size ** 2 * out_channels)
         x = self.unpatchify(x)  # (N, out_channels, H, W)
 
-        return x
+        # ZhuYu XL/2 stores both velocity and variance. Transport uses velocity.
+        return x[:, :self.in_channels] if self.out_channels != self.in_channels else x
 
 
 #################################################################################

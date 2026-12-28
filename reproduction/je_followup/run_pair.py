@@ -19,7 +19,7 @@ def _make_sit(name):
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
     from imagenet.sit import SiT_models
     return SiT_models[f"SiT-{name}/2"](input_size=32, num_classes=1000, use_cfg=True,
-                                      fused_attn=False, qk_norm=False)
+                                      fused_attn=False, qk_norm=False, learn_sigma=(name == "XL"))
 
 
 def _load(path, name, device):

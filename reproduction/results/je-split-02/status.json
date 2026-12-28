@@ -2,32 +2,56 @@
   "task": "JE-SPLIT-02",
   "received_commit": "6ed08f9f1b79ce0959297580ffd70719a53773cd",
   "received_utc": "2026-12-28T04:21:15Z",
-  "updated_utc": "2026-12-28T04:22:30Z",
+  "updated_utc": "2026-12-28T04:35:05+00:00",
   "target": "ZhuYu iMF + XT Bellman, beta=0.1, P=0.5, LR=3e-6, seed 137, effective batch 256",
   "allocation": [
     0,
     3
   ],
   "existing_jobs": [
-    "L/2 P=0.5 continuation on requested pair, FID at 51000 updates. Preserve the job and its saved checkpoints.",
-    "Snap XL/2 continuation outside requested pair. No changes."
+    "L iMF 51000 paired FID complete, continuation queued during measurements.",
+    "Snap XL continuation outside requested GPU pair."
   ],
   "checkpoints": {
-    "XL": "9000 and 24000 EMA exports present, 6000 also available",
-    "L": "6000 export present, 12000 located on source host, extraction requested",
-    "B": "6000 and 24000 checkpoints located for both beta=0.1 and 0; export required"
+    "B": [
+      0,
+      6000,
+      24000
+    ],
+    "L": [
+      0,
+      6000,
+      12000,
+      24000
+    ],
+    "XL": [
+      0,
+      6000,
+      9000,
+      24000
+    ],
+    "B_beta0": [
+      6000,
+      24000
+    ]
   },
-  "missing": "No missing primary checkpoint identified. Strict model and output parity checks pending.",
+  "missing": "All requested primary, common h, release, and B beta=0 windows verified. Matched L and XL beta=0 trajectories unavailable.",
   "stages": {
-    "input_je": "preflight",
+    "input_je": "running",
     "cross_fid": "NFE-SPLIT-01 A completed, reuse paired stream, no regeneration",
     "direction": "pending",
     "readout": "pending evidence",
     "propagation": "pending",
-    "lambda_control": "B checkpoints found; L/XL full controls not verified",
+    "lambda_control": "B/2 pair queued; no full L or XL control found",
     "sampler": "pending provenance checks",
-    "new_training": "not scheduled"
+    "new_training": "not scheduled",
+    "smoke": "passed on XL and L, excluded from results"
   },
-  "next": "Verify EMA identity, native parity, tests and XL 8-sample smoke. Run frozen h and common h=0.50 with paired samples after the L job releases both GPUs.",
-  "estimate": "About 15-45 min after both GPUs become available for initial paired latent measurements. Will revise using measured timings."
+  "next": "Finish paired latent measurements, independent repeats, fixed h and B controls. Preserve L continuation.",
+  "estimate": "First estimate for the paired JE batch is 25-45 minutes from 04:34 UTC; subject to throughput.",
+  "verification": "Strict tensor EMA loads, source checks and FP32 one-hop parity with native architecture. All 13 maximum absolute errors equal zero. 41 tests passed. Pilot verification passed.",
+  "completed_files": [
+    "smoke-l.json",
+    "smoke-xl.json"
+  ]
 }
