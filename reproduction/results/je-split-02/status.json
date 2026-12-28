@@ -2,7 +2,7 @@
   "task": "JE-SPLIT-02",
   "received_commit": "6ed08f9f1b79ce0959297580ffd70719a53773cd",
   "received_utc": "2026-12-28T04:21:15Z",
-  "updated_utc": "2026-12-28T05:11:22Z",
+  "updated_utc": "2026-12-28T05:28:53Z",
   "target": "ZhuYu iMF + XT Bellman, beta=0.1, P=0.5, LR=3e-6, seed 137, effective batch 256",
   "allocation": [
     0,
@@ -43,12 +43,14 @@
     "readout": "XL completed continuous RGB and Inception JE on 32 independent samples. Integer feature parity max_abs=0.",
     "propagation": "16 & 32 step same-EMA endpoints complete.",
     "lambda_control": "B paired JE measured. No full L or XL beta=0.",
-    "sampler": "Matched B, L checks running. Corrected LMDB path type for calibration after first attempt. Requeued.",
+    "sampler": "Completed 3-seed FID-4096 for both matched historical checkpoints. Frozen training-set feature time committed in c84e2ba before independent scoring. Corrected LMDB path and verified finite differences.",
     "new_training": "not scheduled",
-    "smoke": "passed on XL and L, excluded from results"
+    "smoke": "passed on XL and L, excluded from results",
+    "spectrum": "Paired 32-sample power iteration complete on all sizes.",
+    "fid_moments": "XL/2 independent paired decomposition on two 4096-sample streams and mixed hops on the first stream in progress."
   },
-  "next": "Check development calibration, export its locked schedule, score separately, and publish the PDF.",
-  "estimate": "All noise JE pairs complete. Frozen grid and moment evaluations active.",
+  "next": "Export independent FID component results and publish the report.",
+  "estimate": "Paired image measurements expected around 05:42 UTC.",
   "verification": "Strict tensor EMA loads, source checks and FP32 one-hop parity with native architecture. All 13 maximum absolute errors equal zero. 41 tests passed. Pilot verification passed.",
   "completed_files": [
     "b-0-6-h036.json",
@@ -59,6 +61,7 @@
     "b-control-6-24-h036.json",
     "b-control-6-24-h050.json",
     "b-geometry.json",
+    "b-spectrum.json",
     "l-0-6-h025.json",
     "l-6-12-h025-repeat.json",
     "l-6-12-h025.json",
@@ -66,6 +69,7 @@
     "l-6-24-h025.json",
     "l-confirm.json",
     "l-geometry.json",
+    "l-spectrum.json",
     "smoke-l.json",
     "smoke-xl.json",
     "xl-0-9-h068.json",
@@ -75,7 +79,8 @@
     "xl-9-24-h068.json",
     "xl-confirm.json",
     "xl-geometry.json",
-    "xl-readout.json"
+    "xl-readout.json",
+    "xl-spectrum.json"
   ],
   "formal_pairs": 19
 }

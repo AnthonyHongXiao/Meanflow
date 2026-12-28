@@ -137,6 +137,32 @@ def main():
                     verify(r["fid"],r["mean"]+r["scale"]+r["shape"])
                     pieces.append(r)
         write("fid_moments",pieces)
+        if (HERE/"xl-moments-cross.json").exists():
+            mixed = read(HERE/"xl-moments-cross.json")
+            for k in ["model","steps","h","sha256","n_per_seed","batch","precision","scale","eval","reference"]:
+                assert mixed[k]==mdata[k]
+            assert mixed["seeds"]==mdata["seeds"][:1]
+            seed = mixed["seeds"][0]
+            table = {x["arm"]:x for x in mixed["rows"] if x["nfe"]==2 and x["seed"]==seed}
+            table.update({x["arm"]*2:x for x in mdata["rows"] if x["nfe"]==2 and x["seed"]==seed})
+            assert set(table)==set(("AA","AB","BA","BB"))
+            assert {r["n"] for r in table.values()}=={mixed["n_per_seed"]}
+            output = [contrasts("XL",{k:r[s] for k,r in table.items()},measure=s,h=.68,seed=seed,n=4096)
+                      for s in ("mean","scale","shape","fid")]
+            for v in ("AA","AB","BA","BB","first","second","interaction","total"):
+                verify(output[-1][v],sum(r[v] for r in output[:-1]))
+            write("moment_cross",output)
+    spectrum = []
+    for path in sorted(HERE.glob("*-spectrum.json")):
+        d = read(path)
+        assert read(HERE/path.name.replace("spectrum","geometry"))["sha256"]==d["sha256"]
+        for key,stats in d["results"].items():
+            for m in ("one","two"):
+                spectrum.append(dict(model=d["model"],h=d["h"],seed=d["seed"],probes=d["probes"],arm=key,
+                                     nfe=1 if m=="one" else 2,samples=d["samples"],
+                                     **{k+"_"+s:v for k in ("sigma","stable_rank","relative_gain","je")
+                                        for s,v in stats[m+"_"+k].items()}))
+    write("spectrum",spectrum)
     recs = []
     for row in rows(HERE.parents[1]/"je_followup"/"pilot"/"paired_fid.csv"):
         if row["checkpoint"]=="bellman_6k" and row["method"] in ("fixed_B","uniform","rollout"):
