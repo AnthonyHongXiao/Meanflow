@@ -1,0 +1,54 @@
+{
+  "B": {
+    "source": "ZhuYu B/2 6K velocity, LR 5e-7, beta 0.3",
+    "sha256": "797e174bb1427177b271817e8afdc1002b5ef48c8b60154ce4c2432ca2905d78",
+    "release": "11b0004b66f0b52b71a2631eb9a6e3d79bcde5a9fc6ed7b56b4f9dc4df63f302",
+    "test": {
+      "propagation": 0.5098395660075353
+    },
+    "reuse": "paired_fid.csv, same checkpoint, fixed_B (= rollout) and uniform"
+  },
+  "L": {
+    "source": "ZhuYu L/2 release, strain calibration used 0.18215, score all grids with native 0.18125",
+    "sha256": "3707da0abd6e747d450c4931f010e1cf58d3a38c7f15e2034c2451d8915ad828",
+    "test": {
+      "fixed": 0.2,
+      "uniform": 0.5,
+      "strain": 0.27590731436751653
+    }
+  },
+  "development": {
+    "model": "B",
+    "seed": 800126,
+    "count": 256,
+    "batch": 4,
+    "readout": "8x8 average-pooled continuous RGB, 192 features from VAE",
+    "h0": 0.5,
+    "limits": [
+      0.05,
+      0.95
+    ],
+    "damping": 0,
+    "fd_eps": [
+      0.001,
+      0.0003,
+      0.0001
+    ],
+    "fd_relative_limit": 0.12
+  },
+  "eval": {
+    "batch": 64,
+    "count": 4096,
+    "seeds": [
+      0,
+      1,
+      2
+    ],
+    "sampler": "native mean velocity",
+    "nfe": 2,
+    "scale": 0.18125,
+    "precision": "autocast BF16 SiT, fp32 sd-vae-ft-ema, tf32 allowed",
+    "metric": "inception-v3-compat 2048 ADM",
+    "seed_multiplier": 1000003
+  }
+}
