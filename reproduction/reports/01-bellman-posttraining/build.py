@@ -82,16 +82,48 @@ for v in batches:
     out.append(row)
 tex("batches",out)
 long=read("cifar_long")
-out=[]
-for n in ["1","2","4","6"]:
-    u=[r for r in long if r["nfe"]==n and r["space"]=="XT"]
-    h=next(r for r in u if r["route"]=="history")
-    geo={r["eval_seed"]:float(r["fid"]) for r in u if r["route"]=="geometric"}
-    assert len(set(q["ema_sha256"] for q in u))==1
-    out.append([n,h["epoch"],fmt(h["fid"],6),fmt(geo["67"],6),fmt(geo["2237"],6),fmt(geo["2621"],6),fmt(mean([geo["2237"],geo["2621"]]),6)])
-tex("cifar_long",out)
+rpaths=[]
+rhold=[]
+holdout_seeds=("2237","2621")
+for n in ("1","2","4","6"):
+    xt=[r for r in long if r["nfe"]==n and r["space"]=="XT"]
+    vt=[r for r in long if r["nfe"]==n and r["space"]=="VT"]
+    for arm in (xt,vt):
+        assert len({r["ema_sha256"] for r in arm})==1 and len({r["epoch"] for r in arm})==1
+    hist,geo=[next(r for r in xt if r["route"]==k and r["eval_seed"]=="67") for k in ("history","geometric")]
+    if n=="1":
+        assert all(hist[k]==geo[k] for k in ("times","sigma","fid"))
+    rpaths.append([n,hist["epoch"],hist["sigma"],geo["sigma"],fmt(hist["fid"],6),fmt(geo["fid"],6),
+                   "$"+format(float(geo["fid"])-float(hist["fid"]),"+.6f")+"$"])
+    row=[n]
+    for arm in (xt,vt):
+        held=[r for r in arm if r["route"]=="geometric" and r["eval_seed"] in holdout_seeds]
+        assert len(held)==2 and set(r["eval_seed"] for r in held)==set(holdout_seeds)
+        assert len({(r["times"],r["sigma"]) for r in held})==1
+        matched=held[0]["times"]==geo["times"] and held[0]["sigma"]==geo["sigma"]
+        assert matched == (arm is xt or n!="4")
+        values=[float(next(r["fid"] for r in held if r["eval_seed"]==s)) for s in holdout_seeds]
+        row.extend([held[0]["epoch"]]+[fmt(z,6) for z in values+[mean(values)]])
+    rhold.append(row)
+tex("cifar_sampler",rpaths)
+tex("cifar_long",rhold)
 
 im=read("imagenet")
+# Only include checkpoints in the common scoring window of both 40-epoch controllers.
+dates=list(range(114000,198001,6000))+[200160]
+paired=[]
+for mode,arm,p in [("MF","b_xt_p0_to280",0),("iMF","b_imf_xt_w1_p50",50)]:
+    checkpoints=sorted([r for r in im if r["arm"]==arm and int(r["step"])>=dates[0]],key=lambda r:int(r["step"]))
+    assert [int(r["step"]) for r in checkpoints]==dates
+    assert all(r["base"]==mode and float(r["beta"])==.1 and float(r["p"])==p/100 and
+               int(r["samples"])==50000 and float(r["lr"])==3e-6 for r in checkpoints)
+    fixed=[float(r["fixed_h036_fid2"]) for r in checkpoints]
+    chosen=[float(r["fid2"]) for r in checkpoints]
+    diffs=[y-x for x,y in zip(fixed,chosen)]
+    assert all((float(r["h"])==.36)==(d==0) for r,d in zip(checkpoints,diffs))
+    paired.append([mode,p,fmt(mean(fixed),5),fmt(mean(chosen),5),delta(mean(diffs)),
+                   sum(d<0 for d in diffs),diffs.count(0),sum(d>0 for d in diffs)])
+tex("b2_sampler",paired)
 starts={x["id"]:[float(x["fid1"]),float(x["fid2"])] for x in read("starts")}
 def series(model,base,p,beta=.1):
     vals=[r for r in im if r["model"]==model and r["base"]==base and float(r["p"])==p and float(r["beta"])==beta]
