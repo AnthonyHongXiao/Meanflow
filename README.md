@@ -1,6 +1,8 @@
 # ARVR-SPFlow: Bellman objectives for MeanFlow
 
-[JE-SPLIT-02 · Research notes and training handoff](reproduction/je_followup/README.md) compares one- and two-step generation across B/2, L/2 and XL/2. The [execution plan](reproduction/je_followup/PLAN.md) separates pending Jacobian measurements from completed B/2 sampling pilots.
+[Research report 01 (PDF, Chinese)](reproduction/reports/01-bellman-posttraining/report.pdf) · [TeX, plots, tables and scores](reproduction/reports/01-bellman-posttraining/) · [JE-SPLIT-02 measurements](reproduction/results/je-split-02/)
+
+The report compares Bellman post-training on CIFAR-10 and ImageNet-256. It tests why one-step and two-step FID move in opposite directions on L/2 and XL/2. See the [research notes](reproduction/je_followup/README.md) and [original protocol](reproduction/je_followup/PLAN.md) for the hypotheses.
 
 This repository tracks MeanFlow and Bellman post-training on CIFAR-10 and
 ImageNet-256. The current CIFAR-10 sampler uses a fixed-budget geometric

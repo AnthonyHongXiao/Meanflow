@@ -1,5 +1,7 @@
 # MeanFlow 与 BETA 后训练实验汇总
 
+[研究报告 01 · 正式 PDF](../reports/01-bellman-posttraining/report.pdf) · [TeX 与图表数据](../reports/01-bellman-posttraining/) · [JE 配对诊断与结果](je-split-02/)
+
 [会议摘要](#overview) · [B/2 iMF 24K](#imf-b) · [B/2 192K](#b2-120) · [L/2 iMF 33K](#imf-l) · [XL/2 iMF 39K](#imf-xl) · [有效批量对照](#cifar-batch) · [固定路径复核](#fixed-hop) · [绿线异常排查](#green-diagnosis) · [CIFAR‑10 八组曲线](#cifar-grid) · [Snap XL/2 12K](#snap-xl) · [新增 iMF 与 Snap](#new-runs) · [XL/2 的 24K 停点](#xl-24k-stop) · [XL/2 在 20,709 步停止](#xl-20709) · [XL/2 的 MEAN 停训](#xl-mean-stop) · [两档联合选组](#candidates) · [XL/2 至 18K](#xl-p50-18k) · [XL/2 四组 12K](#xl-xt12) · [L/2 至 12K](#l-p50-12k) · [L/2 四组 6K](#l-xt6) · [历史独立起训曲线](#direct) · [B/2 进度](#b2) · [XL/2 进度](#xl2) · [L/2 进度](#l2) · [采样器与完整路径](#grids) · [损失推导](#method) · [SUM 与 MEAN 对照](#loss-scale) · [CIFAR‑10](#cifar10) · [固定路径数据](imagenet-curves/fid.csv)
 
 历史图表按各节注明的截止时间阅读。新实验看 NFE 1、2，即一步和两步生成的 FID，越低越好。K 表示从发布权重开始计数的千次优化器更新。进度表中的训练步数可能领先于正式评测。

@@ -1,0 +1,50 @@
+{
+  "model": "XL",
+  "cross": true,
+  "steps": [
+    9000,
+    24000
+  ],
+  "h": 0.68,
+  "sha256": {
+    "A": "e8d011bd663c4bc9c730b90fba1dd2af6713465cc53ad3a108349adc88bdadba",
+    "B": "04a6cfa7704ba3762f803b3b75cb2a6b3a1f6729b4ddbdccdee3db02747d365a"
+  },
+  "seeds": [
+    800127
+  ],
+  "n_per_seed": 4096,
+  "batch": 64,
+  "precision": "FP32 TF32 disabled",
+  "scale": 0.18125,
+  "eval": "inception-v3-compat 2048 ADM, uint8",
+  "reference": "374aa549982adbfd595eaecc8a014eea6566156f8b227fc2d9052c0482bb4a2f",
+  "rows": [
+    {
+      "arm": "AB",
+      "seed": 800127,
+      "nfe": 2,
+      "n": 4096,
+      "fid": 11.665145956423885,
+      "mean": 0.6173676154541732,
+      "scale": 0.270220566596449,
+      "shape": 10.777557774373264,
+      "trace": 166.90682922730073,
+      "reference_trace": 180.60860338424823
+    },
+    {
+      "arm": "BA",
+      "seed": 800127,
+      "nfe": 2,
+      "n": 4096,
+      "fid": 11.459760449758676,
+      "mean": 0.49255634473596027,
+      "scale": 0.24598831594659643,
+      "shape": 10.721215789076119,
+      "trace": 167.5237843440055,
+      "reference_trace": 180.60860338424823
+    }
+  ],
+  "seconds": 499.97252783505246,
+  "peak_mib": 45175.45361328125
+}

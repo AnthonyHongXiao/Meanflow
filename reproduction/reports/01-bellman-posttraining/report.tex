@@ -1,0 +1,634 @@
+% !TeX program = xelatex
+\documentclass[UTF8,fontset=fandol,10pt,a4paper]{ctexart}
+\usepackage[left=19mm,right=19mm,top=21mm,bottom=21mm,headheight=21pt,headsep=13pt,footskip=26pt]{geometry}
+\usepackage{amsmath,amssymb,graphicx,booktabs,array,xcolor,colortbl,fancyhdr,hyperref}
+\definecolor{Ink}{HTML}{122F4A}
+\definecolor{Tone}{HTML}{425C71}
+\definecolor{Ocean}{HTML}{1557A2}
+\definecolor{Sea}{HTML}{007368}
+\definecolor{Rule}{HTML}{C9D7DF}
+\definecolor{Mist}{HTML}{EFF5F8}
+\definecolor{Rust}{HTML}{A94D19}
+\hypersetup{colorlinks=true,urlcolor=Ocean,linkcolor=Ocean,pdftitle={Bellman 后训练实验报告一 · 一步与两步生成的分歧},pdfauthor={MeanFlow}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\bfseries\small\color{Ink}MEANFLOW\hspace{7pt}\textcolor{Sea}{/}\hspace{7pt}POST-TRAINING}
+\fancyhead[R]{\sffamily\small\color{Tone}技术报告 01\quad / \quad 2026.12.28}
+\fancyfoot[L]{\sffamily\footnotesize\color{Tone}CIFAR-10 \quad / \quad ImageNet-256\hspace{12pt}\textcolor{Sea}{\textbullet}\hspace{9pt}FID 越低越好}
+\fancyfoot[R]{\sffamily\bfseries\small\color{Ocean}\thepage}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{Rule}\leaders\hrule height .6pt\hfill}}
+\renewcommand{\footrule}{\hbox to\headwidth{\color{Rule}\leaders\hrule height .5pt\hfill}\vspace{4pt}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5.3pt}
+\setlength{\abovedisplayskip}{5pt}
+\setlength{\belowdisplayskip}{6pt}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\newcommand{\newpart}[3]{\clearpage\pdfbookmark[1]{#2}{#1}\noindent{\sffamily\bfseries\fontsize{10}{12}\selectfont\color{Sea}#1\quad/\quad #3}\par\vspace{2pt}{\sffamily\bfseries\fontsize{21}{27}\selectfont\color{Ink}#2\par}\vspace{4pt}}
+\newcommand{\sect}[1]{\par\vspace{5pt}{\sffamily\bfseries\fontsize{12}{16}\selectfont\color{Ocean}#1\par}\nopagebreak}
+\newcommand{\note}[1]{{\color{Tone}\fontsize{9.1}{13.2}\selectfont #1\par}}
+\newcommand{\boxnote}[1]{\par\vspace{3pt}{\setlength{\fboxsep}{9pt}\noindent\colorbox{Mist}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\color{Ink}\fontsize{10.2}{15.8}\selectfont #1}}}\par}
+\newcommand{\good}[1]{\textcolor{Sea}{\textbf{#1}}}
+\newcommand{\NA}{\textcolor{Tone}{---}}
+\newcommand{\capn}[1]{\par\vspace{4pt}{\sffamily\bfseries\fontsize{10}{14}\selectfont\color{Ink}#1\par}\nopagebreak}
+\newcommand{\fig}[1]{\par\noindent\includegraphics[width=\linewidth]{figures/#1.pdf}\par}
+\newcommand{\thd}{\rowcolor{Mist}}
+\newenvironment{tbl}[3][9.5]{\par\begingroup\fontsize{#1}{12}\selectfont\sffamily\setlength{\tabcolsep}{2pt}\renewcommand{\arraystretch}{#2}\arrayrulecolor{Rule}\noindent\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}#3@{}}\toprule}{\bottomrule\end{tabular*}\par\endgroup}
+\newcommand{\lsmall}{$3\!\times\!10^{-6}$}
+\newcommand{\refitem}[3]{\par\noindent\hangindent=20pt\hangafter=1{\sffamily\color{Sea}\textbf{[#1]}}\hspace{5pt}\href{#2}{#3}\par}
+\makeatletter\let\tabinput\@@input\makeatother
+\linespread{1.22}
+\begin{document}
+\color{Ink}\fontsize{10.5}{16.3}\selectfont
+\pdfbookmark[1]{摘要与核心比较}{summary}
+{\sffamily\bfseries\color{Sea}研究报告 01 \quad / \quad 生成模型后训练}\par
+\vspace{5pt}
+{\sffamily\bfseries\fontsize{26}{33}\selectfont MeanFlow 的 Bellman 后训练\par}
+{\sffamily\fontsize{17}{23}\selectfont\color{Ocean}一步与两步生成为何出现分歧？\par}
+\vspace{4pt}
+同一份模型权重，用一次网络调用生成时，FID 可能持续上升。改用两次调用时，FID 却能明显下降。我们从公开的 MeanFlow 权重出发，在 CIFAR-10 和 ImageNet-256 上分别检验训练配方、采样路径与模型响应的作用。
+
+\boxnote{\textbf{核心观察}\quad ZhuYu XL/2 在固定中点 $h=0.68$ 下，从 9K 到 24K 更新，一步 FID 从 3.7835 升至 4.7644，两步从 3.0600 降至 2.5843。交换权重后，第一跳的贡献更大。独立诊断中，一步的特征均值和协方差形状偏离参考，两步的两项则更接近参考。}
+
+\sect{不同推理预算下的选择}
+\textbf{CIFAR-10。} 在批量 64 的同一组实验中，一步最低 2.75991 出现在第 8 轮，两步最低 2.05322 出现在第 17 轮。另一组长训在第 9 轮测得六步 1.98979，两个留出种子用几何路径复测的均值为 2.05428。
+
+\textbf{ImageNet-256。} B/2 追加 40 轮后，一步选 iMF-Bellman，两步选 MF-Bellman。L/2 和 XL/2 的 iMF-Bellman 两步收益均伴随一步退化。若部署只允许一份权重，必须同时检查两档分数。
+
+\capn{表 1\quad 同一行使用同一份权重。加号前为发布轮次，后为追加轮次}
+\begin{tbl}{1.24}{llrrrr}
+\thd 来源与尺寸 & 主项 $+\ \beta L_{\rm B}$ & $P$ & 训练轮次 & NFE 1 & NFE 2\\
+ZhuYu B/2 & MF & 0 & $240+40$ & 5.79554 & \good{4.82510}\\
+ZhuYu B/2 & iMF & 50\% & $240+40$ & \good{5.76357} & 5.03284\\
+ZhuYu L/2 & iMF & 50\% & $140+10.19$ & 4.06804 & \good{3.32887}\\
+ZhuYu XL/2 & MF & 0 & $200+1.20$ & \good{3.30033} & 3.28810\\
+ZhuYu XL/2 & iMF & 50\% & $200+7.79$ & 4.96738 & \good{2.51089}\\
+Snap XL/2 & MF & 0 & $240+1.20$ & 3.47423 & 2.45145\\
+Snap XL/2 & MF & 50\% & $240+2.40$ & 4.47818 & \good{2.36327}\\
+\end{tbl}
+\note{以上均为 $\beta=0.1$、LR=\lsmall、状态空间一致性。后训练轮次按每轮 5,004 次更新折算。绿色标记讨论的部署候选。起点、论文基准和选路差异见后文。}
+
+\sect{证据边界}
+加入 Bellman 项后，B/2 的 iMF 在 24K 一步优于 $\beta=0$，但 MF 同预算对照没有复现该优势。长训分数比较的是完整配方。大模型缺少匹配的无辅助项对照，不能把分歧归因于 Bellman。噪声雅可比能量（JE）随样本波动，单靠它也无法预测哪档 FID 会改善。
+
+\newpart{01A}{损失函数与梯度路径}{OBJECTIVES}
+令 $x$ 为训练图像或 VAE 潜变量，$\epsilon\sim\mathcal N(0,I)$，$z_t=(1-t)x+t\epsilon$，$v=\epsilon-x$。对 $0\le r\le t\le1$，记跨度 $\tau=t-r$，网络输出的平均速度为 $u=u_\theta(z_t,r,t)$，状态预测为 $S=F_{t\to r}(z_t)=z_t-\tau u$。下文省略类别条件。用 $\beta$ 控制辅助项的强度。
+\[
+ \boxed{\mathcal L_{M\text{-}\beta}=\mathcal L_M+\beta\mathcal L_{\rm Bellman},
+ \quad M\in\{\mathrm{MF},\mathrm{iMF}\}.}
+\]
+\sect{两种主项如何产生训练信号}
+用 $\operatorname{sg}$ 表示前向取原值、反向停止梯度。固定 $r$，沿方向 $(a,0,1)$ 做雅可比向量积，记 $D_a f=\partial_t f+(\partial_z f)a$。$g$ 是第 01B 节的引导速度，CIFAR 取 $g=v$。$b=u_\theta(z_t,t,t)$ 是同一个网络的边界速度。以下三式给出各组的单样本残差 $e$。
+\begin{align*}
+\text{MF，速度主项}\quad &e=u-\operatorname{sg}\!\left[g-\tau D_g u\right],\\
+\text{iMF，共享边界切向量}\quad &e=u+\tau\operatorname{sg}\!\left[D_{\operatorname{sg}(b)}u\right]-\operatorname{sg}(g),\\
+\text{MF，状态主项}\quad &e=S-\operatorname{sg}\!\left[S-\tau D_g S\right].
+\end{align*}
+CIFAR 的 MF 和 Snap 用第一式。所有 iMF 用第二式。ZhuYu 的 MF-XT 用第三式。$D_g S=g-u-\tau D_g u$，故第三式的前向残差等于第一式的 $-\tau$ 倍。对角线上 $S=z_t$，状态主项不产生梯度，速度主项仍可学习边界速度。
+
+对单样本令 $q=c\|e\|_2^2$，自适应权重只在前向更新。$c$ 和指数 $\gamma$ 在下一页列出。
+\[
+ \mathcal L_M=\mathbb E\!\left[\frac{q}{(\operatorname{sg}(q)+10^{-3})^\gamma}\right].
+\]
+
+\sect{Bellman 项约束一步与两跳的终点}
+随机抽 $s\sim\mathcal U(r,t)$。用当前在线网络生成停止梯度的目标 $T=\operatorname{sg}[F_{s\to r}(F_{t\to s}(z_t))]$，不更新单独的教师网络。$d$ 为单样本坐标数，$m$ 为启用掩码。记 $\mathcal L_{\rm B}=\mathcal L_{\rm Bellman}$，两种实现为
+\[
+ \mathcal L_{\rm B}^{\rm XT}=\mathbb E\!\left[\frac{m}{d}\|S-T\|_2^2\right],\qquad
+ \mathcal L_{\rm B}^{\rm VT}=\mathbb E\!\left[\frac{m}{d}\left\|u-\frac{z_t-T}{\tau}\right\|_2^2\right].
+\]
+只在有效跨度上做除法，其余样本贡献为零，按整个批量取平均。XT 单样本辅助项等于 VT 的 $\tau^2$ 倍。表中的 XT 描述辅助项空间。日志中的 $\lambda$ 或 weight 对应 $\beta$。
+
+\boxnote{\textbf{怎样读 L/2 的蓝线？}\quad 它用第二式的 iMF 速度主项，加上 $0.1\,\mathcal L_{\rm B}^{\rm XT}$。对角样本保留主项，辅助项为零。ZhuYu 的 MF-XT 则用第三式，两个损失在对角线上都为零。因此相同的 $P$ 不代表相同的边界监督。}
+
+\newpart{01B}{模型、引导与时间采样}{MODELS AND CONDITIONING}
+所有实验从发布权重继续训练。CIFAR-10 在 $3\times32\times32$ 像素空间无条件生成。ImageNet-256 使用 1,000 类标签，输入为 $4\times32\times32$ 潜变量。模型名中的 /2 表示每个图块的边长为两个潜变量像素。
+
+\capn{起点与主项的数值约定。表内哈希是原始模型文件 SHA-256 的前 12 位}
+\begin{tbl}[9.0]{1.2}{llrrrl}
+\thd 来源 & 发布模型 & 原训练轮次 & $c$ & $\gamma$ & SHA-256 前缀\\
+Gsunshine [4] & SongUNet v1，EMA1 & 约 16,000 & 1 & 0.75 & \texttt{d8470251cd6a}\\
+ZhuYu [5] & SiT-B/2 & 240 & 1 & 1 & \texttt{11b0004b66f0}\\
+ZhuYu [5] & SiT-L/2 & 140 & 1 & 1 & \texttt{3707da0abd6e}\\
+ZhuYu [5] & SiT-XL/2 & 200 & 1 & 1 & \texttt{53e10388a188}\\
+Snap [6] & MeanFlow-XL/2 CFG & 240 & $1/d$ & 1 & \texttt{f112e13e238f}\\
+\end{tbl}
+\note{CIFAR 和 ZhuYu 先对坐标求和，Snap 先取均值。三者的 Bellman 项都取坐标均值。比较原始训练损失大小时，必须考虑这个差异。}
+
+\sect{引导速度与标签丢弃}
+ImageNet 训练以 0.1 的概率丢弃类别。对保留标签且位于引导区间内的样本，用条件与无条件的边界速度 $b_y,b_\varnothing$ 构造
+\[
+ g=\omega v+\kappa b_y+(1-\omega-\kappa)b_\varnothing.
+\]
+其余样本取 $g=v$。iMF 的方向 $b$ 来自送入网络的实际标签。MF 的方向则为 $g$。引导系数用于构造训练目标，推理不再额外调用无条件网络。
+
+\begin{tbl}[9.45]{1.18}{lrrrr}
+\thd 模型 & $\omega$ & $\kappa$ & $1-\omega-\kappa$ & 引导时间\\
+ZhuYu B/2 & 1.00 & 0.50 & $-0.50$ & $[0,1]$\\
+ZhuYu L/2 & 0.20 & 0.92 & $-0.12$ & $[0,0.80]$\\
+ZhuYu XL/2 & 0.20 & 0.92 & $-0.12$ & $[0,0.75]$\\
+Snap XL/2 & 0.20 & 0.92 & $-0.12$ & $(0,0.75)$\\
+\end{tbl}
+
+\sect{同一个对角概率，时间分布是否相同？}
+令 $P=\Pr(r=t)$。CIFAR 和 ZhuYu 后训练沿用 v0，独立抽取两个 $\operatorname{sigmoid}(\mathcal N(\mu,\sigma^2))$，排序后以概率 $P$ 将较小的 $r$ 设为 $t$。代码中的 ratio 为 $1-P$。CIFAR 使用 $(-2,2)$，ImageNet 使用 $(-0.4,1)$。Gsunshine v1 先做对角选择再截断 $r$，本次只使用其权重。
+
+Snap 沿用原生连续 MF，$\alpha=0$。批内按 $P$ 固定对角样本数，对角时间单独抽一次，其余样本抽两次并排序。因此即使 $P$ 相同，Snap 和 ZhuYu 的对角时间分布仍有区别。
+
+\note{CIFAR 使用 EDM 数据增强。ImageNet 从 SD VAE ft-EMA 后验采样。ZhuYu 训练乘 0.18215，评测解码除以 0.18125，按原运行脚本如实保留。Snap 直接使用发布版的潜变量归一化。}
+
+\newpart{01C}{优化器与各组训练预算}{OPTIMIZATION}
+\textbf{优化器。} 所有分支用 Adam，数值稳定项 $10^{-8}$，权重衰减为 0。每个有效批量更新一次参数，更新前把梯度的全局二范数裁剪到 1。EMA 按 $\bar\theta\leftarrow\rho\bar\theta+(1-\rho)\theta$ 更新，正式 FID 使用 EMA。Adam 的动量参数与 Bellman 系数 $\beta$ 分开记。
+
+\begin{tbl}[9.4]{1.22}{lll}
+\thd 配置 & CIFAR-10 & ImageNet-256\\
+Adam $(\beta_1,\beta_2)$ & $(0.9,0.999)$ & $(0.9,0.95)$\\
+EMA 衰减 $\rho$ & 0.99995 & 0.9999\\
+论文批量 / 主实验有效批量 & 1,024 / 64 & 256 / 256\\
+训练种子 / 主表评测种子 & 11 / 67 & 137 / 0\\
+每轮更新数 & 781（批量 64） & 5,004\\
+辅助项掩码 $m=1$ & 第 1 步起，$\tau\ge 0.02$ & 第 751 步起，$\tau>0.02$\\
+学习率 & 250 步预热，余弦衰减 & 固定，无预热\\
+正式样本数 & 每档 50,000 & B、Snap 50,000，L、XL 50,176\\
+\end{tbl}
+
+\sect{从配置定位到结果}
+下表的 LR 以 $10^{-6}$ 为单位，CIFAR 列峰值，ImageNet 列固定值。$P$ 以百分比表示。列出的不同取值只对应实际完成的组合，逐组配对见右列。
+
+\begin{tbl}[8.85]{1.18}{llrrrl}
+\thd 实验 & 主项与辅助空间 & LR & $\beta$ & $P$ & 结果表\\
+CIFAR 消融 & MF，XT & 3、10 & 0、0.1、0.3 & 0、25、50 & 2\\
+CIFAR 消融 & MF，VT & 3、10 & 0、0.1、0.3 & 25 & 2\\
+CIFAR 消融 & iMF，XT & 3 & 0、0.1 & 50 & 2\\
+CIFAR 批量 & MF，XT & 3 & 0.1 & 0 & 3\\
+CIFAR 长训 & MF，XT 或 VT & 10 & 0.5 & 25 & 4、5\\
+\midrule
+ZhuYu B/2 & MF，XT & 2.1、3 & 0、0.1、0.3 & 0、50、75 & 6--8\\
+ZhuYu B/2 & iMF，XT & 3 & 0、0.1 & 50 & 6、8\\
+ZhuYu L/2 & MF，XT & 10 & 0.1、0.3 & 0、50 & 9\\
+ZhuYu L/2 & iMF，XT & 3 & 0.1 & 50 & 10\\
+ZhuYu XL/2 & MF，XT & 3 & 0.1、0.3 & 0、50 & 11\\
+ZhuYu XL/2 & iMF，XT & 3 & 0.1 & 0、50 & 12、图 4\\
+Snap XL/2 & MF，XT & 3 & 0.1 & 0、50 & 14\\
+\end{tbl}
+
+\textbf{CIFAR 的学习率日程。} 消融组在前 250 次更新从峰值的 10\% 线性升至峰值，再按 128 轮余弦计划降至峰值的 10\%。短训在相应轮次直接截断。长训的 XT 和 VT 共用 99,968 步日程，XT 第 20 轮结束时 LR 仍为 $9.483\times10^{-6}$。
+
+\note{ImageNet 的 ZhuYu 主训练使用 BF16 自动混合精度，JE 导数诊断另用 FP32。每条曲线的具体轮次和检查点列在对应结果页。相同的全局批量允许不同设备数和梯度累积次数。}
+
+\newpart{02}{CIFAR-10 的 24 组消融}{PARAMETERIZATION}
+固定批量 64，每轮 781 步。分别列出追加 10 轮的终点和前 10 轮各档最低值。
+
+\capn{表 2\quad 主项、残差空间、学习率与对角概率。LR 单位为 $10^{-6}$，$P$ 单位为 \%}
+\begin{tbl}[8.9]{1.04}{llrrrrrrrrr}
+\thd 主项 & 空间 & LR & $P$ & $\beta$ & E10 一步 & E10 两步 & 最低一步 & 轮 & 最低两步 & 轮\\
+\tabinput tables/cifar_grid.tex
+\end{tbl}
+\note{发布起点为 2.77834 / 2.10646。绿色为各档最低值。两步用种子 1319 初筛 4,096 张、种子 1601 复排 16,384 张，冻结路径后正式计分。}
+
+\sect{哪些选择值得迁移到 ImageNet？}
+\textbf{XT 的优势有条件。} 在 LR=\lsmall、$\beta=0.1$ 时，MF 的 XT、$P=0$ 在 E10 两档均低于 VT、$P=25\%$。同为 $P=25\%$ 时，一步只低约 0.00033，两步反而高约 0.00015。
+
+\textbf{保留两种配方。} 以一步为主时，MF、XT、$P=0$ 最合适。以两步为主时，iMF、XT、$P=50\%$ 在 E10 最低。两者均使用 \lsmall{} 和 $\beta=0.1$，但与同组 $\beta=0$ 的差距很小。我们将这两组迁移至 ImageNet。
+
+\note{MeanFlow 在 ImageNet 消融中最优的非对角比例为 25\%，即 $P=75\%$。论文 CIFAR 设置与本批 VT 日志均为非对角 75\%，即 $P=25\%$。本表没有 CIFAR VT、$P=75\%$ 的实测对照。}
+
+\newpart{03}{CIFAR-10 的有效批量}{BATCH SIZE}
+固定 MF-Bellman、XT、$P=0$、峰值学习率 \lsmall{} 和 $\beta=0.1$。三个有效批量均完成 20 轮。批量 256 和 1,024 分别通过 4 次和 16 次梯度累积实现。
+
+\fig{batch}
+\note{图 1\quad 横轴为追加训练轮次，虚线为同一发布权重的实测 FID，空心点为每条曲线的最低值。未对曲线做平滑。两幅图的纵轴范围不同。}
+
+\capn{表 3\quad 第 20 轮终点与窗口内最低 FID}
+\begin{tbl}{1.35}{rrrrrrrr}
+\thd 有效批量 & 更新次数 & E20 一步 & E20 两步 & 最低一步 & 轮 & 最低两步 & 轮\\
+\tabinput tables/batches.tex
+\end{tbl}
+\sect{批量 64 的两个最优点相隔 9 轮}
+一步 FID 在第 8 轮到达低点，此后逐渐上升，到第 20 轮比发布权重高 0.03651。两步 FID 在第 17 轮降到 2.05322，此后保持在相近水平。若固定比较第 20 轮，批量 256 的一步最好，批量 64 的两步最好。
+
+\boxnote{\textbf{只保留一个模型时}\quad 以两档相对于发布起点的最差比值
+$Q=\max_{n\in\{1,2\}}\mathrm{FID}_n/\mathrm{FID}_{n,0}$ 选取检查点。批量 64 第 8 轮的两项为 \good{2.75991 / 2.07177}，$Q=0.99337$，两档均优于发布起点。}
+
+\sect{怎样解读批量效应}
+三组看过的样本总量接近，但批量 64 约有批量 1,024 的 16.3 倍参数更新。固定 250 步预热也占用了不同的训练比例。这个实验支持在当前轮次预算下使用 64，尚不能分离更新次数、梯度噪声与批量自身的影响。
+
+\newpart{04}{CIFAR-10 长训与六步结果}{LONG RUN}
+这组实验独立于前面的学习率消融。XT 追加 20 轮，VT 追加 128 轮。两者使用相同的逐步学习率计划，峰值 $10^{-5}$、$\beta=0.5$、$P=25\%$、batch 64。先按各档固定路径选轮次，再校准采样时间和初始噪声尺度。
+
+\capn{表 4\quad 固定 XT 权重，比较历史路径、几何路径与留出种子}
+\begin{tbl}[9.2]{1.32}{rrrrrrr}
+\thd NFE & 追加轮次 & 历史 / 67 & 几何 / 67 & 几何 / 2237 & 几何 / 2621 & 留出均值\\
+\tabinput tables/cifar_long.tex
+\end{tbl}
+\note{每格各用 50,000 张。每行固定一份 EMA，不同 NFE 对应不同轮次。留出均值只用 2237 和 2621。种子 67 参与过历史搜索。}
+
+\sect{六步低于 2 的结果能否复现？}
+第 9 轮 XT 权重在种子 67 上，历史路径得到 \good{1.989789}。冻结几何路径后复测为 \good{1.989987}，两者仅差 0.000197。相同几何路径换成两个留出种子，均值为 2.054277，比种子 67 高 0.06429。在这次复测中，采样种子带来的差异大于两条路径的差异。
+
+\boxnote{\textbf{六步路径}\quad 两条路径均从 1 到 0。以下给出初始标准差和五个内部时间点。\\
+历史，$\sigma=1.013819$\quad $0.310571,\ 0.152922,\ 0.077296,\ 0.048203,\ 0.021603$\\
+几何，$\sigma=1.014000$\quad $0.320000,\ 0.210560,\ 0.096800,\ 0.053240,\ 0.029282$}
+
+\capn{表 5\quad CIFAR-10 公开基准与本次结果。跨列使用不同权重时分行展示}
+\begin{tbl}[9.4]{1.2}{llrrrr}
+\thd 方法 & 训练预算 & NFE 1 & NFE 2 & NFE 4 & NFE 6\\
+iCT / sCT [1] & 原文对照 & 2.83 / 2.97 & \NA & \NA & \NA\\
+MeanFlow [1] & 800K 更新 & 2.92 & \NA & \NA & \NA\\
+Gsunshine v1 实测 & 约 16,000 轮 & 2.77834 & 2.10646 & \NA & \NA\\
+MF-Bellman，消融 & 发布 $+8$ 轮 & 2.75991 & 2.07177 & \NA & \NA\\
+iMF-Bellman，消融 & 发布 $+10$ 轮 & 2.80790 & 2.04609 & \NA & \NA\\
+MF-Bellman，长训 XT & 发布 $+9$ 轮 & \NA & \NA & \NA & 1.98979\\
+\end{tbl}
+\note{[1] 表 3 只报告一步。论文 800K 更新按 $800{,}000\times1024/50{,}000$ 折算为 16,384 个样本轮次。Gsunshine 的约 16,000 轮取自其发布说明。AlphaFlow [2] 的主表为 ImageNet，故不填入 CIFAR 成绩。}
+
+\textbf{VT 长训参照。} VT 第 8 轮六步探索最低为 1.991993（种子 67），几何路径两个留出种子均值为 2.05758。两种参数化的权重轮次不同，千分位差距不足以判断稳定优劣。
+
+\newpart{05}{B/2 的配对消融}{IMAGENET-256}
+各组从 ZhuYu 240 轮发布 EMA 起训，全程 XT，批量 256，种子 137。表 6 在每个主项内固定 LR 和 $P$，两步统一用 $h=0.36$。
+
+\capn{表 6\quad LR=\lsmall。MF 采用 $P=0$，iMF 采用 $P=50\%$。$\Delta$ 为 $\beta=0.1$ 减去 0}
+\begin{tbl}[9.1]{1.1}{llrrrrrr}
+\thd 主项 & 更新 & 一步 / 0 & 一步 / 0.1 & $\Delta_1$ & 两步 / 0 & 两步 / 0.1 & $\Delta_2$\\
+\tabinput tables/b2_beta.tex
+\end{tbl}
+\textbf{iMF 在 24K 的一步收益最明确。} 加入 Bellman 后，一步改善 0.02872，两步退化 0.00344。18K 时两档均有改善。MF 在 6K、12K 的一步更好，但到 24K 时两档都略落后于无辅助项的对照。不能将 iMF 的局部收益推广到所有配置。
+
+\capn{表 7\quad 全程 XT 的 MF 在 24K 的多步对照。LR 单位为 $10^{-6}$，$P$ 单位为 \%}
+\begin{tbl}[9.2]{1.12}{rrrrrrr}
+\thd LR & $P$ & $\beta$ & NFE 1 & NFE 2 & NFE 4 & NFE 6\\
+\tabinput tables/b2_fixed.tex
+\end{tbl}
+\note{NFE 大于 1 时，首个内点为 0.36，以后的内点依次乘 0.55，终点为 0。表 6 的 MF、$\beta=0$ 在 24K 只有一步和两步配对，故不补写四步与六步。}
+
+\sect{调节对角比例和加入 Bellman 的作用不同}
+固定 $P=75\%$ 和 LR=\lsmall，$\beta=0.1$ 比 0 的一步低 0.10361，但两步高 0.00487。固定 $\beta=0.1$ 和同一 LR，把 $P$ 从 75\% 降至 0 后，四档 FID 分别降低 0.11820、0.04924、0.04467 和 0.04215。
+
+\note{配对以模型、数据、全局批量、配方、训练预算和评测路径为准。部分分支跨单卡与双卡续跑，训练随机流不能视为逐样本完全相同。短程结果不替代独立训练重复。}
+
+\newpart{06}{B/2 长训的两种部署选择}{40 ADDITIONAL EPOCHS}
+两组从同一 ZhuYu 发布权重追加 200,160 步。固定 XT、LR=\lsmall、$\beta=0.1$，分别采用 MF 与 $P=0$、iMF 与 $P=50\%$。两条线同时改变主项和对角概率，不能从两者差距推断单一变量的作用。
+
+\fig{b2}
+\note{图 2\quad 每组 34 个检查点。虚线为发布起点实测 6.09502 / 5.17502。两步发布起点为 $h=0.40$，后训练曲线统一用 $h=0.36$。起点到曲线的差异包含中点变化。空心点为各曲线最低值。}
+
+\capn{表 8\quad 使用同一组固定推理路径，按更新次数对齐}
+\begin{tbl}{1.2}{rrrrrr}
+\thd 更新 & 追加轮次 & MF 一步 & MF 两步 & iMF 一步 & iMF 两步\\
+\tabinput tables/b2_long.tex
+\end{tbl}
+
+\sect{如何选取最终权重}
+\textbf{一步。} 在 40 轮终点，iMF-Bellman 为 \good{5.76357}，比 MF-Bellman 低 0.03197，也低于 MeanFlow 论文的 6.17，距离 AlphaFlow 的 5.40 仍有 0.36357。
+
+\textbf{两步。} MF-Bellman 在 40 轮达到 \good{4.82510}，比同期 iMF-Bellman 低 0.20774，也低于 AlphaFlow 论文的 5.01。这个比较包含额外 40 轮后训练，训练成本不同。
+
+\boxnote{只部署一份 B/2 权重且两步调用占比较高时，MF-Bellman 第 40 轮更合适。若只允许一步调用，选择第 40 轮 iMF-Bellman。两项单独最低值需要保存两份 EMA。}
+
+\newpart{07}{L/2 的两步改善与一步代价}{ZHUYU L/2}
+从 140 轮发布 EMA 起训。发布权重实测一步 3.92310、两步 3.73047（$h=0.20$）。MF 和 iMF 的学习率不同，分别讨论。主表仅列完成正式评测的权重。
+
+\capn{表 9\quad MF-Bellman，LR=$10^{-5}$。12K 的异常值保留，未完成评测用横线表示}
+\begin{tbl}{1.18}{rrrrrrr}
+\thd $P$（\%）& $\beta$ & 6K 一步 & 6K 两步 & 6K $h$ & 12K 一步 & 12K 两步\\
+\tabinput tables/l_mf.tex
+\end{tbl}
+\note{四组在 6K 均未优于发布起点。$P=0,\ \beta=0.1$ 在 12K 一步达到 44.79744，超出图示范围并触发保护，两步未测。缺失数据不做插值。}
+
+\fig{l2}
+\note{图 3\quad 蓝线为 iMF-Bellman，LR=\lsmall、$\beta=0.1$、$P=50\%$。绿色为表 9 第一组。虚线为同尺寸发布起点。各档独立计分，两步中点按检查点校准。}
+
+\capn{表 10\quad iMF-Bellman 代表性检查点}
+\begin{tbl}[9.3]{1.08}{rrrrr}
+\thd 更新 & 追加轮次 & NFE 1 & NFE 2 & 两步中点 $h$\\
+\tabinput tables/l_imf.tex
+\end{tbl}
+\textbf{同一中点仍然分化。} 从 6K 到 12K，$h$ 固定在 0.25，一步变差 0.05602，两步改善 0.12471。一步在 30K 升到 4.14238，42K 后连续四次回落，51K 仍比起点高 0.14494。两步此时比起点低 0.40160。一步尚未追平发布权重，近期走势不足以预测交点。
+
+\newpart{08}{XL/2 的稳定窗口与失稳分支}{ZHUYU XL/2}
+从 200 轮 ZhuYu EMA 出发，LR=\lsmall。发布权重一步 3.37466、两步 3.37704（$h=0.25$）。这里的两步起点明显不同于 Snap，必须按来源分开比较。
+
+\capn{表 11\quad MF-Bellman 的短程结果。6K 约合追加 1.20 轮}
+\begin{tbl}{1.15}{rrrrrrr}
+\thd $P$（\%）& $\beta$ & 6K 一步 & 6K 两步 & 6K $h$ & 12K 一步 & 12K 两步\\
+\tabinput tables/xl_mf.tex
+\end{tbl}
+\note{$P=0,\ \beta=0.1$ 的 6K 权重两档均优于起点，一步达到 3.30033。继续到 12K 后，一步回升到 3.61216。}
+
+\fig{xl2}
+\note{图 4\quad iMF-Bellman，$\beta=0.1$。绿色 $P=0$ 在 24K 超界（62.8953 / 7.5451），此后未恢复。123K 达到 329.2011 / 272.6332。该分支失稳，图中只连到 21K。蓝线与绿线均已暂停。}
+
+\capn{表 12\quad iMF-Bellman 蓝线，$P=50\%$}
+\begin{tbl}[9.2]{1.055}{rrrrr}
+\thd 更新 & 追加轮次 & NFE 1 & NFE 2 & 两步中点 $h$\\
+\tabinput tables/xl_imf.tex
+\end{tbl}
+\textbf{两步的最低点在 39K。} 相对 9K，两步下降 0.54907，一步却上升 1.18388。一步从 33K 的 5.04766 回落至 120K 的 4.37711，仍高于起点。39K 到 120K，两步反而变差 0.06045。两档适合保留不同权重。
+
+\newpart{09}{公开基准、发布权重与后训练}{MODEL COMPARISON}
+下表把论文数值、相应实现的发布权重实测和本研究结果分开。NFE 1 和 2 按行成对报告。训练轮次为原始训练加本次追加，未报告用横线表示。
+
+\capn{表 13\quad ImageNet-256 类别条件生成。Snap 的 MeanFlow 复现值来自 AlphaFlow 表 1}
+\begin{tbl}[9.25]{1.17}{llrrr}
+\thd 模型 & 来源与方法 & 训练轮次 & NFE 1 & NFE 2\\
+B/2 & MeanFlow [1] & 240 & 6.17 & \NA\\
+ & Snap 复现 MeanFlow [2] & 240 & 6.04 & 5.17\\
+ & AlphaFlow [2] & 240 & 5.40 & 5.01\\
+ & ZhuYu 发布权重实测 & 240 & 6.09502 & 5.17502\\
+ & 本文 MF-Bellman，$P=0$ & $240+40$ & 5.79554 & \good{4.82510}\\
+ & 本文 iMF-Bellman，$P=50\%$ & $240+40$ & 5.76357 & 5.03284\\
+\midrule
+L/2 & MeanFlow [1] & 240 & 3.84 & \NA\\
+ & ZhuYu 发布权重实测 & 140 & 3.92310 & 3.73047\\
+ & 本文 iMF-Bellman，$P=50\%$ & $140+10.19$ & 4.06804 & 3.32887\\
+\midrule
+XL/2 & MeanFlow [1] & 240 & 3.43 & 2.93\\
+ & Snap 复现 MeanFlow [2] & 240 & 3.47 & 2.46\\
+ & AlphaFlow [2] & 240 & 2.95 & 2.34\\
+ & ZhuYu 发布权重实测 & 200 & 3.37466 & 3.37704\\
+ & 本文 ZhuYu MF-Bellman，$P=0$ & $200+1.20$ & 3.30033 & 3.28810\\
+ & 本文 ZhuYu iMF-Bellman，$P=50\%$ & $200+7.79$ & 4.96738 & 2.51089\\
+ & Snap 发布权重实测 & 240 & 3.60026 & 2.58490\\
+ & 本文 Snap MF-Bellman，$P=50\%$ & $240+2.40$ & 4.47818 & 2.36327\\
+\end{tbl}
+\note{只列标准模型，不混入 XL/2+、其他尺寸或平衡类别采样。AlphaFlow 表 1 没有 L/2。额外训练量、VAE、引导、采样路径及评估实现会影响外部对比。判断方法收益应先看相同实现的起点和配对消融。}
+
+\sect{在什么意义下超过了论文结果？}
+在 B/2 上，MF-Bellman 的两步 FID 比 AlphaFlow 低 0.18490，一步仍高出 0.39554。XL/2 的两步候选中，Snap 12K 与 AlphaFlow 更接近，但仍有差距。不同方法的预训练和后训练计算量不相同，这里按每张图的网络调用次数比较。
+
+\newpart{10}{Snap XL/2 的独立复核}{SNAP MEANFLOW CFG}
+采用 Snap 发布的 MeanFlow-XL/2 CFG（$\alpha=0$），保留其潜变量归一化。两组均为 MF-Bellman，LR=\lsmall、$\beta=0.1$。两组都完成了 12K 正式评测。实测起点为 3.60026 / 2.58490。后续训练尚未计入。
+\fig{snap}
+\note{图 5\quad Snap 发布权重为横轴原点。绿色在 6K、12K 分别使用不同中点。蓝线从发布起点起始终使用 $h=0.50$。原论文 XL/2 的 MeanFlow 参照为 3.43 / 2.93，AlphaFlow 为 2.95 / 2.34。}
+
+\capn{表 14\quad 相同训练预算下的两种对角概率}
+\begin{tbl}[9.35]{1.15}{rrrrrr}
+\thd $P$（\%）& 更新 & 追加轮次 & 一步 & 两步 & $h$\\
+\tabinput tables/snap.tex
+\end{tbl}
+$P=0$ 在 6K 两档都改善，到 12K 一步已落后于起点。$P=50\%$ 在 12K 两步为 2.36327，距 AlphaFlow 的 2.34 还有 0.02327。一步比实测起点高 0.87792。
+
+\sect{这是否仅发生在 ZhuYu 的 iMF 训练上？}
+蓝线从 6K 到 12K，一步上升 0.51380，两步下降 0.06935。相同发布来源、主损失、超参数和两步中点下，额外训练对两档 FID 产生相反影响。这个现象也出现在使用 MF 主损失的 Snap 权重上。
+
+绿色在 6K 的两档结果都优于起点。此后一步 FID 回升 0.16362，两步上升 0.00396，因为中点同时变化，不把后一个差值完全归于权重。
+
+\boxnote{\textbf{部署取舍}\quad 限制只存一份 Snap 权重且两档都要优于起点时，选择 $P=0$ 的 6K。在本次比较中，只追求两步最低 FID 时，选择 $P=50\%$ 的 12K。}
+
+\newpart{11}{为什么一步与两步的 FID 会分化？}{FIXED PATHS}
+对同一噪声 $z$ 和类别，一步输出为 $G_1(z)=F_{1\to0}(z)$。两步输出为
+$G_2(z)=F_{h\to0}(F_{1\to h}(z))$。两种调用共享参数，却访问不同的时间条件与输入分布。更新参数时，直接映射与复合映射的变化可以不同。
+
+\capn{表 15\quad 固定中点的 iMF-Bellman 配对窗口。$\Delta$ 为后期减早期}
+\begin{tbl}[9.35]{1.28}{llrrrrr}
+\thd 模型 & 早期到后期 & $h$ & 早期一步 / 两步 & 后期一步 / 两步 & $\Delta_1$ & $\Delta_2$\\
+B/2 & 6K 到 24K & .36 & 6.0762 / 5.2515 & 5.9802 / 5.2025 & $-0.0960$ & $-0.0490$\\
+L/2 & 6K 到 12K & .25 & 3.9855 / 3.6075 & 4.0415 / 3.4828 & $+0.0560$ & $-0.1247$\\
+XL/2 & 9K 到 24K & .68 & 3.7835 / 3.0600 & 4.7644 / 2.5843 & $+0.9809$ & $-0.4757$\\
+\end{tbl}
+\note{同一训练种子与 $P=50\%$，$\beta=0.1$，LR=\lsmall。B/2 采用预设固定路径。L、XL 的窗口是回顾性选择。它们排除了各自窗口内换中点造成的变化，不能单独识别模型规模的影响。}
+
+\sect{在 XL/2 上分别替换两跳的权重}
+固定 $h=0.68$。第一跳使用早期或后期网络，第二跳接收第一跳的实际输出。四格共用同一组噪声与类别，种子 0，各 50,176 张。分别记 9K 为 A，24K 为 B。
+
+\capn{表 16\quad 两跳交叉复测，最后一列相对两跳均用 9K 的基准}
+\begin{tbl}{1.23}{llrr}
+\thd 第一跳 $1\to h$ & 第二跳 $h\to0$ & 两步 FID & 相对 AA\\
+\tabinput tables/cross.tex
+\end{tbl}
+\[
+ \underbrace{-0.47494}_{\mathrm{BB}-\mathrm{AA}}
+ =\underbrace{-0.33626}_{\mathrm{BA}-\mathrm{AA}}
+ +\underbrace{-0.17218}_{\mathrm{AB}-\mathrm{AA}}
+ +\underbrace{0.03350}_{\text{交互项}} .
+\]
+只更换第一跳，FID 就下降 0.33626。只更换第二跳，FID 下降 0.17218。两者同时变更，改善小于两项简单相加。在 8,192 张的独立初筛中，两个单独替换分别让 FID 降低 0.28569 和 0.12163，排序相同。
+
+\boxnote{这组交换实验定位了两步收益来自哪里。它没有直接测量一步映射为何退化。两条路径的潜变量终点距离（逐样本 RMS 的均值）反而从 0.29533 缩小到 0.28866。路径彼此更接近，仍然可以有一条离真实图像分布更远。}
+\note{交叉复测和原记录的噪声流组织有所区别，AA、BB 分别与表 15 相差约 0.0007 和 0.0014。交互项只在同一次交叉复测内部计算。}
+
+\newpart{12}{讨论 JE 时先问固定了什么}{THE PAPER}
+\textbf{论文要解释的问题。} Preechakul 等人的 \emph{The Jacobian Energy Deficit in Generative Modeling} [7] 讨论一个困难。输入噪声可以平滑变化，真实图像却可能分属相距很远的类别或外观模式。生成器既要覆盖这些模式，又要少产生介于两者之间的不自然图像。
+
+\sect{从一次微小扰动理解 JE}
+固定类别，记从噪声到输出的完整映射为 $G$，在输入 $z$ 的雅可比为 $J_G(z)$。把 $z$ 沿各向同性方向 $\xi$ 轻轻移动，令 $\mathbb E[\xi\xi^\top]=I$。若映射可微，局部线性近似给出
+\[
+ \mathrm{JE}_G(z)=\frac{\|J_G(z)\|_F^2}{d}
+ =\frac{\mathbb E_\xi\|J_G(z)\xi\|^2}{d}
+ \ \approx\ \frac{\mathbb E_\xi\|G(z+\varepsilon\xi)-G(z)\|^2}{d\,\varepsilon^2}.
+\]
+$d$ 是输出维数。JE 大表示附近的微小输入扰动可以造成较大的输出变化。它既不是单张图的质量分，也不是训练损失对参数的梯度。
+
+\sect{为什么同一篇论文既说低 JE 好，又说高 JE 好？}
+\textbf{固定模型、采样路径和类别，比较不同噪声。} 局部 JE 高的噪声更可能处在模式之间的过渡区，容易生成不典型的图像。选择低 JE 噪声往往能让图像更像训练样本，但可能丢掉少见样本，降低覆盖率。见 [7] 第 3 节、图 3 和图 5。
+
+\textbf{固定任务和输入分布，比较不同生成器。} 一个过于平滑的模型可能无法迅速跨越模式边界。论文观察到，增加训练或模型容量时，跨噪声的 JE 中位数往往提高，图像与训练集最近邻的感知距离也缩短。这里比较的是整个映射的表现。见 [7] 图 7。
+
+\textbf{固定权重，改变采样步数。} 不同采样器与权重一起定义不同的 $G$。论文增加 SiT 的采样步数时，JE 中位数上升。图 21 先按少步时的类内 JE 分组，再跟踪同一批噪声。高 JE 组从加步中获益更多，指标是到训练集近邻的 DreamSim 距离。见 [7] 第 4.3 节与附录 C.3。
+
+\textbf{改变任务难度。} 同一模型体系下，更具体的条件缩小了要覆盖的模式范围。论文第 5 节中，条件越具体，JE 和 FID 可以同时下降。跨数据表示比较时，还要区分生成器和解码器各自承担的变化。
+
+\boxnote{\textbf{“缺口”指什么？}\quad 论文把任务需要的局部伸展与生成器能提供的伸展之间的差称作 JE 缺口。固定模型筛噪声是在挑容易的输入。固定任务提升能力是在改善模型。真实数据需要多少 JE 并未直接测出。我们的 $E_2-E_1$ 是两条路径的能量差，不能当成这个缺口。}
+
+\newpart{13}{固定权重，从一步改成两步}{WITHIN CHECKPOINT}
+\textbf{先检验论文最贴近本研究的预测。} 如果第二次调用能补足单次调用难以表达的局部变化，那么对同一份权重，改用两步时，典型 JE 可能升高，同时 FID 降低。我们不按 JE 筛掉任何噪声。
+
+\sect{为什么多一步可能有帮助，却没有单调保证？}
+令 $U=F_{1\to h}$，$V=F_{h\to0}$，$D=F_{1\to0}$。两种终点对初始噪声的响应为
+\[
+ J_1=J_D(z),\qquad J_2=J_V(U(z))\,J_U(z).
+\]
+第一跳把噪声扰动送到中间状态。如果它落在第二跳容易放大的方向，两次作用可以叠加。如果落在收缩方向，响应可能减弱。直达映射 $D$ 又与这两个调用的时间条件不同，因此不存在一般性的 $E_2\ge E_1$ 保证。
+
+\capn{表 16a\quad 同一行只改变 NFE。$\Delta_{\rm NFE}$ 为两步减一步}
+\begin{tbl}[9.1]{1.18}{llrrrrrr}
+\thd 模型 & 权重 & FID 1 & FID 2 & $\Delta_{\rm NFE}$ & 一步 JE & 两步 JE & 配对差中位数\\
+\tabinput tables/je_fixed.tex
+\end{tbl}
+\note{JE 列是 1,024 个样本的潜空间中位数。最后一列先在相同噪声与类别下取 $E_2(z)-E_1(z)$，再取中位数，通常与两列中位数相减不同。FID 使用表 15 的正式评测，独立于 JE 样本。}
+
+\sect{六份权重里，哪些与预测吻合？}
+\textbf{XL/2 的两份权重都吻合。} 24K 时，两步 JE 中位数从 8.21 升到 11.27，两步 FID 比一步低 2.1801。独立的连续 RGB 检查也显示，24K 两步的中位数 16.81 高于一步的 9.81。这个结果与第二次调用能提供额外局部变化的解释相容。
+
+\textbf{B/2 和 L/2 是重要对照。} 四份权重的两步 FID 都更低，潜空间 JE 中位数却也更低。它们说明，在这套后训练和采样方案下，潜空间 JE 升高并非两步 FID 改善的必要条件。它们没有直接检验图 21 的类内分组和近邻距离。
+
+\boxnote{\textbf{回到训练分歧。} “同一权重，两步好于一步”与“继续训练，一步变差而两步变好”是两个问题。前者在同一行横向比较。后者必须固定 NFE、对比两行权重，再检验两种变化是否相反。下一节才是对后者的检验。}
+
+\newpart{14}{继续训练，JE 能解释分歧吗？}{JACOBIAN ENERGY}
+\textbf{我们提出的进一步预测。} 若第二跳恢复了一步丢失的噪声敏感度，L/2 和 XL/2 的一步能量应下降，两步能量应持平或上升，平均差距应增大。B/2 两档 FID 都改善，作为对照。
+
+令 $J_n=\partial G_n(z)/\partial z$，定义每个样本的雅可比能量（JE）$E_n=\|J_n\|_F^2/d$，$d=4,096$。用 8 个相互独立的随机符号向量 $v$ 对 $\|J_n^\top v\|^2/d$ 取平均。两个路径、两个检查点共用噪声、类别及探针，在 FP32 潜空间测量 [7]。
+
+\fig{je_fid}
+\note{图 6\quad 上行是 FID，下行是同一更新轴上的 JE 中位数（样本组 I）。0K 为发布权重。两步 FID 只保留与标题中 $h$ 相同的实测值，其他位置留空。成对的统计比较仅用表 15 指定的窗口。}
+
+\capn{表 17\quad 早期与后期的中位数，以及配对均值的变化（$\pm$ 一倍标准误）}
+\begin{tbl}[8.6]{1.07}{llrrrrr}
+\thd 模型 & 组 & 一步中位数 & 两步中位数 & $\Delta E_1$ & $\Delta E_2$ & $\Delta(E_2-E_1)$\\
+\tabinput tables/je_main.tex
+\end{tbl}
+\note{I、II 各 256 个独立样本，III 为另外 1,024 个样本。先按样本配对，再计算差值的标准误。误差不含训练随机性。中位数反映典型样本，均值容易受极端方向影响。}
+
+\boxnote{I 组中，B/2 与 L/2 的中位数趋势相同，一步 FID 却反向变化。XL/2 的平均能量差变化在前两组间变号，扩样后仍小于一倍标准误。用 JE 解释分歧的证据不足。}
+
+\newpart{15}{把路径变化和训练效应分开}{MECHANISM AND CONTROLS}
+\sect{同样的权重更新，为什么允许相反的结果？}
+令 $U=F_{1\to h}$，$V=F_{h\to0}$，$D=F_{1\to0}$。记 $\delta$ 为参数沿训练更新方向的一阶变化。链式法则给出
+\[
+ \delta G_1=\delta D(z),\qquad
+ \delta G_2=J_V(U(z))\,\delta U(z)+(\delta V)(U(z)).
+\]
+第一跳改变中间状态，第二跳传播这个变化，自身也在更新。训练只对抽到的区间约束状态差，两跳目标还停止了梯度。两条路径到真实分布的距离没有同步变化的保证。
+
+\sect{核对导数变化的来源}
+写 $R=J_2-J_1$，能量差满足
+\[
+ E_2-E_1=\underbrace{\|R\|_F^2/d}_{E_R}+
+ \underbrace{2\langle J_1,R\rangle_F/d}_{C}.
+\]
+$E_R$ 衡量导数差的大小。$C$ 取决于差异方向，与表 16 的 FID 交互项含义不同。
+
+\capn{表 18\quad 组 I，固定中点与统一中点。统计量均为后期减早期}
+\begin{tbl}[9.2]{1.12}{lrrrr}
+\thd 模型 & $h$ & $\Delta E_R$ & $\Delta C$ & $\Delta(E_2-E_1)$\\
+\tabinput tables/je_paths.tex
+\end{tbl}
+XL/2 在 $h=0.68$ 的两步 JE 均值为 116.60 和 100.16，远高于对应的中位数 13.23 和 11.06。单换第一跳时，两步 JE 改变 $+10.18\pm90.01$。单换第二跳时改变 $-7.66\pm11.25$，交互为 $-18.96\pm37.37$。这些估计不足以解释表 16 的稳定排序。
+
+\sect{哪些变化可以归给 Bellman 项？}
+在 B/2 上比较相同训练预算的 iMF。以下是 6K 到 24K 的变化之差，和表 6 的末点差值意义不同。
+\begin{tbl}[9.2]{1.12}{lrrr}
+\thd B/2，$P=50\%$ & $\Delta_{\beta=0}$ & $\Delta_{\beta=0.1}$ & 后者减前者\\
+一步 FID & $-0.06541$ & $-0.09601$ & $-0.03060$\\
+两步 FID，$h=0.36$ & $-0.05440$ & $-0.04901$ & $+0.00539$\\
+一步 JE 均值 & $+0.476$ & $+0.362$ & $-0.114$\\
+两步 JE 均值 & $+1.298$ & $+0.840$ & $-0.457$\\
+\end{tbl}
+\note{加入辅助项后，一步多改善 0.03060，两步少改善 0.00539。L/2、XL/2 缺少匹配的无辅助项轨迹，无法归因。}
+
+\newpart{16}{一步和两步，改变了哪些分布统计量？}{FEATURE MOMENTS}
+FID 与 JE 没有单调关系。平移所有生成特征可以改变 FID 中的均值项，却不改变特征雅可比。
+
+\sect{把 FID 分成三项}
+生成和参考特征矩为 $(\mu,\Sigma)$ 和 $(\mu_*,\Sigma_*)$，令 $a=\sqrt{\operatorname{tr}\Sigma}$，$b=\sqrt{\operatorname{tr}\Sigma_*}$。将迹项加减 $2ab$ 得
+\[
+\mathrm{FID}=\underbrace{\|\mu-\mu_*\|^2}_{\text{均值}}
++\underbrace{(a-b)^2}_{\text{总尺度}}
++\underbrace{2ab-2\operatorname{tr}\!\left[(\Sigma_*^{1/2}\Sigma\Sigma_*^{1/2})^{1/2}\right]}_{\text{协方差形状项}}.
+\]
+形状项比较归一化的协方差结构，以 $ab$ 加权，包含方向间的方差分配与相关性。
+
+\capn{表 19\quad XL/2，固定 $h=0.68$，相同噪声和类别的独立诊断}
+\begin{tbl}[9.3]{1.15}{llrrrr}
+\thd NFE & 权重 & 均值 & 总尺度 & 协方差形状项 & FID\\
+\tabinput tables/moments.tex
+\end{tbl}
+\note{种子 800127、800128 各生成 4,096 张，合并后按 8,192 张重算特征矩。FP32，禁用 TF32。沿用正式计分器。小样本 FID 有偏，只比较表内变化。}
+
+
+一步 FID 增加 0.9553，特征均值与协方差形状项分别增加 0.3518、0.6736，总尺度反而更接近真实数据。两步的三项都改善，均值项下降最多。分开看两个种子，三项变化的方向也分别一致。
+
+\capn{表 20\quad XL/2 两跳交叉诊断。种子 800127，4,096 张，均相对 AA}
+\begin{tbl}[9.1]{1.12}{lrrrr}
+\thd 分量 & 只换第一跳 & 只换第二跳 & 交互项 & 两跳合计\\
+\tabinput tables/moment_cross.tex
+\end{tbl}
+\note{A 为 9K，B 为 24K。沿用表 16 的四格设计。此处只在第一个噪声流上额外生成 AB、BA，因此合计与表 19 的合并估计不同。}
+
+\boxnote{仅换第一跳，均值项比仅换第二跳多降 0.1248。分解定位了两档 FID 反向变化的来源，但无法确定哪种训练梯度导致了变化。}
+
+\newpart{17}{敏感度是否集中在少数方向？}{SPECTRUM AND READOUT}
+总能量相同的映射，可能在许多方向上均匀响应，也可能主要响应少数方向。我们在 32 个固定样本上估计每个雅可比最大的奇异值 $\sigma_1$ 和稳定秩
+\[
+  r_{\rm s}=\frac{\|J\|_F^2}{\sigma_1^2}
+  =\frac{\sum_j\sigma_j^2}{\max_j \sigma_j^2}.
+\]
+同样的总能量下，稳定秩越小，最强方向所占的份额越大。这里的稳定秩衡量单个样本附近的响应集中程度，不能当作模型覆盖的类别数。
+
+\capn{表 21\quad 早晚权重的中位数，以及按样本配对的均值变化}
+\begin{tbl}[8.85]{1.1}{lrrrrr}
+\thd 模型 & NFE & $\sigma_1$ 中位数 & $\Delta\sigma_1$ & $r_{\rm s}$ 中位数 & $\Delta r_{\rm s}$\\
+\tabinput tables/spectrum.tex
+\end{tbl}
+\note{对 $J^\top J$ 做 10 次幂迭代。第 8 至第 10 次的相对增幅在各组的第 90 百分位均低于 0.83\%。分子使用 8 个探针估计。有限迭代和随机估计都有误差，表中为近似值。}
+
+XL/2 两步的稳定秩中位数从 1.83 升到 2.64，但两档 FID 同时改善的 B/2 也出现类似变化。XL/2 两步最大奇异值的中位数下降，均值差却为正，说明样本尾部会影响结论。
+\sect{在图像和特征空间重新测 JE}
+另取 32 个独立样本，每样本 8 个探针，FP32，VAE 输入除以 0.18125。解码 RGB 截断到 $[-1,1]$，共 196,608 维。连续特征使用相同 Inception 的 2,048 维池化输出，取消 uint8 取整以保留梯度。
+
+\capn{表 22\quad 各自读出空间内比较。两种读出的维数和量纲不同}
+\begin{tbl}[9.0]{1.10}{lrrrrrr}
+\thd 读出 & NFE & 9K 均值 & 24K 均值 & 9K 中位数 & 24K 中位数 & 配对均值差\\
+\tabinput tables/readout.tex
+\end{tbl}
+\note{截断饱和比例，一步为 0.99\% 和 0.97\%，两步为 0.65\% 和 0.90\%。连续特征实现对同一整型测试输入与计分器的最大输出差为零。}
+四组中位数都下降。两步特征 JE 的均值差为 $+8.34\pm142.52$，无法证明第二跳稳定恢复了一步失去的敏感度。
+
+\newpart{18}{方向响应和有限步误差}{PROPAGATION}
+32 个样本各用一个随机符号方向。第二跳沿用第一跳传来的切向量。表中为逐层响应的均方根在样本上的平均，A、B 为表 15 的早晚权重。
+
+\capn{表 23\quad XL/2 的逐层方向响应，固定 $h=0.68$}
+\begin{tbl}[9.1]{1.02}{llrrrrrr}
+\thd 路径 & 权重 & 输入 & 嵌入 & 第 1 块 & 第 14 块 & 第 28 块 & 状态输出\\
+\tabinput tables/direction.tex
+\end{tbl}
+两步输出均值升高，配对变化为 $+3.097\pm3.596$，中位数却从 2.893 降到 2.308。各层维数和归一化方式不同，只在相同位置比较权重。
+
+\sect{更接近多步参考，是否也更接近真实图像？}
+对每份 EMA 分别构造经过 $h$ 的 16 步参考，得到中点 $m_*$ 和终点 $x_*$。令 $m=U(z)$。两步终点误差可精确拆为
+\[
+ V(m)-x_*=\underbrace{V(m)-V(m_*)}_{p\ \text{第一跳误差经传播}}
+ +\underbrace{V(m_*)-x_*}_{b\ \text{第二段自身误差}}.
+\]
+\capn{表 24\quad 逐坐标均方误差。$D_{32}$ 是换用 32 步参考后两步误差减一步误差}
+\begin{tbl}[8.7]{1.00}{lrlrrrrrrr}
+\thd 模型 & $h$ & 权重 & 中点误差 & $p^2$ & $b^2$ & $2pb$ & 两步 & 一步 & $D_{32}$\\
+\tabinput tables/prop.tex
+\end{tbl}
+\note{网格在 $h$ 两侧分段等距。两步误差是前三项之和。$2pb$ 是逐坐标乘积均值的两倍。}
+
+\boxnote{所有行的两步误差均低于一步，换 32 步参考仍成立。XL/2 在 $h=0.68$ 时，一步误差从 0.1582 降到 0.1456，FID 却上升 0.9809。接近自身参考轨迹不能保证接近真实分布。}
+
+\newpart{19}{选中点会改变两步收益吗？}{FROZEN SCHEDULES}
+同一权重下，更改中点只会影响两步生成。这里检验三种预先选定的时间，不把旧速度实验并入表 6 和表 7 的 XT 消融。每组使用三个相同的生成种子，各 4,096 张，分数仅在本页比较。
+
+\sect{在计分前锁定时间}
+\textbf{B/2 旧版 6K。} 速度空间一致性，LR=$5\times10^{-7}$，$\beta=0.3$。按原文件的 SHA-256 核对。旧实验以 16 步终点为参考，在 $h_0=0.5$ 做一次局部最小二乘更新，锁定 $h=0.509840$。独立验证时，端点均方误差从 0.084527 降至 0.083546。这里单独检验其 FID。
+
+\textbf{L/2 发布权重。} 应变方案由先前 8 个验证样本、12 格时间网格得到 $h=0.275907$，校准缩放为 0.18215。计分统一使用原生解码缩放 0.18125，比较历史中点 0.20 和均匀中点 0.50。保留原校准和计分缩放的差异。
+
+\textbf{B/2 的一次导数选点。} 另取 256 个训练集 VAE 后验均值解码样本和 256 个独立噪声。把每张图平均池化为 $8\times8$ RGB，匹配 192 维特征的均值和协方差。在 $h_0=0.5$ 只计算一次特征方向导数，对局部二次上界求极小，锁定 $h=0.503828$ 后计分。未用正式评测集选点。
+
+\capn{表 25\quad NFE 2，逐种子 FID-4096 与三次均值}
+\begin{tbl}[9.1]{1.19}{llrrrrr}
+\thd 模型 & 选点依据 & $h$ & 种子 0 & 种子 1 & 种子 2 & 均值\\
+\tabinput tables/pilot.tex
+\end{tbl}
+\note{B/2 的固定 0.36 和均匀结果复用同一权重的原始记录，Geometric Rollout 在这份权重上也选 0.36。批量 64，SiT 用 BF16 自动混合精度，VAE 为 FP32。不同模型的绝对 FID 不作横比。}
+
+\sect{局部误差下降不能保证两步 FID 更低}
+在 L/2 上，应变选点相对均匀中点改善 0.59775，但比历史固定点差 0.15369，三个种子排序相同。B/2 传播误差选点相对均匀中点只改善 0.00705，落后于固定中点 0.11133。特征矩选点也只在一个种子上优于固定中点，均值落后 0.10404。这些结果支持保留原有路径。
+
+\note{特征校准采用 FP32，批量 4，耗时 45.1 秒，显存峰值 3,420 MiB。中心差分步长 0.001 时，方向导数相对误差为 0.00091。额外开销只发生在校准时，推理仍用两次网络调用。}
+
+\newpart{20}{结果如何复核}{SOURCES AND PROTOCOL}
+\sect{采样和指标}
+使用各模型原生的 EMA、类别条件及 VAE。一步统一走 $1\to0$。两步以 $1\to h\to0$ 计两次网络调用。几何网格用 $t_i=h q^{i-1}$ 提出内部节点，可经局部调整。校准在计分前完成，离线搜索成本不计入单张图的 NFE。
+
+CIFAR 以完整训练集为参考，每项生成 50,000 张。ZhuYu B/2 及 Snap 为 50,000 张，ZhuYu L/2、XL/2 由 $8\times128\times49$ 张组成。报告固定路径时只比较同一条路径。报告各自校准分数时保留中点。超界、未完成、未报告三类情况均不以零补齐。
+
+\sect{数据与可复现性}
+报告中的轮次均为权重对应的训练预算。ImageNet 以 5,004 次有效更新为一轮。CIFAR 批量 64、256、1,024 每轮依次为 781、195、48 次更新。表中差值先用未舍入的数据计算。单次曲线上的连续检查点相互关联，窗口最低值不代表独立重复。
+
+报告目录下的 \texttt{data/} 收录逐轮 FID、固定路径消融与发布起点。\texttt{build.py} 从 CSV 生成图表，静态对照见 \texttt{report.tex}。配对诊断的原始统计、检查点哈希与分析代码位于 Git 仓库中的 \href{https://github.com/AnthonyHongXiao/Meanflow/tree/main/reproduction/results/je-split-02}{JE-SPLIT-02 结果目录}。
+
+\sect{论文与模型来源}
+\refitem{1}{https://arxiv.org/pdf/2505.13447}{Geng et al. Mean Flows for One-step Generative Modeling. 2025.}
+\note{表 1(a) 为非对角比例消融，表 2 与表 3 分别为 ImageNet 和 CIFAR-10 比较，附录给出优化与训练配置。}
+\refitem{2}{https://arxiv.org/html/2510.20771v1}{AlphaFlow: Understanding and Improving MeanFlow Models. 2025.}
+\note{表 1 的标准 B/2、XL/2 及对应 MeanFlow 复现列。Snap 模型采用其公开的 MeanFlow CFG 权重。}
+\refitem{3}{https://arxiv.org/abs/2512.02012}{Geng et al. Improved Mean Flows: On the Challenges of Fastforward Generative Models.}
+\refitem{4}{https://github.com/Gsunshine/py-meanflow}{Gsunshine / py-meanflow. CIFAR-10 v1 checkpoint and time samplers.}
+\refitem{5}{https://github.com/zhuyu-cs/MeanFlow}{ZhuYu / MeanFlow. ImageNet pretrained weights and training epochs.}
+\refitem{6}{https://github.com/snap-research/alphaflow}{Snap Research / alphaflow. MeanFlow-XL/2 CFG release.}
+\refitem{7}{https://arxiv.org/abs/2612.27729}{Preechakul et al. The Jacobian Energy Deficit in Generative Modeling.}
+\end{document}
