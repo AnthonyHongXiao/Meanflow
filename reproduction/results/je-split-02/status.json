@@ -2,7 +2,7 @@
   "task": "JE-SPLIT-02",
   "received_commit": "6ed08f9f1b79ce0959297580ffd70719a53773cd",
   "received_utc": "2026-12-28T04:21:15Z",
-  "updated_utc": "2026-12-28T05:05:41Z",
+  "updated_utc": "2026-12-28T05:11:22Z",
   "target": "ZhuYu iMF + XT Bellman, beta=0.1, P=0.5, LR=3e-6, seed 137, effective batch 256",
   "allocation": [
     0,
@@ -37,24 +37,25 @@
   },
   "missing": "All requested primary, common h, release, and B beta=0 windows verified. Matched L and XL beta=0 trajectories unavailable.",
   "stages": {
-    "input_je": "Independent 1024-sample confirmations in progress on the same two GPUs.",
+    "input_je": "Completed 16 paired measurements and 3 independent 1,024-sample confirmations.",
     "cross_fid": "NFE-SPLIT-01 A completed, reuse paired stream, no regeneration",
     "direction": "B, L and XL 32 paired samples complete, propagated common input directions.",
     "readout": "XL completed continuous RGB and Inception JE on 32 independent samples. Integer feature parity max_abs=0.",
     "propagation": "16 & 32 step same-EMA endpoints complete.",
     "lambda_control": "B paired JE measured. No full L or XL beta=0.",
-    "sampler": "Found matching historical B velocity 6K and L release SHA. Frozen pilots queued.",
+    "sampler": "Matched B, L checks running. Corrected LMDB path type for calibration after first attempt. Requeued.",
     "new_training": "not scheduled",
     "smoke": "passed on XL and L, excluded from results"
   },
-  "next": "Finish paired confirmations, XL moment checks and frozen sampler pilots. Compile the report.",
-  "estimate": "Initial 16 paired records finished 04:55 UTC. Follow-up checks in progress.",
+  "next": "Check development calibration, export its locked schedule, score separately, and publish the PDF.",
+  "estimate": "All noise JE pairs complete. Frozen grid and moment evaluations active.",
   "verification": "Strict tensor EMA loads, source checks and FP32 one-hop parity with native architecture. All 13 maximum absolute errors equal zero. 41 tests passed. Pilot verification passed.",
   "completed_files": [
     "b-0-6-h036.json",
     "b-6-24-h036-repeat.json",
     "b-6-24-h036.json",
     "b-6-24-h050.json",
+    "b-confirm.json",
     "b-control-6-24-h036.json",
     "b-control-6-24-h050.json",
     "b-geometry.json",
@@ -63,6 +64,7 @@
     "l-6-12-h025.json",
     "l-6-12-h050.json",
     "l-6-24-h025.json",
+    "l-confirm.json",
     "l-geometry.json",
     "smoke-l.json",
     "smoke-xl.json",
@@ -71,8 +73,9 @@
     "xl-9-24-h050.json",
     "xl-9-24-h068-repeat.json",
     "xl-9-24-h068.json",
+    "xl-confirm.json",
     "xl-geometry.json",
     "xl-readout.json"
   ],
-  "formal_pairs": 16
+  "formal_pairs": 19
 }

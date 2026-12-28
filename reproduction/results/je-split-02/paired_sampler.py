@@ -44,7 +44,7 @@ def fit(vae,net):
     torch.backends.cudnn.allow_tf32 = False
     cfg = plan["development"]
     g = torch.Generator().manual_seed(cfg["seed"])
-    dataset = LMDBLatentsDataset(args.data,flip_prob=0.)
+    dataset = LMDBLatentsDataset(str(args.data),flip_prob=0.)
     ids = torch.randperm(len(dataset),generator=g)[:cfg["count"]].tolist()
     z = torch.randn(len(ids),4,32,32,generator=g)
     y = torch.randint(1000,(len(ids),),generator=g)
