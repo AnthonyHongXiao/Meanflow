@@ -1,0 +1,85 @@
+{
+  "plan": {
+    "B": {
+      "source": "ZhuYu B/2 6K velocity, LR 5e-7, beta 0.3",
+      "sha256": "797e174bb1427177b271817e8afdc1002b5ef48c8b60154ce4c2432ca2905d78",
+      "release": "11b0004b66f0b52b71a2631eb9a6e3d79bcde5a9fc6ed7b56b4f9dc4df63f302",
+      "test": {
+        "propagation": 0.5098395660075353
+      },
+      "reuse": "paired_fid.csv, same checkpoint, fixed_B (= rollout) and uniform"
+    },
+    "L": {
+      "source": "ZhuYu L/2 release, strain calibration used 0.18215, score all grids with native 0.18125",
+      "sha256": "3707da0abd6e747d450c4931f010e1cf58d3a38c7f15e2034c2451d8915ad828",
+      "test": {
+        "fixed": 0.2,
+        "uniform": 0.5,
+        "strain": 0.27590731436751653
+      }
+    },
+    "development": {
+      "model": "B",
+      "seed": 800126,
+      "count": 256,
+      "batch": 4,
+      "readout": "8x8 average-pooled continuous RGB, 192 features from VAE",
+      "h0": 0.5,
+      "limits": [
+        0.05,
+        0.95
+      ],
+      "damping": 0,
+      "fd_eps": [
+        0.001,
+        0.0003,
+        0.0001
+      ],
+      "fd_relative_limit": 0.12
+    },
+    "eval": {
+      "batch": 64,
+      "count": 4096,
+      "seeds": [
+        0,
+        1,
+        2
+      ],
+      "sampler": "native mean velocity",
+      "nfe": 2,
+      "scale": 0.18125,
+      "precision": "autocast BF16 SiT, fp32 sd-vae-ft-ema, tf32 allowed",
+      "metric": "inception-v3-compat 2048 ADM",
+      "seed_multiplier": 1000003
+    }
+  },
+  "development": {
+    "h": 0.5038277123141865,
+    "numerator": -0.12519278176068682,
+    "denominator": 32.70694646948477,
+    "distance_at_h0": 2.870051187726162,
+    "linearized_upper_bound": 2.869571985773769,
+    "finite_difference": {
+      "0.001": {
+        "relative": 0.0009061273303814232,
+        "cosine": 0.9999995231628418
+      },
+      "0.0003": {
+        "relative": 0.0037138303741812706,
+        "cosine": 0.9999931454658508
+      },
+      "0.0001": {
+        "relative": 0.007736829575151205,
+        "cosine": 0.999970555305481
+      }
+    },
+    "passed_fd": true,
+    "seconds": 45.056938080117106,
+    "peak_mib": 3420.14208984375,
+    "reference": "training LMDB posterior means",
+    "generated_jvps": 256,
+    "reference_decodes": 256,
+    "fd_extra_samples": 24,
+    "utc": "2026-12-28T05:19:42Z"
+  }
+}

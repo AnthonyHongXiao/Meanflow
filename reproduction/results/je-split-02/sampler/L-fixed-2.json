@@ -1,0 +1,23 @@
+{
+  "model": "L",
+  "method": "fixed",
+  "h": 0.2,
+  "seed": 2,
+  "sha256": "3707da0abd6e747d450c4931f010e1cf58d3a38c7f15e2034c2451d8915ad828",
+  "fid": 12.405203710028331,
+  "seconds": 43.49016365315765,
+  "peak_mib": 22194.69775390625,
+  "batch": 64,
+  "count": 4096,
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "sampler": "native mean velocity",
+  "nfe": 2,
+  "scale": 0.18125,
+  "precision": "autocast BF16 SiT, fp32 sd-vae-ft-ema, tf32 allowed",
+  "metric": "inception-v3-compat 2048 ADM",
+  "seed_multiplier": 1000003
+}

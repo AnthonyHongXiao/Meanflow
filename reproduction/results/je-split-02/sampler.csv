@@ -1,10 +1,22 @@
-model,method,h,seed,fid,count,source
-B,uniform,0.5,0,13.55256857958949,4096,pilot
-B,uniform,0.5,1,13.548200066594177,4096,pilot
-B,uniform,0.5,2,13.870655436503682,4096,pilot
-B,fixed_B,0.36,0,13.472660777000556,4096,pilot
-B,fixed_B,0.36,1,13.513531575340437,4096,pilot
-B,fixed_B,0.36,2,13.63010878040518,4096,pilot
-B,rollout,0.36,0,13.472660777000556,4096,pilot
-B,rollout,0.36,1,13.513531575340437,4096,pilot
-B,rollout,0.36,2,13.63010878040518,4096,pilot
+model,method,h,seed,fid,count,source,sha256,seconds,peak_mib,batch,seeds,sampler,nfe,scale,precision,metric,seed_multiplier
+B,uniform,0.5,0,13.55256857958949,4096,pilot,,,,,,,,,,,
+B,uniform,0.5,1,13.548200066594177,4096,pilot,,,,,,,,,,,
+B,uniform,0.5,2,13.870655436503682,4096,pilot,,,,,,,,,,,
+B,fixed_B,0.36,0,13.472660777000556,4096,pilot,,,,,,,,,,,
+B,fixed_B,0.36,1,13.513531575340437,4096,pilot,,,,,,,,,,,
+B,fixed_B,0.36,2,13.63010878040518,4096,pilot,,,,,,,,,,,
+B,rollout,0.36,0,13.472660777000556,4096,pilot,,,,,,,,,,,
+B,rollout,0.36,1,13.513531575340437,4096,pilot,,,,,,,,,,,
+B,rollout,0.36,2,13.63010878040518,4096,pilot,,,,,,,,,,,
+B,propagation,0.5098395660075353,0,13.595742434099861,4096,JE-SPLIT-02,797e174bb1427177b271817e8afdc1002b5ef48c8b60154ce4c2432ca2905d78,35.675906252115965,20442.228515625,64,"[0, 1, 2]",native mean velocity,2,0.18125,"autocast BF16 SiT, fp32 sd-vae-ft-ema, tf32 allowed",inception-v3-compat 2048 ADM,1000003
+B,propagation,0.5098395660075353,1,13.458699614783086,4096,JE-SPLIT-02,797e174bb1427177b271817e8afdc1002b5ef48c8b60154ce4c2432ca2905d78,35.346659037983045,20442.228515625,64,"[0, 1, 2]",native mean velocity,2,0.18125,"autocast BF16 SiT, fp32 sd-vae-ft-ema, tf32 allowed",inception-v3-compat 2048 ADM,1000003
+B,propagation,0.5098395660075353,2,13.895844424346592,4096,JE-SPLIT-02,797e174bb1427177b271817e8afdc1002b5ef48c8b60154ce4c2432ca2905d78,35.371206763898954,20442.228515625,64,"[0, 1, 2]",native mean velocity,2,0.18125,"autocast BF16 SiT, fp32 sd-vae-ft-ema, tf32 allowed",inception-v3-compat 2048 ADM,1000003
+L,fixed,0.2,0,12.44691025544222,4096,JE-SPLIT-02,3707da0abd6e747d450c4931f010e1cf58d3a38c7f15e2034c2451d8915ad828,43.394640112062916,22194.69775390625,64,"[0, 1, 2]",native mean velocity,2,0.18125,"autocast BF16 SiT, fp32 sd-vae-ft-ema, tf32 allowed",inception-v3-compat 2048 ADM,1000003
+L,fixed,0.2,1,12.04219546056737,4096,JE-SPLIT-02,3707da0abd6e747d450c4931f010e1cf58d3a38c7f15e2034c2451d8915ad828,43.52729549002834,22194.69775390625,64,"[0, 1, 2]",native mean velocity,2,0.18125,"autocast BF16 SiT, fp32 sd-vae-ft-ema, tf32 allowed",inception-v3-compat 2048 ADM,1000003
+L,fixed,0.2,2,12.405203710028331,4096,JE-SPLIT-02,3707da0abd6e747d450c4931f010e1cf58d3a38c7f15e2034c2451d8915ad828,43.49016365315765,22194.69775390625,64,"[0, 1, 2]",native mean velocity,2,0.18125,"autocast BF16 SiT, fp32 sd-vae-ft-ema, tf32 allowed",inception-v3-compat 2048 ADM,1000003
+L,strain,0.27590731436751653,0,12.592898861758442,4096,JE-SPLIT-02,3707da0abd6e747d450c4931f010e1cf58d3a38c7f15e2034c2451d8915ad828,43.45926990220323,22194.69775390625,64,"[0, 1, 2]",native mean velocity,2,0.18125,"autocast BF16 SiT, fp32 sd-vae-ft-ema, tf32 allowed",inception-v3-compat 2048 ADM,1000003
+L,strain,0.27590731436751653,1,12.164104972574535,4096,JE-SPLIT-02,3707da0abd6e747d450c4931f010e1cf58d3a38c7f15e2034c2451d8915ad828,43.497969947056845,22194.69775390625,64,"[0, 1, 2]",native mean velocity,2,0.18125,"autocast BF16 SiT, fp32 sd-vae-ft-ema, tf32 allowed",inception-v3-compat 2048 ADM,1000003
+L,strain,0.27590731436751653,2,12.598382795303337,4096,JE-SPLIT-02,3707da0abd6e747d450c4931f010e1cf58d3a38c7f15e2034c2451d8915ad828,43.46379906311631,22194.69775390625,64,"[0, 1, 2]",native mean velocity,2,0.18125,"autocast BF16 SiT, fp32 sd-vae-ft-ema, tf32 allowed",inception-v3-compat 2048 ADM,1000003
+L,uniform,0.5,0,13.091048995193717,4096,JE-SPLIT-02,3707da0abd6e747d450c4931f010e1cf58d3a38c7f15e2034c2451d8915ad828,43.47544203302823,22194.69775390625,64,"[0, 1, 2]",native mean velocity,2,0.18125,"autocast BF16 SiT, fp32 sd-vae-ft-ema, tf32 allowed",inception-v3-compat 2048 ADM,1000003
+L,uniform,0.5,1,12.810881086802112,4096,JE-SPLIT-02,3707da0abd6e747d450c4931f010e1cf58d3a38c7f15e2034c2451d8915ad828,43.48311725794338,22194.69775390625,64,"[0, 1, 2]",native mean velocity,2,0.18125,"autocast BF16 SiT, fp32 sd-vae-ft-ema, tf32 allowed",inception-v3-compat 2048 ADM,1000003
+L,uniform,0.5,2,13.24669347633585,4096,JE-SPLIT-02,3707da0abd6e747d450c4931f010e1cf58d3a38c7f15e2034c2451d8915ad828,43.46127732982859,22194.69775390625,64,"[0, 1, 2]",native mean velocity,2,0.18125,"autocast BF16 SiT, fp32 sd-vae-ft-ema, tf32 allowed",inception-v3-compat 2048 ADM,1000003
