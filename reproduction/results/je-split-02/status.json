@@ -2,7 +2,7 @@
   "task": "JE-SPLIT-02",
   "received_commit": "6ed08f9f1b79ce0959297580ffd70719a53773cd",
   "received_utc": "2026-12-28T04:21:15Z",
-  "updated_utc": "2026-12-28T04:45:32+00:00",
+  "updated_utc": "2026-12-28T04:56:08Z",
   "target": "ZhuYu iMF + XT Bellman, beta=0.1, P=0.5, LR=3e-6, seed 137, effective batch 256",
   "allocation": [
     0,
@@ -37,29 +37,38 @@
   },
   "missing": "All requested primary, common h, release, and B beta=0 windows verified. Matched L and XL beta=0 trajectories unavailable.",
   "stages": {
-    "input_je": "running",
+    "input_je": "16 primary paired measurements complete. Expanding to independent samples.",
     "cross_fid": "NFE-SPLIT-01 A completed, reuse paired stream, no regeneration",
-    "direction": "queued",
+    "direction": "started XL then L and B",
     "readout": "queued for XL",
-    "propagation": "queued",
+    "propagation": "16- and 32-step grids in progress",
     "lambda_control": "B paired JE measured. No full L or XL beta=0.",
     "sampler": "Found matching historical B velocity 6K and L release SHA. Frozen pilots queued.",
     "new_training": "not scheduled",
     "smoke": "passed on XL and L, excluded from results"
   },
-  "next": "Collect repeats, release windows and 1024-sample checks. Verify the schedule before scoring the independent development pilot.",
-  "estimate": "Primary 16 paired runs near 04:56 UTC. Independent expanded and readout checks follow on the same GPUs.",
+  "next": "Verify independent estimates, directional and finite-step decomposition. Score frozen schedules and separate the Inception moment terms.",
+  "estimate": "Initial 16 paired records finished 04:55 UTC. Follow-up checks in progress.",
   "verification": "Strict tensor EMA loads, source checks and FP32 one-hop parity with native architecture. All 13 maximum absolute errors equal zero. 41 tests passed. Pilot verification passed.",
   "completed_files": [
+    "b-0-6-h036.json",
+    "b-6-24-h036-repeat.json",
     "b-6-24-h036.json",
     "b-6-24-h050.json",
     "b-control-6-24-h036.json",
     "b-control-6-24-h050.json",
+    "l-0-6-h025.json",
+    "l-6-12-h025-repeat.json",
     "l-6-12-h025.json",
     "l-6-12-h050.json",
+    "l-6-24-h025.json",
     "smoke-l.json",
     "smoke-xl.json",
+    "xl-0-9-h068.json",
+    "xl-6-24-h068.json",
     "xl-9-24-h050.json",
+    "xl-9-24-h068-repeat.json",
     "xl-9-24-h068.json"
-  ]
+  ],
+  "formal_pairs": 16
 }
