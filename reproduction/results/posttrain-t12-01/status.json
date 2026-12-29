@@ -1,0 +1,120 @@
+{
+  "task": "POSTTRAIN-T12-01",
+  "accepted_commit": "e371d76eb725400de484c16f32ff1e26ce3adebf",
+  "received_utc": "2026-12-29T06:12:13Z",
+  "paper_version": "5a4f742",
+  "updated_utc": "2026-12-29T06:17:30Z",
+  "status": "running",
+  "host": "181",
+  "priority": "B2-NFE2-PRE01",
+  "jobs": {
+    "B2-NFE2-PRE01": {
+      "status": "running",
+      "accepted_commit": "e371d76eb725400de484c16f32ff1e26ce3adebf",
+      "received_utc": "2026-12-29T06:12:13Z",
+      "started_utc": "2026-12-29T06:14:04Z",
+      "pid": 1395438,
+      "workers": [
+        {
+          "gpu": 0,
+          "uuid": "GPU-382b3f21-0498-98aa-9401-1ee3620c5aff",
+          "pid": 1395633,
+          "seed": 0,
+          "h": 0.41,
+          "mf_images": 19264
+        },
+        {
+          "gpu": 3,
+          "uuid": "GPU-79229d75-fafd-7e41-8b43-883d999b7e42",
+          "pid": 1395636,
+          "seed": 1,
+          "h": 0.41,
+          "mf_images": 19264
+        }
+      ],
+      "checks": [
+        "21 historical pairs validated",
+        "Both 72k checkpoints matched the archived SHA256",
+        "GPU UUIDs verified, VAE and ADM statistics present, three tests passed"
+      ],
+      "phase": "screen",
+      "screen_pairs": 8,
+      "holdout_pairs": 2,
+      "eta_utc_estimate": "2026-12-29T07:25:00Z",
+      "eta_basis": "Provisional. Both GPUs processed 9,600 samples in ~79 s. Ten 50K model evaluations per card plus FID and loading overhead. Recheck at first pair."
+    },
+    "L-iMF-shared-boundary": {
+      "status": "cancelled",
+      "reason": "User stop. No restart.",
+      "gpus": [
+        0,
+        3
+      ],
+      "last_scored_checkpoint": 84000,
+      "last_logged_step": 85400,
+      "interrupted_target": 87000
+    },
+    "native-iMF": {
+      "status": "cancelled",
+      "reason": "User stopped iMF. No native or shared-boundary iMF launch."
+    },
+    "Snap-XL-p0": {
+      "status": "running",
+      "gpus": [
+        4,
+        6
+      ],
+      "latest_scored": 36000,
+      "fid": [
+        4.128790513448905,
+        2.4146487781665655
+      ],
+      "h": 0.423232
+    },
+    "Snap-XL-p50": {
+      "status": "running",
+      "gpus": [
+        1,
+        5
+      ],
+      "latest_scored": 42000,
+      "fid": [
+        5.224569617947282,
+        2.3101000573620354
+      ],
+      "h": 0.593122
+    },
+    "B40": {
+      "status": "preflight",
+      "gpu": 0,
+      "after": "B2-NFE2-PRE01",
+      "resume_candidate": 24000,
+      "endpoint": 200160,
+      "eta": "~5.2 days if compatible. Verify state and data order first."
+    },
+    "C-MF": {
+      "status": "preflight",
+      "gpu": 3,
+      "after": "B2-NFE2-PRE01",
+      "nfe": [
+        4,
+        6
+      ],
+      "steps": 6248
+    },
+    "C-IMM": {
+      "status": "pending"
+    },
+    "C-CTM": {
+      "status": "pending"
+    },
+    "IN-IMM": {
+      "status": "pending"
+    },
+    "IN-CTM": {
+      "status": "unavailable",
+      "reason": "No matching ImageNet-256 checkpoint identified."
+    }
+  },
+  "next": "Finish all eight new screening pairs and two locked holdouts. Hand off GPU 0 to B40 and GPU 3 to C-MF. Do not resume iMF."
+}
