@@ -3,7 +3,7 @@
   "accepted_commit": "e371d76eb725400de484c16f32ff1e26ce3adebf",
   "received_utc": "2026-12-29T06:12:13Z",
   "paper_version": "5a4f742",
-  "updated_utc": "2026-12-29T06:28:59Z",
+  "updated_utc": "2026-12-29T06:47:35Z",
   "status": "running",
   "host": "181",
   "priority": "B2-NFE2-PRE01",
@@ -20,15 +20,15 @@
           "uuid": "GPU-382b3f21-0498-98aa-9401-1ee3620c5aff",
           "pid": 1395633,
           "current": {
-            "done": 3264,
+            "done": 38464,
             "grid": [
               1,
-              0.41,
+              0.44,
               0
             ],
             "phase": "running",
             "pid": 1395633,
-            "seed": 2,
+            "seed": 1,
             "tag": "xt0"
           }
         },
@@ -37,7 +37,7 @@
           "uuid": "GPU-79229d75-fafd-7e41-8b43-883d999b7e42",
           "pid": 1395636,
           "current": {
-            "done": 3264,
+            "done": 35264,
             "grid": [
               1,
               0.44,
@@ -45,7 +45,7 @@
             ],
             "phase": "running",
             "pid": 1395636,
-            "seed": 0,
+            "seed": 2,
             "tag": "xt0"
           }
         }
@@ -59,8 +59,8 @@
       "screen_pairs": 8,
       "holdout_pairs": 2,
       "eta_utc_estimate": "2026-12-29T07:25:00Z",
-      "eta_basis": "First two paired 50k evaluations completed in parallel, ~414-418 s per score. Eight more scores per device including holdouts, plus loading and selection.",
-      "screen_pairs_completed": 2,
+      "eta_basis": "First four new pairs measured 413-418 seconds per 50K model evaluation. Two more pairs per card for screening including the pair in progress, then one holdout pair per card.",
+      "screen_pairs_completed": 4,
       "holdout_pairs_completed": 0,
       "preliminary_screen": [
         {
@@ -72,6 +72,20 @@
             0
           ],
           "mf": 4.95895562601919,
+          "rng_seed": 0,
+          "samples": 50000,
+          "seed": 0,
+          "source": "screen"
+        },
+        {
+          "bf": 5.001096457242284,
+          "delta": 0.011641115501390686,
+          "grid": [
+            1,
+            0.44,
+            0
+          ],
+          "mf": 4.989455341740893,
           "rng_seed": 0,
           "samples": 50000,
           "seed": 0,
@@ -90,25 +104,70 @@
           "samples": 50000,
           "seed": 1,
           "source": "screen"
+        },
+        {
+          "bf": 5.055525879921163,
+          "delta": 0.008957789558962759,
+          "grid": [
+            1,
+            0.41,
+            0
+          ],
+          "mf": 5.0465680903622,
+          "rng_seed": 2000006,
+          "samples": 50000,
+          "seed": 2,
+          "source": "screen"
         }
       ],
       "delta_definition": "FID(+beta) minus FID(MF), negative favors +beta. Exploratory only."
     },
     "L-iMF-shared-boundary": {
-      "status": "cancelled",
-      "reason": "User stop. No restart.",
+      "status": "running",
+      "host": "112",
       "gpus": [
-        0,
-        3
+        7
       ],
-      "last_scored_checkpoint": 84000,
-      "last_logged_step": 85400,
-      "interrupted_target": 87000,
-      "last_saved_step": 85000
+      "driver_pid": 1687414,
+      "pid": 1688232,
+      "arm": "l_imf_xt_w1_p50",
+      "scope": "ZhuYu MF initialization, shared boundary. Diagnostic only. No native iMF table entries.",
+      "previous_181": {
+        "status": "stopped",
+        "last_logged_step": 85400,
+        "full_state_step": 85000,
+        "last_scored_step": 84000
+      },
+      "resume_sha256": "6dc99a7451da33f9a87122e2d2b2d85a592e0d637a1bc239bd72cb2ea0e0ce51",
+      "resume_step": 85000,
+      "first_saved_after_resume": 85001,
+      "target": 120000,
+      "lr": 0.000003,
+      "beta": 0.1,
+      "p_equal": 0.5,
+      "bellman_space": "state",
+      "effective_batch": 256,
+      "microbatch": 32,
+      "accumulation": 8,
+      "nfe": [
+        1,
+        2
+      ],
+      "eval_interval": 3000,
+      "samples": 50176,
+      "metrics": {
+        "step": 85030,
+        "loss": 1.0000619888305664,
+        "grad_norm": 1.3226174116134644,
+        "bellman_loss": 0.000673920672852546,
+        "sec_per_update": 3.3788026560097935
+      },
+      "eta": "Approx. 33 h training plus 12 scheduled evaluations (~38-40 h total) at 3.37 seconds per update.",
+      "note": "Only the blue L/2 arm. Model, EMA, Adam and rank 0 RNG restored. World size 2 to 1, same sample indices but stochastic draws may differ. Shortened the data-loader temporary path before the first update."
     },
     "native-iMF": {
       "status": "cancelled",
-      "reason": "User stopped iMF. No native or shared-boundary iMF launch."
+      "reason": "No native run scheduled. Native comparisons must start from the official full two-head iMF checkpoints. Keep separate from the ZhuYu L/2 continuation."
     },
     "Snap-XL-p0": {
       "status": "running",
@@ -160,7 +219,8 @@
       "queue_pid": 1397956,
       "ema_sha256_beta0": "48dd105266494b8ab98ec6159277355dcfd166b99b7c871f5e3038c3a5a6376c",
       "ema_sha256_beta01": "4faa3ec40b666cae85ba0a867158e22efed1a5038d934d0c996ad767749aa15e",
-      "note": "Original epoch-eight weights verified against archived evaluations. Only fixed four- and six-step runs on seed 67."
+      "note": "Original epoch-eight weights verified against archived evaluations. Only fixed four- and six-step runs on seed 67.",
+      "eta": "Approx. 15-20 min after handoff, extrapolating FID-50k latencies for 1 and 2 evaluations per sample on the same host."
     },
     "C-IMM": {
       "status": "pending",
@@ -178,5 +238,5 @@
       "reason": "No matching ImageNet-256 checkpoint identified."
     }
   },
-  "next": "Finish all eight new screening pairs and two locked holdouts. Hand off GPU 0 to B40 and GPU 3 to C-MF. Do not resume iMF."
+  "next": "After all eight screening pairs and two locked holdouts on 181, hand off GPU 0 to B40 and GPU 3 to C-MF. Only the blue ZhuYu L/2 continuation runs on 112 GPU 7, with the next evaluation at 87K. Stop at 120K."
 }
