@@ -3,7 +3,7 @@
   "accepted_commit": "e371d76eb725400de484c16f32ff1e26ce3adebf",
   "received_utc": "2026-12-29T06:12:13Z",
   "paper_version": "5a4f742",
-  "updated_utc": "2026-12-29T06:52:06Z",
+  "updated_utc": "2026-12-29T06:56:21Z",
   "status": "running",
   "host": "181",
   "priority": "B2-NFE2-PRE01",
@@ -20,16 +20,16 @@
           "uuid": "GPU-382b3f21-0498-98aa-9401-1ee3620c5aff",
           "pid": 1395633,
           "current": {
-            "done": 19264,
+            "done": 64,
             "grid": [
               1,
-              0.44,
+              0.42,
               0
             ],
             "phase": "running",
             "pid": 1395633,
-            "seed": 1,
-            "tag": "xt1"
+            "seed": 3,
+            "tag": "xt0"
           }
         },
         {
@@ -37,16 +37,16 @@
           "uuid": "GPU-79229d75-fafd-7e41-8b43-883d999b7e42",
           "pid": 1395636,
           "current": {
-            "done": 19264,
+            "done": 64,
             "grid": [
               1,
-              0.44,
+              0.42,
               0
             ],
             "phase": "running",
             "pid": 1395636,
-            "seed": 2,
-            "tag": "xt1"
+            "seed": 4,
+            "tag": "xt0"
           }
         }
       ],
@@ -59,8 +59,8 @@
       "screen_pairs": 8,
       "holdout_pairs": 2,
       "eta_utc_estimate": "2026-12-29T07:25:00Z",
-      "eta_basis": "First four new pairs measured 413-418 seconds per 50K model evaluation. Two more pairs per card for screening including the pair in progress, then one holdout pair per card.",
-      "screen_pairs_completed": 4,
+      "eta_basis": "First four new pairs measured 413-418 seconds per 50K model evaluation. The final two pairs use fresh seeds after the screening stage.",
+      "screen_pairs_completed": 6,
       "holdout_pairs_completed": 0,
       "preliminary_screen": [
         {
@@ -106,6 +106,20 @@
           "source": "screen"
         },
         {
+          "bf": 5.002511735188705,
+          "delta": -0.004414213966924763,
+          "grid": [
+            1,
+            0.44,
+            0
+          ],
+          "mf": 5.0069259491556295,
+          "rng_seed": 1000003,
+          "samples": 50000,
+          "seed": 1,
+          "source": "screen"
+        },
+        {
           "bf": 5.055525879921163,
           "delta": 0.008957789558962759,
           "grid": [
@@ -114,6 +128,20 @@
             0
           ],
           "mf": 5.0465680903622,
+          "rng_seed": 2000006,
+          "samples": 50000,
+          "seed": 2,
+          "source": "screen"
+        },
+        {
+          "bf": 5.09715630367009,
+          "delta": 0.004012948380079706,
+          "grid": [
+            1,
+            0.44,
+            0
+          ],
+          "mf": 5.09314335529001,
           "rng_seed": 2000006,
           "samples": 50000,
           "seed": 2,
@@ -210,18 +238,39 @@
     },
     "C-MF": {
       "status": "waiting_for_PRE01",
-      "gpu": 3,
       "after": "B2-NFE2-PRE01",
       "nfe": [
         4,
         6
       ],
       "steps": 6248,
-      "queue_pid": 1397956,
+      "queue_pid": 1402858,
       "ema_sha256_beta0": "48dd105266494b8ab98ec6159277355dcfd166b99b7c871f5e3038c3a5a6376c",
       "ema_sha256_beta01": "4faa3ec40b666cae85ba0a867158e22efed1a5038d934d0c996ad767749aa15e",
-      "note": "Original epoch-eight weights verified against archived evaluations. Only fixed four- and six-step runs on seed 67.",
-      "eta": "Approx. 15-20 min after handoff, extrapolating FID-50k latencies for 1 and 2 evaluations per sample on the same host."
+      "note": "Parallel evaluation after both PRE01 holdouts pass validation. GPU 0 handles the original-loss CIFAR EMA, GPU 3 the Bellman EMA. Both measure NFE 4 and 6. The serial queue exited. No B40 work.",
+      "eta": "Approx. 8-10 min after PRE01 with both cards available. Estimate from historical one- and two-step FID-50K latencies.",
+      "gpus": [
+        0,
+        3
+      ],
+      "workers": [
+        {
+          "gpu": 0,
+          "uuid": "GPU-382b3f21-0498-98aa-9401-1ee3620c5aff",
+          "beta": 0,
+          "arm": "xt_lr3e-6_w0_p0",
+          "phase": "waiting_for_PRE01"
+        },
+        {
+          "gpu": 3,
+          "uuid": "GPU-79229d75-fafd-7e41-8b43-883d999b7e42",
+          "beta": 0.1,
+          "arm": "xt_lr3e-6_w1_p0",
+          "phase": "waiting_for_PRE01"
+        }
+      ],
+      "eval_seed": 67,
+      "samples_per_score": 50000
     },
     "C-IMM": {
       "status": "pending",
@@ -239,5 +288,5 @@
       "reason": "No matching ImageNet-256 checkpoint identified."
     }
   },
-  "next": "Finish screening and both locked holdouts on 181. Release GPU 0 and hand off GPU 3 to C-MF. Leave B40 paused. Continue the blue ZhuYu L/2 run on 112 GPU 7 to 120K."
+  "next": "After screening and both locked holdouts on 181, run the two C-MF evaluations in parallel on GPUs 0 and 3. Leave B40 paused. Continue the blue ZhuYu L/2 run on 112 GPU 7 to 120K."
 }
