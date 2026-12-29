@@ -1,4 +1,4 @@
-# β-Flow · ICML 2027 内部稿 v10
+# β-Flow · ICML 2027 内部稿 v11
 
 用 TeX Live 运行下列命令。论文和独立样图页都可离线编译，图表已随附。正文 6 页，加参考文献及附录共 21 页。未投稿。作者和历史实验元数据在源码中，整包不适合匿名投稿。
 
@@ -20,10 +20,10 @@ python3 analysis/check.py
 python3 analysis/check_opening.py
 ```
 
-需要 NumPy、Pillow 和 Matplotlib。两张主表的 Method 列使用原方法名 MeanFlow、iMF、IMM 和 CTM。表 1 按 NFE 1 / 2 排列，表 2 按 NFE 1 / 2 / 4 / 6 排列。表 2 对未测或未报告的档位用短横线占位。配对实验左列为相同初始化下仅用原损失续训，右列为加入 XT 一致性项的续训。除 CIFAR-10 消融表外，绝对 FID 向零截断至小数点后两位，差值与排名在截断前计算。data/paired.csv 同时提供配对实验各 NFE 的原始分数和显示分数。M 为等预算原损失续训实测，W 为公开权重复测，R 为论文报告，+ Bellman 数值均为本组后训练实测。Pending 表示待测，N/A 表示本次没有相应规格的权重。
+需要 NumPy、Pillow 和 Matplotlib。重新绘制图 5 时，Matplotlib 使用 TeX Live 的 Times 字体和 Computer Modern 数学字体。两张主表的 Method 列使用原方法名 MeanFlow、iMF、IMM 和 CTM。表 1 按 NFE 1 / 2 排列，表 2 按 NFE 1 / 2 / 4 / 6 排列。表 2 对未测或未报告的档位用短横线占位。配对实验左列为相同初始化下仅用原损失续训，右列为加入 XT 一致性项的续训。除 CIFAR-10 消融表外，绝对 FID 向零截断至小数点后两位，差值与排名在截断前计算。data/paired.csv 同时提供配对实验各 NFE 的原始分数和显示分数。M 为等预算原损失续训实测，W 为公开权重复测，R 为论文报告，+ Bellman 数值均为本组后训练实测。Pending 表示待测，N/A 表示本次没有相应规格的权重。
 
 - 第 6 页的表 1 和表 2 分别列 ImageNet-256 和 CIFAR-10。附录 E 的表 5 和表 6 保留文献、不同训练预算及筛选最低值对照。脚本核验其中 68 个本地数值。
-- 第 18 页的图 5 展示 B/2 续训至 72k 的一步与两步 FID。四条 MF 曲线的 48 个检查点均已核对四步和六步数据，灰色共享边界曲线只有一步和两步评测。
+- 第 18 页的图 5 从 0k 画到 72k。黑点来自 data/starts.csv，对应 [ZhuYu 发布权重的 50k 实测](https://github.com/AnthonyHongXiao/Meanflow/blob/abc67ee/reproduction/results/imagenet-b2-posttraining/release-seed-0.json)。一步从共同起点连线。两步的起点为 h=0.40，6k 后的评测为 h=0.36，所以不跨路径连线。四条 MF 曲线的 48 个检查点均已核对四步和六步数据，灰色共享边界曲线只有一步和两步评测。
 - 表 8 直接读取 data/cifar.csv 中 22 组实验前 10 轮的 220 条记录，按完整精度选择每档最低 FID，显示第 10 轮和最低值时向零截断至小数点后六位。
 - 原生 iMF 对照从作者提供的 ImageNet full 权重开始。论文报告值作为已收敛参考，这是工作假设。主计划只续训 +β 分支，保留双头、EMA、Adam 和原损失。native_imf 目录包含独立补丁、检查脚本及恢复记录。截至本次实验记录，原生 B/2 已开始续训，暂无终点评测。共享边界实验单独标记。
 - 图 1 为 8 列样图中的前 4 列，Figure 1 的 iMF 行使用作者推理权重。附录 G 的 120 个图位属于另外三套对照。此前的 hinge 在附录 F.2。

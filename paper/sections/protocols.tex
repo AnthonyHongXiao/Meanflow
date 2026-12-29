@@ -35,7 +35,7 @@ The CIFAR cosine horizon is 128 epochs, with shorter runs truncated. All eligibi
 \begin{figure}[!htb]
 \centering
 \includegraphics[width=.98\linewidth]{b2_curves.pdf}
-\caption{\textbf{Post-training ZhuYu SiT-B/2 on ImageNet-256.} All runs use a learning rate of $3\times10^{-6}$ and XT when $\beta>0$. Open markers show the minima of the blue and green curves. At 72k, $\Delta$ is green minus blue at $P=75\%$. On all four MF curves, two calls give lower FID than both four and six calls at all 12 checkpoints (48 of 48 model--checkpoint pairs). At 72k, the purple curve ($P=0$, $\beta=0.1$) scores 5.92, 4.89, 4.94 and 4.96 at 1, 2, 4 and 6 calls, respectively. The gray $\mathrm{iMF}_{\mathrm{sb}}$ curve has only one- and two-call measurements. For $n\geq 2$ calls the interior times are $0.36(0.55)^j$, $j=0,\ldots,n-2$.}
+\caption{\textbf{Post-training ZhuYu SiT-B/2 on ImageNet-256.} Black dots mark the shared initialization at 0k. In (b) the release uses $h=0.40$, so we plot it separately from the $h=0.36$ curves. All runs use a learning rate of $3\times10^{-6}$ and XT for $\beta>0$. Open markers indicate the blue and green minima. At 72k, green minus blue is $-0.01757$ in (a) and $+0.02215$ in (b). Across all four MF runs and 12 checkpoints from 6k to 72k, two calls beat both four and six in FID. The purple run at 72k scores 5.92, 4.89, 4.94 and 4.96 at 1, 2, 4 and 6 calls. The gray run has only one- and two-call scores. For $n\geq2$ calls after initialization, the interior times are $0.36(0.55)^j$ for $j=0,\ldots,n-2$.}
 \label{fig:b2-curves}
 \end{figure}
 

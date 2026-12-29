@@ -1,4 +1,4 @@
-"""Plot B/2 on the common 6k–72k window. Check all four budgets before showing two."""
+"""Plot the B/2 release and 6k–72k continuations. Check all four budgets before showing two."""
 from collections import defaultdict
 import json
 import math
@@ -7,11 +7,19 @@ import matplotlib
 matplotlib.use("Agg")
 from matplotlib import pyplot as plt
 from matplotlib.lines import Line2D
-from matplotlib.ticker import FormatStrFormatter, MaxNLocator
+from matplotlib.ticker import FormatStrFormatter
 from pairs import ROOT, read, trunc
 
-plt.rcParams.update({"pdf.fonttype":42, "axes.spines.top":False, "axes.spines.right":False,
-                     "axes.spines.left":False, "text.color":"#193650", "axes.labelcolor":"#395773"})
+# Use the same Times text and Computer Modern mathematics as the ICML manuscript.
+plt.rcParams.update({
+    "text.usetex": True, "text.latex.preamble": r"\usepackage{times}",
+    "font.family": "serif", "font.size": 9, "axes.labelsize": 9,
+    "axes.spines.top": False, "axes.spines.right": False, "axes.linewidth": .55,
+    "axes.axisbelow": True, "axes.edgecolor": "#333333",
+    "xtick.labelsize": 8, "ytick.labelsize": 8,
+    "xtick.major.width": .5, "ytick.major.width": .5,
+    "xtick.major.size": 2.3, "ytick.major.size": 2.3,
+})
 blue,teal,orange = "#1854B4","#00796B","#C56621"
 
 def b2_ablation():
@@ -55,43 +63,60 @@ def b2_ablation():
     assert purple == ["5.92","4.89","4.94","4.96"]
     print("B/2 verified 48 of 48, minimum gaps", [min(c) for c in zip(*gaps)], "purple", purple)
 
-    fig, axes = plt.subplots(1, 2, figsize=(8.6, 3.06))
-    fig.subplots_adjust(left=.07, right=.985, bottom=.16, top=.68, wspace=.205)
+    # The release was scored on a different two-call grid. Keep it separate
+    # from both the matched-checkpoint assertions and the post-training minima.
+    release, = [r for r in read("starts") if r["id"] == "B"]
+    assert int(release["samples"]) == 50000 and float(release["h"]) == .40
+    start = {n: float(release[f"fid{n}"]) for n in (1, 2)}
+    assert [trunc(start[n]) for n in (1,2)] == ["6.09","5.17"]
+    expected = [-.01757, .02215]
+    for n, delta in enumerate(expected, 1):
+        assert round(scores[keys[1],n][72000]-scores[keys[0],n][72000],5) == delta
+
+    fig, axes = plt.subplots(1, 2, figsize=(6.65, 2.56))
+    fig.subplots_adjust(left=.074, right=.99, bottom=.17, top=.74, wspace=.19)
     handles = []
     for base,p,beta,c,m,ls in styles:
         name = "MF" if base=="MF" else r"iMF$_{\mathrm{sb}}$"
-        label = f"{name}    β={beta:g}    P={p:.0%}"
-        handles.append(Line2D([0],[0],lw=1.65,color=c,marker=m,ms=4,linestyle=ls,label=label))
-    for items, y in ((handles[:3],1.022),(handles[3:],.931)):
-        fig.legend(handles=items,loc="upper center",bbox_to_anchor=(.512,y),frameon=False,
-                   fontsize=9.3,ncol=len(items),handletextpad=.55,columnspacing=2.1)
-    limits = [(5.89,6.26),(4.86,5.29)]
-    for n,ax,lim in zip((1,2),axes,limits):
-        base, aux = (scores[k,n] for k in keys[:2])
-        diff = aux[72000]-base[72000]
-        ax.set_title(f"FID-50K   /   NFE = {n}",loc="left",fontsize=10.2,color="#112F4A",weight="bold",pad=7)
-        ax.set_title(f"72K   Δ {diff:+.5f}".replace("-", "−"),loc="right",fontsize=9.1,
-                     color=teal if diff<0 else "#A54D18",weight="bold",pad=7)
-        ax.grid(axis="y",lw=.54,color="#D4E1EB")
-        ax.set_axisbelow(True)
-        ax.set_ylim(*lim)
-        ax.set_xlim(4.5,74)
-        ax.set_xticks([6,12,24,36,48,60,72])
-        ax.yaxis.set_major_locator(MaxNLocator(nbins=5))
-        ax.yaxis.set_major_formatter(FormatStrFormatter("%.2f"))
-        ax.tick_params(length=0,colors="#466079",labelsize=8.5,pad=4)
-        ax.spines["bottom"].set_color("#CBD9E4")
-        ax.axvspan(69,74,color="#EDF3F7",zorder=0)
-        ax.set_xlabel("Post-training updates (thousands)",fontsize=8.9,labelpad=5)
+        label = name + rf" ($\beta={beta:g}$, $P={100*p:g}\%$)"
+        handles.append(Line2D([],[],lw=1.15,color=c,marker=m,ms=3.7,ls=ls,label=label))
+    handles.append(Line2D([], [], color="black", marker="o", ms=4, ls="none",
+                          label="ZhuYu release (0k)"))
+    # Matplotlib fills columns first. Keep all three P=75% runs in the first row.
+    fig.legend(handles=[handles[i] for i in (0,3,1,4,2,5)], ncol=3, loc="upper center",
+               bbox_to_anchor=(.51,1.0), frameon=False, handlelength=2.15,
+               handletextpad=.6, columnspacing=1.8, labelspacing=.55, borderaxespad=0,
+               fontsize=8.5)
+    for n,ax,first_tick in zip((1,2),axes,(59,49)):
+        lo = first_tick/10 - .03
+        ax.set_title(r"\textbf{("+("a" if n==1 else "b")+r")} NFE $= "+str(n)+"$",
+                     fontsize=9.5, pad=4)
+        ax.grid(axis="y",lw=.4,color="#D9D9D9")
+        ax.set_ylim(lo,lo+.44)
+        ax.set_yticks([(first_tick+j)/10 for j in range(5)])
+        ax.yaxis.set_major_formatter(FormatStrFormatter("%.1f"))
+        ax.set_xlim(0,73)
+        ax.set_xticks(range(0,73,12))
+        ax.set_xticks(range(6,72,12), minor=True)
+        ax.tick_params(pad=2.4)
+        ax.set_xlabel("Post-training updates (thousands)", labelpad=3)
         for i, (key, style) in enumerate(zip(keys,styles)):
             c, m, ls = style[3:]
             track = scores[key,n]
-            assert all(lim[0]<v<lim[1] for v in track.values())
-            ax.plot([t/1000 for t in steps],[track[t] for t in steps],color=c,marker=m,
-                    ms=3.7 if i<2 else 3.2,mew=0,ls=ls,lw=1.75 if i<2 else 1.23,zorder=7-i)
+            x = [t/1000 for t in steps]
+            y = [track[t] for t in steps]
+            if n == 1:
+                x, y = [0]+x, [start[n]]+y
+            assert all(lo < v < lo+.44 for v in y+[start[n]])
+            ax.plot(x, y, color=c, marker=m, ms=3.3 if i<2 else 3.05, mew=0,
+                    ls=ls, lw=1.25 if i<2 else 1.05, zorder=7-i)
             if i<2:
                 t = min(track,key=track.get)
-                ax.scatter(t/1000,track[t],s=33,marker=m,facecolor="white",edgecolor=c,lw=1.35,zorder=9)
+                ax.scatter(t/1000,track[t],s=18,marker=m,facecolor="white",
+                           edgecolor=c,lw=1,zorder=9)
+        ax.scatter(0,start[n],s=21,color="black",edgecolor="white",lw=.55,
+                   clip_on=False,zorder=10)
+    axes[0].set_ylabel("FID-50K", labelpad=4)
     fig.savefig(ROOT/"figures/b2_curves.pdf",bbox_inches="tight",pad_inches=.035,
                 metadata={"CreationDate":None,"ModDate":None})
     plt.close(fig)
