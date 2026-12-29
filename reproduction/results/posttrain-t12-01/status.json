@@ -3,7 +3,7 @@
   "accepted_commit": "e371d76eb725400de484c16f32ff1e26ce3adebf",
   "received_utc": "2026-12-29T06:12:13Z",
   "paper_version": "5a4f742",
-  "updated_utc": "2026-12-29T06:17:30Z",
+  "updated_utc": "2026-12-29T06:28:59Z",
   "status": "running",
   "host": "181",
   "priority": "B2-NFE2-PRE01",
@@ -19,17 +19,35 @@
           "gpu": 0,
           "uuid": "GPU-382b3f21-0498-98aa-9401-1ee3620c5aff",
           "pid": 1395633,
-          "seed": 0,
-          "h": 0.41,
-          "mf_images": 19264
+          "current": {
+            "done": 3264,
+            "grid": [
+              1,
+              0.41,
+              0
+            ],
+            "phase": "running",
+            "pid": 1395633,
+            "seed": 2,
+            "tag": "xt0"
+          }
         },
         {
           "gpu": 3,
           "uuid": "GPU-79229d75-fafd-7e41-8b43-883d999b7e42",
           "pid": 1395636,
-          "seed": 1,
-          "h": 0.41,
-          "mf_images": 19264
+          "current": {
+            "done": 3264,
+            "grid": [
+              1,
+              0.44,
+              0
+            ],
+            "phase": "running",
+            "pid": 1395636,
+            "seed": 0,
+            "tag": "xt0"
+          }
         }
       ],
       "checks": [
@@ -41,7 +59,40 @@
       "screen_pairs": 8,
       "holdout_pairs": 2,
       "eta_utc_estimate": "2026-12-29T07:25:00Z",
-      "eta_basis": "Provisional. Both GPUs processed 9,600 samples in ~79 s. Ten 50K model evaluations per card plus FID and loading overhead. Recheck at first pair."
+      "eta_basis": "First two paired 50k evaluations completed in parallel, ~414-418 s per score. Eight more scores per device including holdouts, plus loading and selection.",
+      "screen_pairs_completed": 2,
+      "holdout_pairs_completed": 0,
+      "preliminary_screen": [
+        {
+          "bf": 4.985110943361747,
+          "delta": 0.026155317342556827,
+          "grid": [
+            1,
+            0.41,
+            0
+          ],
+          "mf": 4.95895562601919,
+          "rng_seed": 0,
+          "samples": 50000,
+          "seed": 0,
+          "source": "screen"
+        },
+        {
+          "bf": 4.970030490785348,
+          "delta": 0.002297937854450538,
+          "grid": [
+            1,
+            0.41,
+            0
+          ],
+          "mf": 4.967732552930897,
+          "rng_seed": 1000003,
+          "samples": 50000,
+          "seed": 1,
+          "source": "screen"
+        }
+      ],
+      "delta_definition": "FID(+beta) minus FID(MF), negative favors +beta. Exploratory only."
     },
     "L-iMF-shared-boundary": {
       "status": "cancelled",
@@ -52,7 +103,8 @@
       ],
       "last_scored_checkpoint": 84000,
       "last_logged_step": 85400,
-      "interrupted_target": 87000
+      "interrupted_target": 87000,
+      "last_saved_step": 85000
     },
     "native-iMF": {
       "status": "cancelled",
@@ -85,31 +137,41 @@
       "h": 0.593122
     },
     "B40": {
-      "status": "preflight",
+      "status": "waiting_for_PRE01",
       "gpu": 0,
       "after": "B2-NFE2-PRE01",
       "resume_candidate": 24000,
       "endpoint": 200160,
-      "eta": "~5.2 days if compatible. Verify state and data order first."
+      "eta": "~4 to 5.2 days after handoff. Update from measured throughput at 25K.",
+      "queue_pid": 1397955,
+      "resume_verified_step": 24000,
+      "resume_sha256": "350fa46a11b53bd0c8013c520617393bf33b43a33bdcb625757e945b4d527d75",
+      "resume_note": "Verified model, EMA, Adam and generator states. One GPU, microbatch 16 x 16. Epoch index 4, next sample offset 1019904. Worker RNG reinitialized at resume. Historical +beta run also changed GPU count."
     },
     "C-MF": {
-      "status": "preflight",
+      "status": "waiting_for_PRE01",
       "gpu": 3,
       "after": "B2-NFE2-PRE01",
       "nfe": [
         4,
         6
       ],
-      "steps": 6248
+      "steps": 6248,
+      "queue_pid": 1397956,
+      "ema_sha256_beta0": "48dd105266494b8ab98ec6159277355dcfd166b99b7c871f5e3038c3a5a6376c",
+      "ema_sha256_beta01": "4faa3ec40b666cae85ba0a867158e22efed1a5038d934d0c996ad767749aa15e",
+      "note": "Original epoch-eight weights verified against archived evaluations. Only fixed four- and six-step runs on seed 67."
     },
     "C-IMM": {
-      "status": "pending"
+      "status": "pending",
+      "source_candidate_sha256": "18eadd856c78d114caa863d2fac65640a8ca4e8168201234cbf9e7d8e94c9316"
     },
     "C-CTM": {
       "status": "pending"
     },
     "IN-IMM": {
-      "status": "pending"
+      "status": "pending",
+      "note": "Local archived ImageNet s_a1 differs from requested ts_a2. Not substituted."
     },
     "IN-CTM": {
       "status": "unavailable",
