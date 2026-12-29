@@ -1,6 +1,6 @@
 # ARVR-SPFlow: Bellman objectives for MeanFlow
 
-> **训练端优先执行 [POSTTRAIN-T12-01](reproduction/POSTTRAIN-T12-01.md)**。先补 B/2 的 240+40 轮纯 MF 对照，再按两张主表的缺口安排原生 +β 后训练。保留现有四卡作业，其他任务按新清单去重并回传进度。
+> **181 最新顺序。先用 GPU 0、3 执行 [B2-NFE2-PRE01](reproduction/B2-NFE2-PRE01.md)，再开始新增后训练。** 其余四卡照常运行。筛选和复核完成后，0 接 B40，3 接 C-MF 和后续任务。按 [POSTTRAIN-T12-01](reproduction/POSTTRAIN-T12-01.md) 回传状态。
 
 [Research report 01 (PDF, Chinese)](reproduction/reports/01-bellman-posttraining/report.pdf) · [TeX, plots, tables and scores](reproduction/reports/01-bellman-posttraining/) · [JE-SPLIT-02 measurements](reproduction/results/je-split-02/)
 
