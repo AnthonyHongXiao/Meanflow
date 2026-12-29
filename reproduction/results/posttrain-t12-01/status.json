@@ -4,7 +4,17 @@
   "received_utc": "2026-12-29T06:12:13Z",
   "paper_version": "5a4f742",
   "updated_utc": "2026-12-29T14:54:35Z",
-  "status": "running",
+  "status": "unverified",
+  "monitoring": {
+    "last_attempt_utc": "2026-12-29T15:56:25Z",
+    "last_verified_snapshot_utc": "2026-12-29T14:54:35Z",
+    "last_verified_status": "running",
+    "unreachable_hosts": [
+      "181",
+      "112"
+    ],
+    "note": "SSH timed out before authentication on both hosts. Job states and ETAs reflect the last verified snapshot. No new metrics, scores or restarts were confirmed."
+  },
   "host": "181",
   "priority": "Six concurrent 40-epoch continuations on 181, plus the separate 112 blue diagnostic",
   "jobs": {
