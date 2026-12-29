@@ -3,7 +3,7 @@
   "accepted_commit": "e371d76eb725400de484c16f32ff1e26ce3adebf",
   "received_utc": "2026-12-29T06:12:13Z",
   "paper_version": "5a4f742",
-  "updated_utc": "2026-12-29T06:47:35Z",
+  "updated_utc": "2026-12-29T06:52:06Z",
   "status": "running",
   "host": "181",
   "priority": "B2-NFE2-PRE01",
@@ -20,7 +20,7 @@
           "uuid": "GPU-382b3f21-0498-98aa-9401-1ee3620c5aff",
           "pid": 1395633,
           "current": {
-            "done": 38464,
+            "done": 19264,
             "grid": [
               1,
               0.44,
@@ -29,7 +29,7 @@
             "phase": "running",
             "pid": 1395633,
             "seed": 1,
-            "tag": "xt0"
+            "tag": "xt1"
           }
         },
         {
@@ -37,7 +37,7 @@
           "uuid": "GPU-79229d75-fafd-7e41-8b43-883d999b7e42",
           "pid": 1395636,
           "current": {
-            "done": 35264,
+            "done": 19264,
             "grid": [
               1,
               0.44,
@@ -46,7 +46,7 @@
             "phase": "running",
             "pid": 1395636,
             "seed": 2,
-            "tag": "xt0"
+            "tag": "xt1"
           }
         }
       ],
@@ -196,16 +196,17 @@
       "h": 0.593122
     },
     "B40": {
-      "status": "waiting_for_PRE01",
+      "status": "paused",
       "gpu": 0,
-      "after": "B2-NFE2-PRE01",
       "resume_candidate": 24000,
       "endpoint": 200160,
-      "eta": "~4 to 5.2 days after handoff. Update from measured throughput at 25K.",
-      "queue_pid": 1397955,
       "resume_verified_step": 24000,
       "resume_sha256": "350fa46a11b53bd0c8013c520617393bf33b43a33bdcb625757e945b4d527d75",
-      "resume_note": "Verified model, EMA, Adam and generator states. One GPU, microbatch 16 x 16. Epoch index 4, next sample offset 1019904. Worker RNG reinitialized at resume. Historical +beta run also changed GPU count."
+      "resume_note": "Verified the 24K model, EMA, Adam and generator states. No continuation started.",
+      "paused_utc": "2026-12-29T06:52:06Z",
+      "reason": "Deferred by user. Both the pure MF continuation and endpoint evaluations are on hold. The 24K state is preserved.",
+      "queue_exited": true,
+      "updates_since_resume": 0
     },
     "C-MF": {
       "status": "waiting_for_PRE01",
@@ -238,5 +239,5 @@
       "reason": "No matching ImageNet-256 checkpoint identified."
     }
   },
-  "next": "After all eight screening pairs and two locked holdouts on 181, hand off GPU 0 to B40 and GPU 3 to C-MF. Only the blue ZhuYu L/2 continuation runs on 112 GPU 7, with the next evaluation at 87K. Stop at 120K."
+  "next": "Finish screening and both locked holdouts on 181. Release GPU 0 and hand off GPU 3 to C-MF. Leave B40 paused. Continue the blue ZhuYu L/2 run on 112 GPU 7 to 120K."
 }
