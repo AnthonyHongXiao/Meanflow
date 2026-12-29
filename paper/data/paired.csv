@@ -1,33 +1,33 @@
-Dataset,Method,Backbone,P_percent,Budget,beta,status,FID1,FID2,shown1,shown2,h,samples,file,run
-ImageNet-256,MeanFlow,SiT-B/2,0,24k,0,measured,5.9812050573022475,5.011274710024281,5.98,5.01,0.36,50000,imagenet.csv,imagenet-b2-beta-four-20261223/mf_xt_p0
-ImageNet-256,MeanFlow,SiT-B/2,0,24k,0.1,measured,6.005870542652644,5.012541887363227,6.00,5.01,0.36,50000,imagenet.csv,imagenet-b2-beta-four-20261223/mf_beta_xt_p0
-ImageNet-256,MeanFlow,SiT-B/2,75,24k,0,measured,6.227680973944814,5.0569083526015675,6.22,5.05,0.36,50000,b2_72k.csv,lr3e-6_w0_state
-ImageNet-256,MeanFlow,SiT-B/2,75,24k,0.1,measured,6.12407030085717,5.061782701283789,6.12,5.06,0.36,50000,b2_72k.csv,lr3e-6_w0p1_official_state
-ImageNet-256,MeanFlow,SiT-B/2,75,72k,0,measured,6.016099615464668,4.967112434616581,6.01,4.96,0.36,50000,b2_72k.csv,lr3e-6_w0_state
-ImageNet-256,MeanFlow,SiT-B/2,75,72k,0.1,measured,5.998532856256929,4.989257705458101,5.99,4.98,0.36,50000,b2_72k.csv,lr3e-6_w0p1_official_state
-ImageNet-256,MeanFlow,SiT-B/2,0,40 ep.,0,pending,,,,,,,,
-ImageNet-256,MeanFlow,SiT-B/2,0,40 ep.,0.1,measured,5.795541371791046,4.825103293274765,5.79,4.82,0.36,50000,imagenet.csv,imagenet-xt-ten-20261221/b_xt_p0_to280
-ImageNet-256,MeanFlow,SiT-XL/2,,release,,release,3.374662572003899,3.3770396964220026,3.37,3.37,0.25,50176,starts.csv,XL
-ImageNet-256,MeanFlow,SiT-XL/2,0,6k,0.1,measured,3.3003344541418187,3.288096916466145,3.30,3.28,0.2,50176,imagenet.csv,imagenet-xt-ten-20261221/xl_xt_w1_p0
-ImageNet-256,MeanFlow,DiT-XL/2,,release,,release,3.600257384427721,2.584896546729283,3.60,2.58,0.5,50000,starts.csv,Snap
-ImageNet-256,MeanFlow,DiT-XL/2,0,6k,0.1,measured,3.474228146481039,2.4514533832526126,3.47,2.45,0.297585,50000,imagenet.csv,snap-xl-mf-bellman-20261223/snap_xt_p0
-ImageNet-256,MeanFlow,DiT-XL/2,,release,,release,3.600257384427721,2.584896546729283,3.60,2.58,0.5,50000,starts.csv,Snap
-ImageNet-256,MeanFlow,DiT-XL/2,50,12k,0.1,measured,4.478179040038924,2.3632676513512934,4.47,2.36,0.5,50000,imagenet.csv,snap-xl-mf-bellman-20261223/snap_xt_p50
-ImageNet-256,iMF,iMF-DiT B/2,,,,published,3.39,,3.39,,,,https://arxiv.org/pdf/2512.02012v2#page=8,"Table 3, 640 epochs"
-ImageNet-256,iMF,iMF-DiT B/2,,,0.1,pending,,,,,,,,
-ImageNet-256,iMF,iMF-DiT M/2,,,,published,2.27,,2.27,,,,https://arxiv.org/pdf/2512.02012v2#page=8,"Table 3, 640 epochs"
-ImageNet-256,iMF,iMF-DiT M/2,,,0.1,pending,,,,,,,,
-ImageNet-256,iMF,iMF-DiT L/2,,,,published,1.86,,1.86,,,,https://arxiv.org/pdf/2512.02012v2#page=8,"Table 3, 640 epochs"
-ImageNet-256,iMF,iMF-DiT L/2,,,0.1,pending,,,,,,,,
-ImageNet-256,iMF,iMF-DiT XL/2,,,,published,1.72,1.54,1.72,1.54,,,https://arxiv.org/pdf/2512.02012v2#page=8,"Table 3, 800 epochs"
-ImageNet-256,iMF,iMF-DiT XL/2,,,0.1,pending,,,,,,,,
-ImageNet-256,IMM,DiT-XL/2,,,,published,,7.77,,7.77,,,https://arxiv.org/pdf/2503.07565#page=7,"Table 2, w=1.25, one step, two CFG branches"
-ImageNet-256,IMM,DiT-XL/2,,,0.1,pending,,,,,,,,
-ImageNet-256,CTM,U-Net,,,0,unavailable,,,,,,,,No matching ImageNet-256 release
-ImageNet-256,CTM,U-Net,,,0.1,unavailable,,,,,,,,No matching ImageNet-256 release
-CIFAR-10,MeanFlow,SongUNet,0,8 ep.,0,measured,2.759979009628296,2.0716028213500977,2.75,2.07,0.32,50000,cifar.csv,xt_lr3e-6_w0_p0
-CIFAR-10,MeanFlow,SongUNet,0,8 ep.,0.1,measured,2.7599127292633057,2.0717668533325195,2.75,2.07,0.32,50000,cifar.csv,xt_lr3e-6_w1_p0
-CIFAR-10,IMM,SongUNet,,,,published,3.20,1.98,3.20,1.98,,,https://arxiv.org/pdf/2503.07565#page=7,Table 1 unconditional
-CIFAR-10,IMM,SongUNet,,,0.1,pending,,,,,,,,
-CIFAR-10,CTM,U-Net,,,,published,1.98,1.87,1.98,1.87,,,https://arxiv.org/pdf/2310.02279#page=8,Table 1 unconditional
-CIFAR-10,CTM,U-Net,,,0.1,pending,,,,,,,,
+Dataset,Method,Backbone,P_percent,Budget,beta,status,FID1,FID2,shown1,shown2,h,samples,file,run,FID4,FID6,shown4,shown6
+ImageNet-256,MeanFlow,SiT-B/2,0,24k,0,measured,5.9812050573022475,5.011274710024281,5.98,5.01,0.36,50000,imagenet.csv,imagenet-b2-beta-four-20261223/mf_xt_p0,,,,
+ImageNet-256,MeanFlow,SiT-B/2,0,24k,0.1,measured,6.005870542652644,5.012541887363227,6.00,5.01,0.36,50000,imagenet.csv,imagenet-b2-beta-four-20261223/mf_beta_xt_p0,,,,
+ImageNet-256,MeanFlow,SiT-B/2,75,24k,0,measured,6.227680973944814,5.0569083526015675,6.22,5.05,0.36,50000,b2_72k.csv,lr3e-6_w0_state,,,,
+ImageNet-256,MeanFlow,SiT-B/2,75,24k,0.1,measured,6.12407030085717,5.061782701283789,6.12,5.06,0.36,50000,b2_72k.csv,lr3e-6_w0p1_official_state,,,,
+ImageNet-256,MeanFlow,SiT-B/2,75,72k,0,measured,6.016099615464668,4.967112434616581,6.01,4.96,0.36,50000,b2_72k.csv,lr3e-6_w0_state,,,,
+ImageNet-256,MeanFlow,SiT-B/2,75,72k,0.1,measured,5.998532856256929,4.989257705458101,5.99,4.98,0.36,50000,b2_72k.csv,lr3e-6_w0p1_official_state,,,,
+ImageNet-256,MeanFlow,SiT-B/2,0,40 ep.,0,pending,,,,,,,,,,,,
+ImageNet-256,MeanFlow,SiT-B/2,0,40 ep.,0.1,measured,5.795541371791046,4.825103293274765,5.79,4.82,0.36,50000,imagenet.csv,imagenet-xt-ten-20261221/b_xt_p0_to280,,,,
+ImageNet-256,MeanFlow,SiT-XL/2,,release,,release,3.374662572003899,3.3770396964220026,3.37,3.37,0.25,50176,starts.csv,XL,,,,
+ImageNet-256,MeanFlow,SiT-XL/2,0,6k,0.1,measured,3.3003344541418187,3.288096916466145,3.30,3.28,0.2,50176,imagenet.csv,imagenet-xt-ten-20261221/xl_xt_w1_p0,,,,
+ImageNet-256,MeanFlow,DiT-XL/2,,release,,release,3.600257384427721,2.584896546729283,3.60,2.58,0.5,50000,starts.csv,Snap,,,,
+ImageNet-256,MeanFlow,DiT-XL/2,0,6k,0.1,measured,3.474228146481039,2.4514533832526126,3.47,2.45,0.297585,50000,imagenet.csv,snap-xl-mf-bellman-20261223/snap_xt_p0,,,,
+ImageNet-256,MeanFlow,DiT-XL/2,,release,,release,3.600257384427721,2.584896546729283,3.60,2.58,0.5,50000,starts.csv,Snap,,,,
+ImageNet-256,MeanFlow,DiT-XL/2,50,12k,0.1,measured,4.478179040038924,2.3632676513512934,4.47,2.36,0.5,50000,imagenet.csv,snap-xl-mf-bellman-20261223/snap_xt_p50,,,,
+ImageNet-256,iMF,iMF-DiT B/2,,,,published,3.39,,3.39,,,,https://arxiv.org/pdf/2512.02012v2#page=8,"Table 3, 640 epochs",,,,
+ImageNet-256,iMF,iMF-DiT B/2,,,0.1,pending,,,,,,,,,,,,
+ImageNet-256,iMF,iMF-DiT M/2,,,,published,2.27,,2.27,,,,https://arxiv.org/pdf/2512.02012v2#page=8,"Table 3, 640 epochs",,,,
+ImageNet-256,iMF,iMF-DiT M/2,,,0.1,pending,,,,,,,,,,,,
+ImageNet-256,iMF,iMF-DiT L/2,,,,published,1.86,,1.86,,,,https://arxiv.org/pdf/2512.02012v2#page=8,"Table 3, 640 epochs",,,,
+ImageNet-256,iMF,iMF-DiT L/2,,,0.1,pending,,,,,,,,,,,,
+ImageNet-256,iMF,iMF-DiT XL/2,,,,published,1.72,1.54,1.72,1.54,,,https://arxiv.org/pdf/2512.02012v2#page=8,"Table 3, 800 epochs",,,,
+ImageNet-256,iMF,iMF-DiT XL/2,,,0.1,pending,,,,,,,,,,,,
+ImageNet-256,IMM,DiT-XL/2,,,,published,,7.77,,7.77,,,https://arxiv.org/pdf/2503.07565#page=7,"Table 2, w=1.25, one step, two CFG branches",,,,
+ImageNet-256,IMM,DiT-XL/2,,,0.1,pending,,,,,,,,,,,,
+ImageNet-256,CTM,U-Net,,,0,unavailable,,,,,,,,No matching ImageNet-256 release,,,,
+ImageNet-256,CTM,U-Net,,,0.1,unavailable,,,,,,,,No matching ImageNet-256 release,,,,
+CIFAR-10,MeanFlow,SongUNet,0,8 ep.,0,measured,2.759979009628296,2.0716028213500977,2.75,2.07,0.32,50000,cifar_matched.csv,xt_lr3e-6_w0_p0,2.029895067214966,2.00614070892334,2.02,2.00
+CIFAR-10,MeanFlow,SongUNet,0,8 ep.,0.1,measured,2.7599127292633057,2.0717668533325195,2.75,2.07,0.32,50000,cifar_matched.csv,xt_lr3e-6_w1_p0,2.0300538539886475,2.006204128265381,2.03,2.00
+CIFAR-10,IMM,SongUNet,,,,published,3.20,1.98,3.20,1.98,,,https://arxiv.org/pdf/2503.07565#page=7,Table 1 unconditional,,,,
+CIFAR-10,IMM,SongUNet,,,0.1,pending,,,,,,,,,,,,
+CIFAR-10,CTM,U-Net,,,,published,1.98,1.87,1.98,1.87,,,https://arxiv.org/pdf/2310.02279#page=8,Table 1 unconditional,,,,
+CIFAR-10,CTM,U-Net,,,0.1,pending,,,,,,,,,,,,

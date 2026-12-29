@@ -1,53 +1,29 @@
 \clearpage
-\section{Diagnostic on a shared-boundary MeanFlow variant}
+\section{One and two calls during post-training}
 \label{app:diagnostic}
-These runs use ZhuYu MeanFlow weights and a shared boundary. The architecture, initialization and objective differ from those of the released iMF models. We use this example to locate a change in two-step FID within one trajectory. It cannot establish an effect of the added penalty on native iMF.
+The comparison here tracks the same training run over time. The M rows of Tables~\ref{tab:paired-im} and~\ref{tab:paired-ci} ask a different question by changing the loss at a fixed training budget. We use ZhuYu MeanFlow checkpoints with the shared-boundary objective, $P=50\%$ and $\beta=0.1$. These runs differ from the released two-head iMF models.
 
 \begin{figure}[!htb]
 \centering
-\includegraphics[width=.83\linewidth]{split.pdf}
-\caption{\textbf{One training run, opposite FID trends.} Left, ZhuYu XL/2 with \imf{}, $h=0.68$. Shading marks 9k--24k. Right, a separate evaluation mixes the two checkpoints. Rows select the first call and columns the second. Lower is better.}
+\includegraphics[width=.82\linewidth]{split.pdf}
+\caption{\textbf{A fixed two-step schedule on ZhuYu XL/2.} Left, one- and two-call FID at $h=0.68$. Shading marks 9k--24k. Right, a separate diagnostic scores both possible checkpoints for each call on the same 50,176 inputs. The mixed models encounter different intermediate distributions.}
 \label{fig:split}
 \end{figure}
 
-\textbf{Training phase.} We compare the shared-boundary runs across scales. B/2 improves at both budgets over 6k--24k, whereas L/2 over 6k--12k and XL/2 over 9k--24k improve only at two calls. Aligning the windows changes the picture (Table~\ref{tab:windows}). From 24k to 30k, all three models improve at two calls and worsen at one. From 30k to 36k, all improve at both budgets.
+\textbf{The training window matters.} On XL/2 from 9k to 24k, one-call FID rose by 0.981 and two-call FID fell by 0.476. All three models showed this split from 24k to 30k, then improved at both budgets from 30k to 36k (Table~\ref{tab:windows}). On L/2, both scores also improved from 51k to 87k at the same midpoint. A division by model size misses these reversals.
 
 \begin{table}[!htb]
-\caption{\textbf{Changes over common training windows.} Later minus earlier FID on ZhuYu \imf{}, $P=50\%$, at fixed $h=0.36$, $0.297585$ and $0.68$, respectively. Each pair orders NFE 1 then 2.}
+\caption{\textbf{FID changes within runs.} Later minus earlier FID for one and two calls. We hold $h$ at $0.36$, $0.297585$ and $0.68$ for B/2, L/2 and XL/2, respectively. Checkpoints within each run share a training history.}
 \label{tab:windows}
-\centering
-\small\setlength{\tabcolsep}{1pt}
+\centering\small\setlength{\tabcolsep}{1pt}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
 \toprule
 Updates&\multicolumn{2}{c}{B/2}&\multicolumn{2}{c}{L/2}&\multicolumn{2}{c}{XL/2}\\\midrule
-\tabinput tables/windows.tex 
+\tabinput tables/windows.tex
 \bottomrule
 \end{tabular*}
 \end{table}
 
-\subsection{Where does two-step quality improve?}
-\textbf{Checkpoint exchange.} At $h=0.68$ let $U=F_{1,h}$, $V=F_{h,0}$. A parameter perturbation affects both stages,
-\begin{equation}
-\delta(V\circ U)=(\delta V)\circ U+(J_V\circ U)\delta U.
-\end{equation}
-The two terms can reinforce or cancel. The direct prediction $F_{1,0}$ has its own parameter dependence. To separate the stages without linearizing FID, take XL/2 at 9k ($A$) and 24k ($B$). Let $f_{ij}$ score $V_j\circ U_i$ on the same 50,176 noises and labels across all four cells of Figure~\ref{fig:split}. Starting at $AA$, substituting the later first step changes FID by $-0.3363$. Substituting only the later second step gives $-0.1722$. Both substitutions together give $-0.4749$.
+\textbf{What changed in the outputs?} In a separate XL/2 diagnostic on 8,192 samples (seeds 800127 and 800128), the one-call FID increase comprised $+0.3518$ from the squared feature-mean distance and $+0.6035$ from the covariance term. At two calls these contributions were $-0.2203$ and $-0.2570$. Thus both feature statistics moved in opposite directions across budgets. This locates the change in the measured distributions without assigning it to a particular training mechanism.
 
-The interaction is $f_{BB}-f_{BA}-f_{AB}+f_{AA}=0.0335$. Averaging each substitution over the two possible orders gives $-0.3195$ and $-0.1554$. Thus the first step accounts for 67.3\% of the gain under this accounting rule. A separate 8,192-sample screen gives 73.2\%. We use the exchange scores for this calculation because the curve and exchange come from separate evaluations. The first call covers the high-noise interval $1\to0.68$. This allocation describes calls of the same network. It cannot identify responsible layers or isolate the training loss.
-
-\begin{figure}[!htb]
-\centering
-\includegraphics[width=.58\linewidth]{moments.pdf}
-\caption{\textbf{Where FID changes.} XL/2 at 24k minus 9k. Feature means and normalized covariance shape move in opposite directions across budgets. The total scale term improves at both. The 8,192-sample diagnostic is separate from the main evaluations.}
-\label{fig:moments}
-\end{figure}
-
-\textbf{Feature statistics.} Write the feature covariance as $a^2S$ with $a^2=\mathrm{tr}(\Sigma)$ and $\mathrm{tr}(S)=1$. With corresponding real-data quantities $b,T$, the covariance part of FID equals
-\begin{equation}
-(a-b)^2+2ab\big[1-\mathrm{tr}\!\left((S^{1/2}TS^{1/2})^{1/2}\right)\big],
-\label{eq:shape}
-\end{equation}
-where the trace in the second term is taken after the matrix square root. Figure~\ref{fig:moments} separates these terms from the mean shift. The one-step increase of 0.9553 includes 0.6736 from shape. Two-step FID falls by 0.4774, with improvements in all three components. A change in total variance alone misses the largest one-step contribution.
-
-The mean latent RMS between the two outputs falls from 0.29533 to 0.28866 while one-step FID rises, as permitted by Proposition~\ref{prop:opposite}.
-
-\textbf{Does stretching explain the split?} Median Jacobian energy \citep{je} decreases at both budgets from 9k to 24k. The change in the mean energy gap is $24.47\pm24.77$ (one standard error). This diagnostic offers no clear explanation for the opposing trends (Appendix~\ref{app:diag}).
+\textbf{Jacobian energy.} \citet[Sec.~4, Fig.~7]{je} report that generators with higher median Jacobian energy often yield images closer to training examples in DreamSim distance. We asked whether a common change in local stretching accompanies the split in our runs. We estimated $\norm{J_G(z)}_F^2/4096$ for each latent generator $G$ on 1,024 paired inputs using eight Rademacher probes per input. On L/2 (6k--12k, $h=0.25$), the median rose at both budgets, from 8.05 to 8.35 and from 6.91 to 7.02. On XL/2 (9k--24k, $h=0.68$), it fell at both, from 8.40 to 8.21 and from 11.72 to 11.27. Both windows had worse one-call FID and better two-call FID. The direction of median energy change alone therefore fails to distinguish which budget improved.

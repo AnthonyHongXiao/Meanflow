@@ -44,6 +44,7 @@ The products depend on later edges and the cross terms retain the history. For a
 
 For two calls, an additive proxy gives $J(h)=W(1,h)+W(h,0)$. In the endpoint example, $J(h)=C(1)(1-h)^2+C(h)$. An interior optimum solves $C'(h)=2C(1)(1-h)$. If $C''(h)>-2C(1)$ throughout and the derivative changes sign, this solution is unique. For $C(h)=ah^2$ with $a>0$, the result is $h=C(1)/(a+C(1))$. This is optimal for the assumed cost model. It provides no universal closed-form minimizer of FID.
 
+\clearpage
 \subsection{What the measurements support}
 \textbf{Geometric rollout.} In the six-call CIFAR-10 routine, base times are $(1,h,hq,hq^2,hq^3,hq^4,0)$, with $h\in\{0.26,0.32,0.38\}$, $q\in\{0.45,0.55,0.65\}$ and initial standard deviation 1.014. The routine refines the best two candidates by perturbing the head, ratio, scale or individual times. It uses 4,096 samples on seed 1319 to screen and 16,384 on seed 1601 to rerank three finalists. The resulting grid need not be exactly geometric. Calibration generates full trajectories. Its cost is separate from the NFE per image after selection.
 
@@ -72,3 +73,7 @@ Main & $P$ (\%) & Fixed & Selected & Change & Lower & Tied & Higher\\\midrule
 \end{tabular}
 \end{table}
 For each B/2 checkpoint, the search used seed 19 and 8,192 images per candidate, followed by seed 0 and 50,000 images. Ties reuse the fixed grid. The sign of the mean change depends on the main loss. Time selection can be consequential when the initial grid is poor and barely measurable once a good fixed grid is available.
+
+\textbf{Can midpoint selection reverse the loss comparison?} At 72k on B/2 with $P=75\%$, we compared $\beta=0.1$ with $\beta=0$ at nine midpoints and three generation seeds, plus two seeds at $h=0.42$ (50k samples per score). The penalty won 2 of 29 pairs, both on the same seed. On the three seeds common to all nine midpoints, the mean FID favored the original loss at every midpoint. The most favorable difference was $-0.00441$ at $h=0.44$. Freezing that midpoint and changing only the generation seed gave $+0.02314$ and $+0.02981$ on seeds 41001 and 41002. These checks assess sampling variability for one pair of trained models.
+
+\textbf{Why a selected minimum needs a second evaluation.} Write $\widehat F_i$ for the estimated FID of candidate $i$. Regardless of dependence, $\E[\min_i\widehat F_i]\le\min_i\E[\widehat F_i]$ by pointwise comparison with each candidate. Selecting seeds can therefore create an advantage without changing the generator. For an independently re-evaluated selected candidate $I$, the conditional expectation of the new score is its own protocol mean, provided the full protocol is fixed before generating the new samples. Changing the grid during re-evaluation changes that estimand. This is why Table~\ref{tab:cifar}E lists both sets and why a comparison of minima cannot replace paired loss ablations.

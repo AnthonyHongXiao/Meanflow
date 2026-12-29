@@ -1,25 +1,7 @@
-\subsection{Separating changes of budget, training and selection}
-The same data support different comparisons. A budget effect at fixed checkpoint $t$ is $D(t)=F_2(t)-F_1(t)$. A change under training is $F_k(B)-F_k(A)$ at fixed $k$. Even if $D(A)$ and $D(B)$ are both negative, the two training changes can have opposite signs. Their difference is exactly $D(B)-D(A)$. The six fixed-checkpoint comparisons below show why a successful prediction about one contrast need not explain the other.
-
-\begin{table}[!ht]
-\centering
-\caption{\textbf{One versus two calls at fixed weights.} The last column is the median of the paired energy difference across inputs. The two preceding columns are marginal medians. All six two-call FIDs are lower, but the paired energy difference is positive only on XL/2.}
-\small
-\begin{tabular*}{.95\linewidth}{@{\extracolsep{\fill}}llrrrrrr@{}}
-\toprule
-Model & Updates & FID 1 & FID 2 & Difference & JE 1 & JE 2 & Median paired gap \\\midrule
-\tabinput tables/je_fixed-display.tex
-\bottomrule
-\end{tabular*}
-\end{table}
-
+\subsection{The effective batch size of a state loss}
 \textbf{What changes with the diagonal probability?} For a state main term the diagonal contributes zero. In an idealized independent batch of size $N$ let $G$ be an off-diagonal per-example gradient with mean $\mu$ and covariance $\Sigma$, and let $M$ be an independent Bernoulli mask with success probability $1-P$. Averaging over the full batch gives
 \begin{equation}
  \E\bar G=(1-P)\mu,\qquad
  \operatorname{Cov}(\bar G)=\frac{1-P}{N}\left(\Sigma+P\mu\mu^\top\right).
 \end{equation}
 This follows by expanding the second moment of $MG$. It quantifies both a reduction in expected signal and additional variability from the mask. A batch of 256 at $P=75\%$ contains 64 informative examples in expectation for the state main term. Adam can absorb a constant rescaling but cannot restore the missing examples. For a velocity main term the mean becomes $(1-P)\mu+P\mu_{\rm diag}$ instead. Its change depends on the direction of the boundary gradient. This distinction makes the observed B/2 results plausible without extrapolating them to every backbone.
-
-\textbf{Why a selected minimum needs a second evaluation.} Write $\widehat F_i$ for the estimated FID of candidate $i$. Regardless of dependence, $\E[\min_i\widehat F_i]\le\min_i\E[\widehat F_i]$ by pointwise comparison with each candidate. Selecting seeds can therefore create an advantage without changing the generator. For an independently re-evaluated selected candidate $I$, the conditional expectation of the new score is its own protocol mean, provided the full protocol is fixed before generating the new samples. Changing the grid during re-evaluation changes that estimand. This is why Table~\ref{tab:cifar}E lists both sets and why a comparison of minima cannot replace paired loss ablations.
-
-\textbf{An independent feature check.} For the 4,096 samples of seed 800127 alone, the first-step substitution changes the feature mean term by $-0.1900$, the second by $-0.0652$, and the interaction is $+0.0204$. The larger first-step change is consistent with Figure~\ref{fig:split}. This sample is one half of the pooled moment diagnostic, so the two diagnostics are dependent. The comparison localizes a change in generated features. It supplies no evidence that the first layers of the transformer received larger updates than the last layers.

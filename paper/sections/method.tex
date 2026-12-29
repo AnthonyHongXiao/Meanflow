@@ -78,20 +78,14 @@ For $A+B>0$, completing the square gives the local target $(1-\rho)Q_a+\rho P_s$
 Thus identical $\beta$ values can induce different teacher fractions across examples, model families and spans. A diagonal example with $A=B=0$ is skipped. Algorithm~\ref{alg:train} uses the current network to produce the target. The two teacher calls add training cost while leaving inference unchanged.
 
 \input{sections/mechanism}
-\subsection{One call or two?}
-A schedule $1=t_0>\cdots>t_K=0$ applies $z_{t_{i+1}}=F_{t_i,t_{i+1}}(z_{t_i})$ to Gaussian noise. The number of function evaluations (NFE) is $K$. Exact flows give the same endpoint for all partitions. A composition penalty tests this property at sampled splits. Choosing a schedule requires a separate cost. BOSS compares jumps with a reference trajectory. CoTj estimates a cost from paired reconstructions. For an exact Gaussian flow, our endpoint adaptation of CoTj scores the jump $1\to0.75$ at $0.125d$ while its paired squared error is $0.06415d$, even though the generated law is exact (Appendix~\ref{app:schedule}).
 
+\subsection{Sampling with the trained model}
+A schedule $1=t_0>\cdots>t_K=0$ applies $z_{t_{i+1}}=F_{t_i,t_{i+1}}(z_{t_i})$ to Gaussian noise. For our models this takes $K$ network evaluations (NFE). Exact flows reach the same endpoint under every partition. The penalty encourages this property on sampled intervals. Choosing the times is a separate problem (Appendix~\ref{app:schedule}).
 
-\textbf{Agreement and FID.} Let $D=F_{1,0}$ and $C_h=F_{h,0}\circ F_{1,h}$. For common noise $Z$, let $\phi$ include decoding and feature extraction. Denote the two FIDs against a common reference by $F_1,F_2$. A Gaussian coupling argument (Appendix~\ref{app:gap}) gives
+\textbf{What agreement controls.} Fix a midpoint $h$. Let $Y_1$ and $Y_2$ be the features obtained by decoding the direct and two-step outputs for the same noise and class. For population FIDs against a common reference,
 \begin{equation}
-|\sqrt{F_1}-\sqrt{F_2}|
- \le \big(\E\norm{\phi(DZ)-\phi(C_hZ)}^2\big)^{1/2}.
+ \big|\sqrt{\FID_1}-\sqrt{\FID_2}\big|
+ \le \big(\E\norm{Y_1-Y_2}^2\big)^{1/2}.
 \label{eq:gap}
 \end{equation}
-This controls a gap at a specified split. It allows both generators to agree on the wrong distribution.
-
-\begin{proposition}[Improving agreement with opposite FID trends]
-\label{prop:opposite}
-There is a smooth flow-map family and a population update for the squared MF loss with detached two-step regularization that decreases the composition defect at every interior split, increases one-step FID and decreases two-step FID. Both input Jacobians remain constant.
-\end{proposition}
-In the example, a single parameter $w$ controls a translation. The squared defect is proportional to $2-2w+25w^2$ at every split. At the midpoint, the two population FIDs are $4+4w+17w^2$ and $2-4w+4w^2$. A sufficiently small update increases $w$ from zero into $(0,1/25)$. This happens even at $\beta=0$. Adding a positive penalty increases the size of that step when splits are active (Appendix~\ref{app:opposite}).
+This bounds a difference at one checkpoint. It gives no direction for either score as training proceeds. For example, take a standard normal reference and two translated outputs $Z+1+w$ and $Z+2-w$ with $Z\sim\mathcal N(0,1)$. For $0<w<1/2$ they move closer, yet $(1+w)^2$ rises and $(2-w)^2$ falls. Appendix~\ref{app:gap} realizes both maps with the same weights. The training penalty acts on random intervals in model space, so its value cannot replace the feature discrepancy in \eqref{eq:gap}.

@@ -89,29 +89,16 @@ Indeed every point in the ball has defect at least $(G(p_\star)-K\rho)_+$. This 
 
 Without regularity a small average gives little control. Let $F_{t,r}(z)=z+e_1 b_\eta(t-r)$ with a smooth cutoff in $[0,1]$ equal to zero through $1-\eta$ and one at 1. The central split of the full interval has defect one for $0<\eta<1/2$. Elsewhere a defect requires a parent span above $1-\eta$. Under the uniform law on the ordered three-time simplex that event has probability $6\int_{1-\eta}^1 h(1-h)\,dh=3\eta^2-2\eta^3$. The squared defect is bounded by nine, so its expectation vanishes. The cutoff has no uniform Lipschitz constant as $\eta$ shrinks.
 
+\input{sections/tests}
+
 \section{Feature distances and a counterexample}
 \label{app:gap}
 \textbf{Proof of \eqref{eq:gap}.} For any feature variable $Y$ of finite second moment let $\mathcal G(Y)$ be the Gaussian with its mean and covariance. FID is squared $W_2$ between the corresponding Gaussians. Let $Y_1,Y_2$ be the features from the same noise and class. The reverse triangle inequality bounds the left side by $W_2(\mathcal G(Y_1),\mathcal G(Y_2))$. A joint Gaussian matching the entire block covariance and means of $(Y_1,Y_2)$ exists, even for singular covariance. It is a candidate coupling with cost $\E\norm{Y_1-Y_2}^2$. Taking square roots proves the bound. A latent-space version needs a Lipschitz bound for the decoder and feature map. Mean per-sample RMS in latent space is a different statistic.
 
-\subsection{Proof of Proposition~\ref{prop:opposite}}
-\label{app:opposite}
-Let $X,\epsilon$ be independent standard Gaussians in $\R^2$, use identity features, and let $w$ be a scalar. Write
-\begin{equation}
- a_w=(-5w,\,2-4w),\quad d_w=(1+3w,\,-1+4w),\quad b_w=2d_w,\qquad
- F_{t,r}(z)=z+\tau a_w+\tau^2 b_w .
-\end{equation}
-Then $u_w=-a_w-\tau b_w$ is smooth through the diagonal. For any strict split,
-\begin{equation}
- F_{t,r}(z)-F_{s,r}(F_{t,s}(z))=4(t-s)(s-r)d_w,\qquad
- \norm{d_w}^2=2-2w+25w^2.
-\end{equation}
-All squared state and velocity defects strictly decrease for $0\le w<1/25$. At the central split of $[0,1]$, the direct translation is $(2+w,4w)$ and the composed translation is $(1-2w,1)$. Both maps have input Jacobian $I$. Their population FIDs are therefore
-\begin{equation}
- F_1(w)=4+4w+17w^2,\qquad F_2(w)=2-4w+4w^2 .
-\end{equation}
+\textbf{A shared map for the example.} With identity features take
+\[
+ F_{t,r}(z)=z+(3-3w)\tau+(4w-2)\tau^2,\qquad \tau=t-r .
+\]
+A full step adds $1+w$ and two half steps add $2-w$. The difference at any interior split is $2(4w-2)(t-s)(s-r)$, which shrinks in magnitude for $0<w<1/2$. Both input Jacobians stay equal to one.
 
-It remains to show that a training update can move $w$ in this direction. Use half squared losses and stop gradients through both targets. Since $\partial_z u_w=0$, both tangents give $D_a u_w=-b_w$. At fixed sampled times, $\E g=0$. At $w=0$ the population semi-gradient of the main term is
-\begin{equation}
- (a_0+2\tau b_0)^\top(a'_0+\tau b'_0)=-8+12\tau-8\tau^2\le-7/2 .
-\end{equation}
-The auxiliary semi-gradient for VT is $4(t-s)(s-r)d_0^\top(a'_0+\tau b'_0)/\tau$, with the inner product equal to $-1-2\tau$. XT multiplies this by $\tau^2$. Thus every active auxiliary contribution and the main population term favor increasing $w$. A sufficiently small positive SGD step from zero lands in $(0,1/25)$ for any fixed finite $\beta\ge0$. For a time law assigning positive probability to eligible splits, let $w_\beta$ and $w_0$ denote the parameters after a single step with and without the regularizer at the same learning rate. Strict negativity of the auxiliary semi-gradient gives $0<w_0<w_\beta<1/25$ for fixed $\beta>0$ and sufficiently small step size. The derivatives of the two displayed FIDs have opposite signs on this interval. Thus even relative to the main-only step, the regularized step decreases every interior defect and improves only the two-call FID. It also shows that the split can occur at $\beta=0$. The example does not assume that a trained image generator is a translation or that its empirical FID behaves like a two-dimensional Gaussian.
+Even a single training update can move in this direction. Consider only $t=1,r=0$, a uniform split, independent standard normal data and noise, and half-squared losses with detached targets and no adaptive weights. At $w=0$, $u=-1$, $\partial_w u=-1$ and $Q_g=g-2$. Since $\E g=0$, the expected MF gradient is $-1$. The direct endpoint has derivative one, so the expected XT gradient is $\int_0^1 -4s(1-s)\,ds=-2/3$. One gradient step gives $w=\eta(1+2\beta/3)$, which lies in $(0,1/2)$ for sufficiently small $\eta>0$. The example establishes compatibility with training even at $\beta=0$. It makes no prediction about which direction an image model will take.

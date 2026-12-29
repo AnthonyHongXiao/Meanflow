@@ -30,20 +30,14 @@ Auxiliary enabled & From update 1, $\tau\ge0.02$ & From update 751, $\tau>0.02$\
 \end{table}
 The CIFAR cosine horizon is 128 epochs, with shorter runs truncated. All eligibility masks are applied before averaging over the full batch. Pairing by global batch size and training seed does not guarantee identical streams across restarts or different device counts. The main B/2 MF run changed device count during continuation. We cannot establish exact minibatch pairing from the surviving summaries.
 
-\textbf{ImageNet midpoints.} Release values use $h=0.40,0.20,0.25,0.50$ for ZhuYu B/2, L/2, XL/2 and Snap, respectively. Table~\ref{tab:paired-im} uses $h=0.36$ for the B/2 continuations. Its XL/2 continuations use $0.20$, $0.297585$ and $0.50$ in row order. In Table~\ref{tab:image}, continuations use $0.36$ on both B/2 rows, $0.297585$ on L/2, $0.20$ and $0.68$ on ZhuYu XL/2, and $0.297585$ and $0.50$ on Snap in row order. The 51k L/2 and 39k XL/2 rows are measured checkpoints. They are not estimates at the end of a 40-epoch run. The early L/2 and XL/2 comparisons use retrospectively fixed grids. The horizontal comparison between models does not control guidance or pretraining duration.
+\textbf{ImageNet midpoints.} Release values use $h=0.40,0.20,0.25,0.50$ for ZhuYu B/2, L/2, XL/2 and Snap, respectively. Table~\ref{tab:paired-im} uses $h=0.36$ for the B/2 continuations. Its XL/2 continuations use $0.20$, $0.297585$ and $0.50$ in row order. In Table~\ref{tab:image}, continuations use $0.36$ on both B/2 rows, $0.297585$ on L/2, $0.20$ and $0.68$ on ZhuYu XL/2, and $0.297585$, $0.423232$, $0.50$ and $0.593122$ on Snap in row order. L/2 is measured at 51k and 87k, ZhuYu XL/2 at 6k and 39k, and Snap at 6k, 36k, 12k and 42k. The L/2 run resumed on two devices at update 86,669, preserving the global batch size but changing some random draws. The early L/2 and XL/2 comparisons use retrospectively fixed grids. The horizontal comparison between models does not control guidance or pretraining duration.
 
-\begin{table}[!htb]
-\caption{\textbf{B/2 paired ablations.} Learning rate $3\times10^{-6}$, XT and $h=0.36$. Columns under each NFE show the two observed FIDs and their signed difference from unrounded values.}
-\centering\small
-\begin{tabular*}{.93\linewidth}{@{\extracolsep{\fill}}llrrrrrr@{}}
-\toprule
- & & \multicolumn{3}{c}{NFE 1}&\multicolumn{3}{c}{NFE 2}\\
-\cmidrule(lr){3-5}\cmidrule(l){6-8}
-Main & Updates & $\beta=0$ & $\beta=0.1$ & Change & $\beta=0$ & $\beta=0.1$ & Change \\\midrule
-\tabinput tables/b2_beta-display.tex
-\bottomrule
-\end{tabular*}
-\end{table}
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=.98\linewidth]{b2_curves.pdf}
+\caption{\textbf{Post-training ZhuYu SiT-B/2 on ImageNet-256.} All runs use a learning rate of $3\times10^{-6}$ and XT when $\beta>0$. Open markers show the minima of the blue and green curves. At 72k, $\Delta$ is green minus blue at $P=75\%$. On all four MF curves, two calls give lower FID than both four and six calls at all 12 checkpoints (48 of 48 model--checkpoint pairs). At 72k, the purple curve ($P=0$, $\beta=0.1$) scores 5.92, 4.89, 4.94 and 4.96 at 1, 2, 4 and 6 calls, respectively. The gray $\mathrm{iMF}_{\mathrm{sb}}$ curve has only one- and two-call measurements. For $n\geq 2$ calls the interior times are $0.36(0.55)^j$, $j=0,\ldots,n-2$.}
+\label{fig:b2-curves}
+\end{figure}
 
 \subsection{CIFAR-10 controls and selection}
 \label{app:cifar}
@@ -103,40 +97,3 @@ We initially transferred that comparison to a common pseudo-target $Q$. In veloc
 \label{eq:hinge}
 \end{equation}
 It ranks errors coordinate by coordinate. At $Q=0$, $P_s=1$, both $u=0$ and $u=-1$ incur no penalty. Yet the latter differs from the teacher by two units. In the early B/2 experiment at learning rate $10^{-5}$ and coefficient $0.3$, one-step FID rose from 6.10 to 6.12 for both the state and velocity hinges. This single-seed result motivated a change. The later experiments use different settings and cannot isolate the effect of replacing the hinge.
-
-\section{Checking the proposed explanations}
-\label{app:diag}
-\textbf{Changing the budget and changing the weights.} For a generator $G$ define $\mathcal E(G,z)=\norm{J_G(z)}_F^2/d$ in latent dimension $d=4{,}096$. Estimate it using eight independent Rademacher probes $a$ via the mean of $\norm{J_G^\top a}^2/d$. This is unbiased because $\E[aa^\top]=I$. For $C_h=V\circ U$,
-\begin{equation}
- \norm{J_{C_h}}_F^2=\mathrm{tr}(J_U^\top J_V^\top J_VJ_U).
-\end{equation}
-For instance, $J_U=\mathrm{diag}(k,1)$ and $J_V=\mathrm{diag}(k,1)$ give $k^4+1$. Interchanging the two entries of $J_V$ gives $2k^2$ at exactly the same individual energies. The direct Jacobian is evaluated at a different time pair. Thus there is no universal ordering between direct and composed energy. More generally, if $R=C_h-D$, the difference in energy equals $(\norm{J_R}_F^2+2\ip{J_D}{J_R}_F)/d$. Small state discrepancy gives no derivative control without smoothness.
-
-\begin{table}[!htb]
-\centering
-\caption{\textbf{Paired energy diagnostic.} We use 1,024 samples per row, paired labels, noise and probes, and FP32 latents. The last column is the change in mean $(\mathcal E_2-\mathcal E_1)$ with one paired standard error. It is not a difference of medians.}
-\small
-\begin{tabular*}{.96\linewidth}{@{\extracolsep{\fill}}llrrrr@{}}
-\toprule
-Model & Updates & $h$ & Median one-step & Median two-step & Change in mean gap\\\midrule
-B/2 & 6k--24k & 0.36 & $3.55\to3.43$ & $3.05\to3.01$ & $-1.12\pm0.90$\\
-L/2 & 6k--12k & 0.25 & $8.05\to8.35$ & $6.91\to7.02$ & $-8.65\pm4.69$\\
-XL/2 & 9k--24k & 0.68 & $8.40\to8.21$ & $11.72\to11.27$ & $24.47\pm24.77$\\
-\bottomrule
-\end{tabular*}
-\end{table}
-In these windows the one-step and two-step FID changes are $(-0.0960,-0.0490)$, $(+0.0560,-0.1247)$ and $(+0.9809,-0.4757)$, respectively. L/2 and XL/2 share the FID signs but have opposite changes in both energy medians. This tests a specific explanation of the training split, distinct from increasing NFE at a fixed checkpoint. The error bars do not include retraining uncertainty.
-
-\textbf{Propagated errors.} For a given checkpoint define $m_\star,x_\star$ by a 16-step reference rollout with a node at $h$, with equal spacing on each side. With $m=U(z)$, set $p=V(m)-V(m_\star)$ and $b=V(m_\star)-x_\star$. Then the per-coordinate two-step error is exactly
-\begin{equation}
- d^{-1}\E\norm{V(m)-x_\star}^2=d^{-1}\E\left[\norm p^2+\norm b^2+2\ip p b\right].
-\end{equation}
-In a 32-sample XL/2 diagnostic at $h=0.68$, the three contributions at 9k are $0.0951,0.0412,-0.0161$, totaling $0.1202$. At 24k they are $0.0880,0.0425,-0.0185$, totaling $0.1120$. Cancellation is material. Even the direct error against its own reference falls from 0.1582 to 0.1456 while its FID worsens. The reference changes with the network, so closeness to it cannot certify sample quality.
-
-\textbf{Output statistics.} In the formal exchange, the mean per-sample latent RMS between the direct and composed outputs decreases from 0.29533 to 0.28866. For the separate Inception diagnostic we pool 4,096 samples from each of seeds 800127 and 800128 before estimating the moments. With nonzero covariance traces and normalized matrices from \eqref{eq:shape}, factoring $ab$ out of the covariance square root leaves $(a-b)^2$ and the trace-normalized shape contribution. The changes (mean, scale, shape) are $(+0.35180,-0.07011,+0.67364)$ and $(-0.22032,-0.11289,-0.14415)$. They explain the arithmetic of the FID change. Identifying the training mechanism would require changing one training factor at a time.
-
-\input{sections/tests}
-
-\textbf{Sensitivity checks.} For the 9k and 24k XL/2 checkpoints, repeat the exchange on the same inputs at $h=0.25$ and $0.50$ alongside $0.68$. Hold the latent trajectories fixed when auditing the two decoder scales. A reversal under either change would limit the claim to the reported evaluation protocol. Under matched updates report signed differences within each training seed before averaging across seeds.
-
-\textbf{Falsifiable follow-up.} At fixed backbone, release and inference times, cross the main loss and diagonal probability with $\beta=0$ and $0.1$. Pair training seeds, record update counts and compute, and preselect windows before scoring. Estimate interval errors against an independent high-accuracy field on both reference and model-generated states, recording teacher bias and cross terms by span. Test the alignment in \eqref{eq:descent} on held-out minibatches and repeat the two-by-two checkpoint exchange. If a systematic FID split persists at $\beta=0$, the regularizer cannot be necessary for that split.

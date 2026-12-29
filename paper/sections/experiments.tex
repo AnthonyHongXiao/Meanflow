@@ -21,7 +21,7 @@ We continue ZhuYu SiT and Snap MeanFlow on ImageNet-256 \citep{imagenet} and Gsu
 \subsection{What does the composition penalty add?}
 The M rows of Tables~\ref{tab:paired-im} and~\ref{tab:paired-ci} estimate the effect of adding XT (+ Bellman, $\beta=0.1$) to the original loss ($\beta=0$). We match starting weights, updates, time grid and learning rate ($3\times10^{-6}$). Each trajectory uses one training seed. The teacher adds work per update. Comparisons to release weights (W) or published scores (R) also reflect continued training and may differ in sampling protocol.
 
-\textbf{ImageNet.} With $P=75\%$, the B/2 penalty lowers one-step FID at 4 of 12 checkpoints, two-step FID at one, and four- or six-step FID at none (Figure~\ref{fig:beta}). At 24k updates, the one-step score falls from 6.22 to 6.12 while the two-step score rises from 5.05 to 5.06. The same directions hold at 72k. The intervening checkpoints show why the choice of training budget matters. These comparisons follow two training trajectories, so successive measurements are correlated.
+\textbf{ImageNet.} With $P=75\%$, the B/2 penalty lowers one-step FID at 4 of 12 checkpoints, two-step FID at one, and four- or six-step FID at none (Figure~\ref{fig:beta}). At 24k updates, the one-step score falls from 6.22 to 6.12 while the two-step score rises from 5.05 to 5.06. The signs agree at 72k but vary in between (Figure~\ref{fig:b2-curves}). At 72k, a separate midpoint search found a two-step gain on one seed that did not repeat on two held-out seeds (Appendix~\ref{app:schedule}).
 
 With $P=0$, the penalty lowers one-step FID at 6k and 12k, then raises it at 18k and 24k. Two-step FID rises at all four evaluations. Changing the diagonal probability also has a substantial effect. At 24k without the penalty, changing $P$ from $75\%$ to zero lowers one-step and two-step FID by 0.247 and 0.046. At $P=75\%$, only one quarter of queries can contribute a gradient to the state loss. This argument does not extend to a velocity loss.
 
@@ -32,13 +32,16 @@ With $P=0$, the penalty lowers one-step FID at 6k and 12k, then raises it at 18k
 \label{fig:beta}
 \end{figure}
 
-\textbf{CIFAR-10.} At epoch eight, both MeanFlow runs score 2.75 and 2.07 at one and two calls. At full precision the penalty slightly lowers the former and raises the latter. Among six matched MeanFlow settings at epoch ten, one-step FID rises by less than 0.001 in each and two-step FID falls in three. These differences give little evidence of a repeatable advantage. Appendix~\ref{app:cifar} gives the complete MeanFlow grid.
+\textbf{CIFAR-10.} At epoch eight, adding the penalty changes FID by less than 0.0002 at all four budgets. The apparent gap at four calls (2.02 vs.\ 2.03) comes from truncating scores that differ by only 0.00016. Among six matched MeanFlow settings at epoch ten, one-step FID rises by less than 0.001 in each and two-step FID falls in three. These differences give little evidence of a repeatable advantage. Appendix~\ref{app:cifar} gives the complete MeanFlow grid.
 
 \subsection{How much does continued training change FID?}
 \textbf{ImageNet.} Table~\ref{tab:image} separates releases and longer continuations. After 40 added epochs, B/2 \mf{} reaches 5.79 at one call and 4.82 at two, from 6.09 and 5.17 on the release. The two-step midpoint changes from $0.40$ to $0.36$. The matched 40-epoch control is pending. The comparison fixes $P=0$ and $h=0.36$.
 
 For Snap XL/2, both the release and the $P=50\%$ continuation use $h=0.5$. Two-step FID falls from 2.58 to 2.36 while one-step FID rises from 3.60 to 4.47. The $P=0$ continuation in Figure~\ref{fig:opening} improves both scores but changes the two-step grid. These release comparisons include extra training. The XL/2+ references in Table~\ref{tab:image} use 60 additional epochs for Snap and 1,000 epochs in total for the original MeanFlow.
 
+\textbf{Training phase.} Even with a fixed midpoint, the direction can change. In the shared-boundary runs, one-call FID rose and two-call FID fell on B/2, L/2 and XL/2 from 24k to 30k. Both scores fell on all three over the next 6k updates. We therefore treat the split as a property of a training window. Appendix~\ref{app:diagnostic} reports the paired measurements and a Jacobian energy check.
+
+\newpage
 \textbf{CIFAR-10.} At fixed schedules, eight epochs of XT post-training lower FID relative to the release by 0.008, 0.045, 0.088 and 0.077 at 1, 2, 4 and 6 calls (Table~\ref{tab:cifar}D). The lowest screened XT score at six calls is 1.98. Two new generation seeds with a frozen, nearly identical grid yield a mean of 2.05. Panel E reports the search and re-evaluation separately.
 
 \textbf{Sampling controls.} The epoch-nine XT model on CIFAR-10 scores 4.71 with six uniform steps and 2.05 with a frozen nonuniform grid and rescaled initial noise. Calibrating the midpoint separately for each B/2 \mf{} checkpoint changes two-step FID by only $-0.00177$ on average relative to $h=0.36$ (Appendix~\ref{app:schedule}).

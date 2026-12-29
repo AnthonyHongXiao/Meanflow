@@ -37,7 +37,7 @@ def render(key,columns):
         result.append(row)
     return '\n'.join(result)+'\n'
 def cifar_grid():
-    """Table 9 alone displays six decimals, read from the original unrounded runs."""
+    """The CIFAR ablation table alone displays six decimals, read from the original unrounded runs."""
     with (ROOT / 'data/cifar.csv').open() as f:
         rows = [r for r in csv.DictReader(f) if r['base']=='MF' and r['batch']=='64'
                 and 1 <= int(r['epoch']) <= 10]

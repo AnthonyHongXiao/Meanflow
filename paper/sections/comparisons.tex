@@ -10,9 +10,11 @@ Only the M rows of Tables~\ref{tab:paired-im} and~\ref{tab:paired-ci} compare eq
 \input{tables/imagenet-display}
 \tabnotes{Our continuations use XT, $\beta=0.1$, learning rate $3\times10^{-6}$ and a batch of 256. An added epoch is 5,004 updates. Counts are 50,000 samples for B/2 and Snap, 50,176 for ZhuYu L/2 and XL/2. Appendix~\ref{app:setup} gives the evaluation protocol. Snap XL/2+ adds 60 epochs at batch 1,024. $\alpha$-Flow XL/2 uses consistency sampling. Published iMF uses 50 images per class with tuned guidance. Panel C separates published iMF results from the shared-boundary loss used in \imf{}.}
 \end{table}
+
+\textbf{Later checkpoints.} Holding $h=0.297585$ fixed on ZhuYu L/2, the 87k checkpoint improves on 51k by 0.128 FID at one call and 0.053 at two. For Snap XL/2 with $P=50\%$, one-call FID rises by 0.212 and two-call FID falls by 0.029 between 24k and 42k at $h=0.593122$. With $P=0$, both scores fall between 30k and 36k at $h=0.423232$. These comparisons hold the midpoint fixed within each window. They do not isolate the contribution of $\beta$.
 \clearpage
 \subsection{CIFAR-10 across four sampling budgets}
-The four-budget rows compare a release with post-trained models. Only panel C includes the paired zero-penalty control. We select the minima in panel E at full precision before truncating the displayed FIDs.
+Panel C compares the two losses at all four budgets after eight epochs. Panel D compares post-trained models with a release under a different protocol. We select the minima in panel E at full precision before truncating the displayed FIDs.
 \begin{table}[!htb]
 \centering
 \caption{\textbf{Unconditional CIFAR-10 at $32\times32$.} Panels A and B reproduce published scores. Panel C tests short continuations from the same Gsunshine v1 EMA. Panel D fixes the checkpoint within each row and matches the schedule across rows. Panel E separates exploratory minima from independent re-evaluation.}

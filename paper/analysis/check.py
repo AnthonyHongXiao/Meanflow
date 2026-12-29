@@ -5,6 +5,7 @@ import math, csv, json, re
 from pathlib import Path
 from statistics import NormalDist, mean
 import numpy as np
+from pairs import cifar_matched, trunc
 
 root=Path(__file__).resolve().parents[1]
 def records(name):
@@ -18,7 +19,7 @@ def check(x,y,prec=5.001e-6):
     for a,b in zip(x,y): assert abs(float(a)-float(b))<=prec,(a,b)
 
 starts={r['id']:r for r in records('starts')}
-image=records('imagenet')
+image=records('imagenet')+records('imagenet_late')
 def pair(size,kind,p,step,b=.1):
     r,=[r for r in image if r['model']==size and r['base']==kind and
         float(r['lr'])==3e-6 and float(r['beta'])==b and float(r['p'])==p and int(r['step'])==step]
@@ -26,8 +27,9 @@ def pair(size,kind,p,step,b=.1):
 def start(size):
     return float(starts[size]['fid1']),float(starts[size]['fid2'])
 vals=(*start('B'),*pair('B','MF',0,200160),*pair('B','iMF',.5,200160),
-      *start('L'),*pair('L','iMF',.5,51000),*start('XL'),*pair('XL','MF',0,6000),
-      *pair('XL','iMF',.5,39000),*start('Snap'),*pair('Snap','MF',0,6000),*pair('Snap','MF',.5,12000))
+      *start('L'),*pair('L','iMF',.5,51000),*pair('L','iMF',.5,87000),*start('XL'),*pair('XL','MF',0,6000),
+      *pair('XL','iMF',.5,39000),*start('Snap'),*pair('Snap','MF',0,6000),*pair('Snap','MF',0,36000),
+      *pair('Snap','MF',.5,12000),*pair('Snap','MF',.5,42000))
 check(vals,numbers(tex('imagenet')))
 for k,(kind,p) in enumerate([('MF',0),('iMF',.5)]):
     for j,step in enumerate([6000,12000,18000,24000]):
@@ -43,7 +45,13 @@ def cpair(base,b,epoch):
         int(r['epoch'])==epoch and float(r['lr'])==3e-6 and float(r['beta'])==b and
         float(r['p'])==(.5 if base=='iMF' else 0)]
     return float(r['fid1']),float(r['fid2'])
-vs=[float(cif[0]['fid1']),float(cif[0]['fid2']),*cpair('MF',0,8),*cpair('MF',.1,8),*cpair('MF',.1,17)]
+matched=cifar_matched()
+vs=[float(cif[0]['fid1']),float(cif[0]['fid2'])]
+for b in ('0','0.1'):
+    raw=[matched[b,n] for n in (1,2,4,6)]
+    vs.extend(map(float,raw))
+    assert ' & '.join(map(trunc,raw)) in tex('cifar-display')
+vs.extend(cpair('MF',.1,17))
 for kind,k in [('xt',0),('xt',8),('vt',8)]:
     r,=[r for r in records(kind) if int(r['epoch'])==k]
     vs.extend(float(r[f'fid_nfe{n}'])for n in [1,2,4,6])
@@ -93,25 +101,23 @@ for sig in [.1,.25,.525,.55,.7,1.,2.]:
     assert abs(k@w-first(sig))<1e-12
     if sig==.525: assert k@w<1<(k**2)@w
     if sig==.55: assert .5+sig/math.sqrt(1+sig**2)<1<k@w
-# Verify the signs and the actual two translations, including the derivative at w=0.
-def vec(z): return np.array([-5*z,2-4*z]),2*np.array([1+3*z,-1+4*z])
-def travel(z,t):
-    a,b=vec(z)
-    return t*a+t*t*b
-w0s=np.linspace(0,.039,40)
-f1=[];f2=[];defects=[]
-for z in w0s:
-    x=travel(z,1)
-    y=2*travel(z,.5)
-    f1.append(x@x);f2.append(y@y);defects.append((x-y)@(x-y))
-    assert abs(x@x-(4+4*z+17*z*z))<1e-12 and abs(y@y-(2-4*z+4*z*z))<1e-12
-assert all(np.diff(f1)>0) and all(np.diff(f2)<0) and all(np.diff(defects)<0)
-a,b=vec(0)
-da,db=vec(1)
-for t in np.linspace(.0001,1,1001):
-    direction=da-a+t*(db-b)
-    assert abs((a+2*t*b)@direction-(-8+12*t-8*t*t))<1e-12
-    assert abs(.5*b@direction-(-1-2*t))<1e-12
+# Shared-parameter Gaussian example in Appendix C, with a detached composition.
+def travel(w,t):
+    return (3-3*w)*t+(4*w-2)*t*t
+ws=np.linspace(0,.49,50)
+direct=travel(ws,1.)
+composed=2*travel(ws,.5)
+assert np.allclose(direct,1+ws) and np.allclose(composed,2-ws)
+assert np.all(np.diff(direct**2)>0) and np.all(np.diff(composed**2)<0)
+assert np.all(np.diff((direct-composed)**2)<0)
+residual=travel(0,1)-travel(0,s)-travel(0,1-s)
+assert np.allclose(residual,-4*s*(1-s)) and np.isclose(residual@w,-2/3)
+def velocity(w,t):
+    return -travel(w,t)/t
+u0=velocity(0,1)
+dtheta=velocity(1,1)-u0
+expect_target=-(velocity(0,1)-velocity(0,.5))/.5  # E g=0, u is affine in time
+assert u0==-1 and expect_target==-2 and (u0-expect_target)*dtheta==-1
 cdf=lambda x:NormalDist(-.4,1).cdf(math.log(x/(1-x)))
 print('Boundary mass, draws:',cdf(.05)*(1-cdf(.95)),23250*256*cdf(.05)*(1-cdf(.95)))
 print('Gaussian sign test, counterexample and derivatives verified.')
@@ -125,3 +131,48 @@ changes=np.array([[float(r[k])-float(base[spec(r)][k]) for k in ('fid1','fid2')]
 assert changes.shape==(6,2) and (changes<0).sum(axis=0).tolist()==[0,3]
 check([min(changes[:,0]),max(changes[:,0])],[.00012,.00082])
 print('Matched CIFAR epoch-10 beta wins at NFE 1/2:', (changes<0).sum(axis=0))
+
+# Compare both losses on the same seed and midpoint. Held-out rows never enter selection.
+rows=records('b2_nfe2_screen')
+assert len(rows)==31 and all(r['p']=='0.75' and r['step']=='72000' and r['samples']=='50000' for r in rows)
+assert len({r['train_seed'] for r in rows})==1
+assert all(abs(float(r['beta01'])-float(r['mf'])-float(r['delta']))<1e-12 for r in rows)
+screen={(float(r['h']),int(r['seed'])):float(r['delta']) for r in rows if r['split']=='screen'}
+hold={(float(r['h']),int(r['seed'])):float(r['delta']) for r in rows if r['split']=='holdout'}
+heads={h for h,s in screen}
+assert len(heads)==9 and set(screen)=={(h,s) for h in heads for s in range(3)}|{(.42,3),(.42,4)}
+assert {k for k,v in screen.items() if v<0}=={(.42,1),(.44,1)}
+assert min(screen,key=screen.get)==(.44,1) and set(hold)=={(.44,41001),(.44,41002)}
+check([min(screen.values()),hold[.44,41001],hold[.44,41002]],[-.00441,.02314,.02981])
+print('B/2 verified 29 paired scores and two held-out evaluations at the frozen midpoint.')
+
+# Check the common-seed analysis before adding the two extra evaluations at h=.42.
+grouped={h:[r for r in rows if float(r["h"])==h and int(r["seed"])<3] for h in heads}
+avgs={k:{h:mean(float(r[k]) for r in g) for h,g in grouped.items()} for k in ("mf","beta01")}
+assert all(avgs['mf'][h]<avgs['beta01'][h] for h in heads)
+assert min(avgs["mf"],key=avgs["mf"].get)==.36 and min(avgs["beta01"],key=avgs["beta01"].get)==.41
+for model,kind,p,t,u,h,delta in [
+    ('L','iMF',.5,51000,87000,.297585,[-.12752,-.05308]),
+    ('Snap','MF',.5,24000,42000,.593122,[.21170,-.02922]),
+    ('Snap','MF',0,30000,36000,.423232,[-.20789,-.09950])]:
+    assert [float(r['h']) for r in image if r['model']==model and r['base']==kind and
+            float(r['p'])==p and int(r['step']) in (t,u)]==[h,h]
+    check(np.subtract(pair(model,kind,p,u),pair(model,kind,p,t)),delta)
+for n,expected in [(1,(.35180,.60354)),(2,(-.22032,-.25704))]:
+    row,=[r for r in records("fid_moments") if r["arm"]=="B-A" and r["seed"]=="pooled" and int(r["nfe"])==n]
+    check([float(row["mean"]),float(row["shape"])+float(row["scale"])],expected)
+for model,expected in [('L',(8.05,8.35,6.91,7.02)),('XL',(8.40,8.21,11.72,11.27))]:
+    medians={r['term']:r for r in records('je_summary') if r['model']==model and r['samples']=='1024' and r['probes']=='8'}
+    check([float(medians[t][key]) for key in ['je_one_median','je_two_median'] for t in ('AA','BB')],expected,.005)
+print('Common seeds, fixed-midpoint windows, feature moments and JE medians verified.')
+# Match every common-window comparison to its fixed evaluation grid.
+for j,t in enumerate(range(18000,48000,6000)):
+    line=tex('windows').splitlines()[j]
+    delta=[]
+    for model,h in [('B',.36),('L',.297585),('XL',.68)]:
+        steps=[r for r in image if r['model']==model and r['base']=='iMF' and float(r['beta'])==.1
+               and float(r['p'])==.5 and int(r['step']) in (t,t+6000)]
+        assert len(steps)==2 and all((.36 if r['fixed_h036_fid2'] else float(r['h']))==h for r in steps)
+        delta.extend(np.subtract(pair(model,'iMF',.5,t+6000),pair(model,'iMF',.5,t)))
+    check(delta,[float(v) for v in re.findall(r'[+-]\d+\.\d{4}',line)],.00005001)
+print('All 30 within-run FID changes verified.')
