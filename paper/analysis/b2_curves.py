@@ -1,4 +1,4 @@
-"""Plot the B/2 release and 6k–72k continuations. Check all four budgets before showing two."""
+"""Plot the B/2 release plus five selected checkpoints. Verify all four budgets on the full post-training series."""
 from collections import defaultdict
 import json
 import math
@@ -63,8 +63,10 @@ def b2_ablation():
     assert purple == ["5.92","4.89","4.94","4.96"]
     print("B/2 verified 48 of 48, minimum gaps", [min(c) for c in zip(*gaps)], "purple", purple)
 
-    # The release was scored on a different two-call grid. Keep it separate
-    # from both the matched-checkpoint assertions and the post-training minima.
+    # Both panels start at the shared release. Its two-call midpoint differs
+    # from the continuation grid, as documented in the Figure 5 caption.
+    shown_k = [0, 6, 12, 24, 48, 72]
+    assert all(1000*k in steps for k in shown_k[1:])
     release, = [r for r in read("starts") if r["id"] == "B"]
     assert int(release["samples"]) == 50000 and float(release["h"]) == .40
     start = {n: float(release[f"fid{n}"]) for n in (1, 2)}
@@ -96,24 +98,17 @@ def b2_ablation():
         ax.set_yticks([(first_tick+j)/10 for j in range(5)])
         ax.yaxis.set_major_formatter(FormatStrFormatter("%.1f"))
         ax.set_xlim(0,73)
-        ax.set_xticks(range(0,73,12))
-        ax.set_xticks(range(6,72,12), minor=True)
+        ax.set_xticks(shown_k)
         ax.tick_params(pad=2.4)
         ax.set_xlabel("Post-training updates (thousands)", labelpad=3)
         for i, (key, style) in enumerate(zip(keys,styles)):
             c, m, ls = style[3:]
             track = scores[key,n]
-            x = [t/1000 for t in steps]
-            y = [track[t] for t in steps]
-            if n == 1:
-                x, y = [0]+x, [start[n]]+y
-            assert all(lo < v < lo+.44 for v in y+[start[n]])
-            ax.plot(x, y, color=c, marker=m, ms=3.3 if i<2 else 3.05, mew=0,
-                    ls=ls, lw=1.25 if i<2 else 1.05, zorder=7-i)
-            if i<2:
-                t = min(track,key=track.get)
-                ax.scatter(t/1000,track[t],s=18,marker=m,facecolor="white",
-                           edgecolor=c,lw=1,zorder=9)
+            y = [start[n]] + [track[k*1000] for k in shown_k[1:]]
+            assert all(lo < v < lo+.44 for v in y)
+            ax.plot(shown_k, y, color=c, marker=m, ms=3.7 if i<2 else 3.4,
+                    markevery=slice(1,None), mew=0, ls=ls,
+                    lw=1.25 if i<2 else 1.05, zorder=7-i)
         ax.scatter(0,start[n],s=21,color="black",edgecolor="white",lw=.55,
                    clip_on=False,zorder=10)
     axes[0].set_ylabel("FID-50K", labelpad=4)
