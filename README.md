@@ -1,5 +1,7 @@
 # ARVR-SPFlow: Bellman objectives for MeanFlow
 
+> **训练端优先执行 [POSTTRAIN-T12-01](reproduction/POSTTRAIN-T12-01.md)**。先补 B/2 的 240+40 轮纯 MF 对照，再按两张主表的缺口安排原生 +β 后训练。保留现有四卡作业，其他任务按新清单去重并回传进度。
+
 [Research report 01 (PDF, Chinese)](reproduction/reports/01-bellman-posttraining/report.pdf) · [TeX, plots, tables and scores](reproduction/reports/01-bellman-posttraining/) · [JE-SPLIT-02 measurements](reproduction/results/je-split-02/)
 
 The report compares Bellman post-training on CIFAR-10 and ImageNet-256. It tests why one-step and two-step FID move in opposite directions on L/2 and XL/2. See the [research notes](reproduction/je_followup/README.md) and [original protocol](reproduction/je_followup/PLAN.md) for the hypotheses.
