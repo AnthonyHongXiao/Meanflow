@@ -1,0 +1,91 @@
+{
+  "model": "iMF-B/2",
+  "source": "iMF-B-2-full.zip",
+  "source_sha256": "c7c3f966385f6f9b6b2ffff767459d25cbc4188129e8a606e2d0a145ffff1e68",
+  "ema_sha256_basis": "Ordered parameter key paths and contiguous EMA tensor bytes, not a file digest.",
+  "scope": "First epoch milestone only. Epoch 40 is the planned endpoint.",
+  "training": {
+    "updates": 1251,
+    "beta": 0.1,
+    "p_equal": 0.5,
+    "lr": 3e-06,
+    "effective_batch": 1024,
+    "seed": 42
+  },
+  "scores": [
+    {
+      "model": "iMF-B/2",
+      "ema_sha256": "9ca8f215329a20cfb66a231b37a524d472e996f6048c1d5d60cef9f827fb3045",
+      "step": 800640,
+      "epoch": 0,
+      "seed": 99,
+      "batch": 80,
+      "nfe": 2,
+      "omega": 8.0,
+      "interval": [
+        0.4,
+        0.65
+      ],
+      "grid": [
+        1.0,
+        0.5,
+        0.0
+      ],
+      "samples": 50000,
+      "reference": "imagenet_256_fid_stats.npz",
+      "evaluator": "official JAX Inception, 2048 pooled features",
+      "protocol": "Local fixed h=0.5 and official B/2 1-NFE guidance, shared across checkpoints",
+      "fid": 3.752698864186584,
+      "seconds": 468.4918727874756
+    },
+    {
+      "model": "iMF-B/2",
+      "ema_sha256": "1788323ab3f4d4d22b181aced29f60b6da093e72d6791133c53516527e59a483",
+      "step": 801891,
+      "epoch": 1,
+      "seed": 99,
+      "batch": 80,
+      "nfe": 1,
+      "omega": 8.0,
+      "interval": [
+        0.4,
+        0.65
+      ],
+      "grid": [
+        1.0,
+        0.0
+      ],
+      "samples": 50000,
+      "reference": "imagenet_256_fid_stats.npz",
+      "evaluator": "official JAX Inception, 2048 pooled features",
+      "fid": 3.3983450344428547,
+      "seconds": 430.8462164402008
+    },
+    {
+      "model": "iMF-B/2",
+      "ema_sha256": "1788323ab3f4d4d22b181aced29f60b6da093e72d6791133c53516527e59a483",
+      "step": 801891,
+      "epoch": 1,
+      "seed": 99,
+      "batch": 80,
+      "nfe": 2,
+      "omega": 8.0,
+      "interval": [
+        0.4,
+        0.65
+      ],
+      "grid": [
+        1.0,
+        0.5,
+        0.0
+      ],
+      "samples": 50000,
+      "reference": "imagenet_256_fid_stats.npz",
+      "evaluator": "official JAX Inception, 2048 pooled features",
+      "protocol": "Local fixed h=0.5 and official B/2 1-NFE guidance, shared across checkpoints",
+      "fid": 3.7267945725890854,
+      "seconds": 470.57049107551575
+    }
+  ],
+  "delta_fid_two_step": -0.02590429159749874
+}
