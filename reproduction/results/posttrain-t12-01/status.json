@@ -3,10 +3,10 @@
   "accepted_commit": "e371d76eb725400de484c16f32ff1e26ce3adebf",
   "received_utc": "2026-12-29T06:12:13Z",
   "paper_version": "5a4f742",
-  "updated_utc": "2026-12-29T08:24:31Z",
+  "updated_utc": "2026-12-29T08:48:22Z",
   "status": "running",
   "host": "181",
-  "priority": "Existing Snap XL/2 and ZhuYu L/2 runs",
+  "priority": "Existing Snap XL/2 runs, native iMF-B/2 and the ZhuYu L/2 blue diagnostic",
   "jobs": {
     "B2-NFE2-PRE01": {
       "status": "completed",
@@ -143,7 +143,7 @@
         7
       ],
       "driver_pid": 1750355,
-      "pid": 1750441,
+      "pid": 1766772,
       "arm": "l_imf_xt_w1_p50",
       "scope": "ZhuYu MF initialization, shared boundary. Diagnostic only. No native iMF table entries.",
       "previous_181": {
@@ -170,19 +170,19 @@
       "eval_interval": 3000,
       "samples": 50176,
       "metrics": {
-        "step": 86700,
-        "loss": 1.000090479850769,
-        "grad_norm": 0.9398714303970337,
-        "bellman_loss": 0.0009556041331961751,
-        "jvp_norm": 3.357027530670166,
-        "sec_per_update": 1.7212672710418702
+        "step": 87030,
+        "loss": 1.000056505203247,
+        "grad_norm": 0.7801121473312378,
+        "bellman_loss": 0.0006197586189955473,
+        "sec_per_update": 1.7220209194347262,
+        "jvp_norm": 5.3432841300964355
       },
-      "eta": "Early two-GPU throughput after the first checkpoint, excluding 12 evaluations.",
+      "eta": "Median steady dual-GPU seconds per update through 87K. Finish estimate includes 11 evaluations at the measured 87K duration.",
       "note": "One blue run on GPUs 6 and 7. Planned stop after update 86669, then full model, EMA, Adam and rank 0 RNG restored. New rank 1 has its own seed. Global batch and index order unchanged, individual random draws may differ. Both RNG states verified in the first dual checkpoint.",
-      "as_of_utc": "2026-12-29T08:24:01Z",
-      "next_eval": 87000,
-      "eta_next_eval_start_utc": "2026-12-29T08:32:37Z",
-      "eta_training_hours_remaining": 15.92,
+      "as_of_utc": "2026-12-29T08:48:10Z",
+      "next_eval": 90000,
+      "eta_next_eval_start_utc": "2026-12-29T10:15:03Z",
+      "eta_training_hours_remaining": 16.08,
       "single_gpu_112": {
         "gpus": [
           7
@@ -198,20 +198,56 @@
       },
       "world_size": 2,
       "worker_pids": {
-        "6": 1750490,
-        "7": 1750491
+        "6": 1766799,
+        "7": 1766800
       },
-      "started_dual_utc": "2026-12-29T08:22:15Z"
+      "started_dual_utc": "2026-12-29T08:22:15Z",
+      "step": 87030,
+      "latest_scored": 87000,
+      "fid": [
+        3.9405212403623864,
+        3.2757873631259713
+      ],
+      "h": 0.297585,
+      "evaluation": "L-shared-boundary/step-0087000.json",
+      "eta_finish_utc": "2026-12-30T03:14:48Z"
     },
     "native-iMF": {
-      "status": "cancelled",
-      "reason": "No native run scheduled. Native comparisons must start from the official full two-head iMF checkpoints. Keep separate from the ZhuYu L/2 continuation."
+      "status": "running",
+      "host": "181",
+      "gpus": [
+        3
+      ],
+      "model": "iMF-B/2",
+      "source": "iMF-B-2-full.zip",
+      "source_sha256": "c7c3f966385f6f9b6b2ffff767459d25cbc4188129e8a606e2d0a145ffff1e68",
+      "resume_step": 800640,
+      "step": 800658,
+      "added": 18,
+      "target": 801891,
+      "last_saved": 800651,
+      "effective_batch": 1024,
+      "microbatch": 32,
+      "accumulation": 32,
+      "lr": 3e-06,
+      "p_equal": 0.5,
+      "beta": 0.1,
+      "as_of_utc": "2026-12-29T08:47:45Z",
+      "metrics": {
+        "loss": 2.0000572204589844,
+        "loss_native": 1.9999948740005493,
+        "loss_xt": 0.0006207908154465258,
+        "grad": 0.3289368152618408,
+        "delta": 2.86102294921875e-06
+      },
+      "recent_sec_per_update": 35.55318629741669,
+      "eta_if_current_rate_utc": "2026-12-29T20:58:22Z",
+      "note": "Full native two-head model, Adam and EMA restored. The estimate includes input waits during transfer and will change when MSE latents are local. Resumed from 800651 after the temporary hold. No endpoint FID yet."
     },
     "Snap-XL-p0": {
       "status": "running",
       "gpus": [
-        4,
-        6
+        4
       ],
       "latest_scored": 36000,
       "fid": [
@@ -219,18 +255,18 @@
         2.4146487781665655
       ],
       "h": 0.423232,
-      "step": 37640,
+      "step": 38880,
       "target": 200160,
-      "last_saved": 37000,
+      "last_saved": 38849,
       "next_eval": 42000,
-      "as_of_utc": "2026-12-29T07:33:52Z",
-      "sec_per_update": 3.28865650454346,
-      "loss": 0.9908030033111572,
-      "grad_norm": 2.0075066089630127,
-      "bellman_loss": 0.001913251355290413,
-      "eta_next_eval_start_utc": "2026-12-29T11:32:50Z",
-      "eta_finish_utc": "2027-01-05T01:56:35Z",
-      "eta_basis": "Recent 100 logged records and last observed evaluation duration. Assumes steady throughput.",
+      "as_of_utc": "2026-12-29T08:47:49Z",
+      "sec_per_update": 7.169078494398855,
+      "loss": 0.9908285140991211,
+      "grad_norm": 1.6783829927444458,
+      "bellman_loss": 0.002590596443042159,
+      "eta_next_eval_start_utc": "2026-12-29T15:00:37Z",
+      "eta_finish_utc": "2027-01-12T07:23:21Z",
+      "eta_basis": "Provisional. Median of 3 post-warmup single-GPU logging intervals and the last full evaluation duration.",
       "trajectory": [
         {
           "step": 6000,
@@ -286,13 +322,22 @@
           "h": 0.423232,
           "samples": 50000
         }
-      ]
+      ],
+      "driver_pid": 1418117,
+      "effective_batch": 256,
+      "accumulation": 8,
+      "microbatch": 32,
+      "previous_gpus": [
+        4,
+        6
+      ],
+      "single_gpu_from_checkpoint": 38841,
+      "note": "Resumed after a temporary hold for the cancelled auxiliary evaluation. The switch to one GPU preserves the effective batch but changes random draws."
     },
     "Snap-XL-p50": {
       "status": "running",
       "gpus": [
-        1,
-        5
+        1
       ],
       "latest_scored": 42000,
       "fid": [
@@ -300,18 +345,18 @@
         2.3101000573620354
       ],
       "h": 0.593122,
-      "step": 45720,
+      "step": 47240,
       "target": 200160,
-      "last_saved": 45000,
+      "last_saved": 47207,
       "next_eval": 48000,
-      "as_of_utc": "2026-12-29T07:33:37Z",
-      "sec_per_update": 2.6637178974922255,
-      "loss": 0.9799630045890808,
-      "grad_norm": 1.3848869800567627,
-      "bellman_loss": 0.0007125727133825421,
-      "eta_next_eval_start_utc": "2026-12-29T09:14:50Z",
-      "eta_finish_utc": "2027-01-03T15:13:04Z",
-      "eta_basis": "Recent 100 logged records and last observed evaluation duration. Assumes steady throughput.",
+      "as_of_utc": "2026-12-29T08:47:21Z",
+      "sec_per_update": 5.891866562562063,
+      "loss": 0.9811958074569702,
+      "grad_norm": 1.1308331489562988,
+      "bellman_loss": 0.0005770397838205099,
+      "eta_next_eval_start_utc": "2026-12-29T10:01:59Z",
+      "eta_finish_utc": "2027-01-09T07:57:04Z",
+      "eta_basis": "Provisional. Median of 4 post-warmup single-GPU logging intervals and the last full evaluation duration.",
       "trajectory": [
         {
           "step": 6000,
@@ -376,7 +421,17 @@
           "h": 0.593122,
           "samples": 50000
         }
-      ]
+      ],
+      "driver_pid": 1418122,
+      "effective_batch": 256,
+      "accumulation": 8,
+      "microbatch": 32,
+      "previous_gpus": [
+        1,
+        5
+      ],
+      "single_gpu_from_checkpoint": 47197,
+      "note": "Resumed after a temporary hold for the cancelled auxiliary evaluation. The switch to one GPU preserves the effective batch but changes random draws."
     },
     "B40": {
       "status": "paused",
@@ -460,12 +515,33 @@
     },
     "IN-IMM": {
       "status": "pending",
-      "note": "Local archived ImageNet s_a1 differs from requested ts_a2. Not substituted."
+      "note": "Post-training has not started. User selected imagenet256_s_a1.pkl. Both starting scores are local measurements at one guided step (two network calls) using the EMA VAE. The s_a1 score is from the earlier matched evaluation.",
+      "release_comparison": {
+        "cfg": 1.25,
+        "nfe": 2,
+        "s_a1": 7.278915055865696,
+        "s_sha": "7b4e8291e7cdd469d1e49914696c84e66e07d38f18dd7ffd3e424d8b5f742e7b",
+        "samples": 50000,
+        "seed": 0,
+        "selected": "s_a1",
+        "steps": 1,
+        "ts_a2": 7.764822265150485,
+        "ts_sha": "9a77dfe3ddd7f71d21265a2658000797c4df25bdde5ee0850f005cc54fbf2a79",
+        "vae": "EMA"
+      }
     },
     "IN-CTM": {
       "status": "unavailable",
       "reason": "No matching ImageNet-256 checkpoint identified."
+    },
+    "I-XL": {
+      "status": "pending",
+      "note": "Not started. Separate from the completed or cancelled shared-boundary experiments."
+    },
+    "CTM-64": {
+      "status": "pending",
+      "note": "ADM U-Net on ImageNet-64. Separate from ImageNet-256. Training has not started."
     }
   },
-  "next": "Track the two existing Snap runs and the shared-boundary L/2 diagnostic only. GPUs 0 and 3 released. B40 stays paused. Other unstarted tasks remain pending."
+  "next": "Track active runs only. B40 remains paused. The temporary six-GPU evaluation of the earlier shared-boundary B/2 model was cancelled. No new job queued."
 }
