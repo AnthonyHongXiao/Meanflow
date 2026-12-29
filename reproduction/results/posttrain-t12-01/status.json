@@ -3,152 +3,137 @@
   "accepted_commit": "e371d76eb725400de484c16f32ff1e26ce3adebf",
   "received_utc": "2026-12-29T06:12:13Z",
   "paper_version": "5a4f742",
-  "updated_utc": "2026-12-29T06:56:21Z",
+  "updated_utc": "2026-12-29T07:34:09Z",
   "status": "running",
   "host": "181",
-  "priority": "B2-NFE2-PRE01",
+  "priority": "Existing Snap XL/2 and ZhuYu L/2 runs",
   "jobs": {
     "B2-NFE2-PRE01": {
-      "status": "running",
+      "status": "completed",
       "accepted_commit": "e371d76eb725400de484c16f32ff1e26ce3adebf",
       "received_utc": "2026-12-29T06:12:13Z",
       "started_utc": "2026-12-29T06:14:04Z",
-      "pid": 1395438,
       "workers": [
         {
           "gpu": 0,
           "uuid": "GPU-382b3f21-0498-98aa-9401-1ee3620c5aff",
-          "pid": 1395633,
-          "current": {
-            "done": 64,
-            "grid": [
-              1,
-              0.42,
-              0
-            ],
-            "phase": "running",
-            "pid": 1395633,
-            "seed": 3,
-            "tag": "xt0"
-          }
+          "phase": "completed",
+          "new_screen_pairs": 4,
+          "holdout_pairs": 1
         },
         {
           "gpu": 3,
           "uuid": "GPU-79229d75-fafd-7e41-8b43-883d999b7e42",
-          "pid": 1395636,
-          "current": {
-            "done": 64,
-            "grid": [
-              1,
-              0.42,
-              0
-            ],
-            "phase": "running",
-            "pid": 1395636,
-            "seed": 4,
-            "tag": "xt0"
-          }
+          "phase": "completed",
+          "new_screen_pairs": 4,
+          "holdout_pairs": 1
         }
       ],
       "checks": [
         "21 historical pairs validated",
         "Both 72k checkpoints matched the archived SHA256",
-        "GPU UUIDs verified, VAE and ADM statistics present, three tests passed"
+        "GPU UUIDs verified, VAE and ADM statistics present, three tests passed",
+        "Recomputed 29 unique pairs including 21 archived pairs. Verified selection hash, frozen midpoint, 50K sample counts, seeds, devices, deltas and holdout means."
       ],
-      "phase": "screen",
+      "phase": "completed",
       "screen_pairs": 8,
       "holdout_pairs": 2,
-      "eta_utc_estimate": "2026-12-29T07:25:00Z",
-      "eta_basis": "First four new pairs measured 413-418 seconds per 50K model evaluation. The final two pairs use fresh seeds after the screening stage.",
-      "screen_pairs_completed": 6,
-      "holdout_pairs_completed": 0,
-      "preliminary_screen": [
-        {
-          "bf": 4.985110943361747,
-          "delta": 0.026155317342556827,
-          "grid": [
-            1,
-            0.41,
-            0
-          ],
-          "mf": 4.95895562601919,
-          "rng_seed": 0,
-          "samples": 50000,
-          "seed": 0,
-          "source": "screen"
-        },
-        {
-          "bf": 5.001096457242284,
-          "delta": 0.011641115501390686,
-          "grid": [
-            1,
-            0.44,
-            0
-          ],
-          "mf": 4.989455341740893,
-          "rng_seed": 0,
-          "samples": 50000,
-          "seed": 0,
-          "source": "screen"
-        },
-        {
-          "bf": 4.970030490785348,
-          "delta": 0.002297937854450538,
-          "grid": [
-            1,
-            0.41,
-            0
-          ],
-          "mf": 4.967732552930897,
-          "rng_seed": 1000003,
-          "samples": 50000,
-          "seed": 1,
-          "source": "screen"
-        },
-        {
+      "screen_pairs_completed": 8,
+      "holdout_pairs_completed": 2,
+      "delta_definition": "FID(beta=0.1) minus FID(beta=0). Negative favors Bellman.",
+      "completed_utc": "2026-12-29T07:24:10Z",
+      "screen_pairs_total": 29,
+      "historical_pairs": 21,
+      "locked_utc": "2026-12-29T07:10:08Z",
+      "selection_sha256": "a4e6b5dd9d073c45095e3850f414eaf162a6e1c2631f177249b838213031636f",
+      "holdout_sha256": "eacb4cc2cf42f1339a6a4c4dc38524248a5f9e3551a9e2b7aa9e0535601211c1",
+      "selection": "b2-nfe2-pre01/selection.json",
+      "holdout": "b2-nfe2-pre01/holdout.json",
+      "exploration": {
+        "pairs": 29,
+        "wins": 2,
+        "frozen_h": 0.44,
+        "exploratory_min_delta": {
           "bf": 5.002511735188705,
           "delta": -0.004414213966924763,
+          "device": "GPU-382b3f21-0498-98aa-9401-1ee3620c5aff",
+          "gpu": 0,
           "grid": [
-            1,
+            1.0,
             0.44,
-            0
+            0.0
           ],
+          "joint": 5.004718842172167,
           "mf": 5.0069259491556295,
           "rng_seed": 1000003,
           "samples": 50000,
           "seed": 1,
           "source": "screen"
         },
-        {
-          "bf": 5.055525879921163,
-          "delta": 0.008957789558962759,
+        "min_beta_fid": {
+          "bf": 4.911676310914174,
+          "delta": 0.007008835356145937,
+          "device": "GPU-382b3f21-0498-98aa-9401-1ee3620c5aff",
+          "gpu": 0,
           "grid": [
-            1,
-            0.41,
-            0
+            1.0,
+            0.42,
+            0.0
           ],
-          "mf": 5.0465680903622,
-          "rng_seed": 2000006,
+          "joint": 4.908171893236101,
+          "mf": 4.904667475558028,
+          "rng_seed": 3000009,
           "samples": 50000,
-          "seed": 2,
-          "source": "screen"
-        },
-        {
-          "bf": 5.09715630367009,
-          "delta": 0.004012948380079706,
-          "grid": [
-            1,
-            0.44,
-            0
-          ],
-          "mf": 5.09314335529001,
-          "rng_seed": 2000006,
-          "samples": 50000,
-          "seed": 2,
+          "seed": 3,
           "source": "screen"
         }
-      ],
-      "delta_definition": "FID(+beta) minus FID(MF), negative favors +beta. Exploratory only."
+      },
+      "replication": {
+        "bf": 4.953569286504063,
+        "delta": 0.02647173326226948,
+        "frozen_h": 0.44,
+        "mf": 4.9270975532417935,
+        "rows": [
+          {
+            "bf": 5.011128255043161,
+            "delta": 0.02313522838113613,
+            "device": "GPU-382b3f21-0498-98aa-9401-1ee3620c5aff",
+            "gpu": 0,
+            "grid": [
+              1.0,
+              0.44,
+              0.0
+            ],
+            "joint": 4.999560640852593,
+            "mf": 4.987993026662025,
+            "rng_seed": 41001123003,
+            "samples": 50000,
+            "seed": 41001,
+            "source": "holdout"
+          },
+          {
+            "bf": 4.896010317964965,
+            "delta": 0.029808238143402832,
+            "device": "GPU-79229d75-fafd-7e41-8b43-883d999b7e42",
+            "gpu": 3,
+            "grid": [
+              1.0,
+              0.44,
+              0.0
+            ],
+            "joint": 4.881106198893264,
+            "mf": 4.866202079821562,
+            "rng_seed": 41002123006,
+            "samples": 50000,
+            "seed": 41002,
+            "source": "holdout"
+          }
+        ],
+        "wins": 0
+      },
+      "handoff_to": "C-MF",
+      "handoff_utc": "2026-12-29T07:24:15Z",
+      "interpretation": "The exploratory minimum did not generalize to either new generation seed. Only one training seed was tested. The B40 endpoint is unchanged."
     },
     "L-iMF-shared-boundary": {
       "status": "running",
@@ -170,7 +155,7 @@
       "resume_step": 85000,
       "first_saved_after_resume": 85001,
       "target": 120000,
-      "lr": 0.000003,
+      "lr": 3e-06,
       "beta": 0.1,
       "p_equal": 0.5,
       "bellman_space": "state",
@@ -184,14 +169,18 @@
       "eval_interval": 3000,
       "samples": 50176,
       "metrics": {
-        "step": 85030,
-        "loss": 1.0000619888305664,
-        "grad_norm": 1.3226174116134644,
-        "bellman_loss": 0.000673920672852546,
-        "sec_per_update": 3.3788026560097935
+        "step": 85840,
+        "loss": 1.0000543594360352,
+        "grad_norm": 0.8690893054008484,
+        "bellman_loss": 0.0005888016894459724,
+        "sec_per_update": 3.4286472720614936
       },
-      "eta": "Approx. 33 h training plus 12 scheduled evaluations (~38-40 h total) at 3.37 seconds per update.",
-      "note": "Only the blue L/2 arm. Model, EMA, Adam and rank 0 RNG restored. World size 2 to 1, same sample indices but stochastic draws may differ. Shortened the data-loader temporary path before the first update."
+      "eta": "Training time only, based on 60 recent log records. Twelve evaluations remain. No completed evaluation after resume.",
+      "note": "Only the blue L/2 arm. Model, EMA, Adam and rank 0 RNG restored. World size 2 to 1, same sample indices but stochastic draws may differ. Shortened the data-loader temporary path before the first update.",
+      "as_of_utc": "2026-12-29T07:33:36Z",
+      "next_eval": 87000,
+      "eta_next_eval_start_utc": "2026-12-29T08:39:53Z",
+      "eta_training_hours_remaining": 32.53
     },
     "native-iMF": {
       "status": "cancelled",
@@ -208,7 +197,75 @@
         4.128790513448905,
         2.4146487781665655
       ],
-      "h": 0.423232
+      "h": 0.423232,
+      "step": 37640,
+      "target": 200160,
+      "last_saved": 37000,
+      "next_eval": 42000,
+      "as_of_utc": "2026-12-29T07:33:52Z",
+      "sec_per_update": 3.28865650454346,
+      "loss": 0.9908030033111572,
+      "grad_norm": 2.0075066089630127,
+      "bellman_loss": 0.001913251355290413,
+      "eta_next_eval_start_utc": "2026-12-29T11:32:50Z",
+      "eta_finish_utc": "2027-01-05T01:56:35Z",
+      "eta_basis": "Recent 100 logged records and last observed evaluation duration. Assumes steady throughput.",
+      "trajectory": [
+        {
+          "step": 6000,
+          "fid": [
+            3.474228146481039,
+            2.4514533832526126
+          ],
+          "h": 0.297585,
+          "samples": 50000
+        },
+        {
+          "step": 12000,
+          "fid": [
+            3.637850894845485,
+            2.4554125990368334
+          ],
+          "h": 0.35,
+          "samples": 50000
+        },
+        {
+          "step": 18000,
+          "fid": [
+            3.8585824436524945,
+            2.4921254227588747
+          ],
+          "h": 0.423232,
+          "samples": 50000
+        },
+        {
+          "step": 24000,
+          "fid": [
+            4.046705032943919,
+            2.5054681597667354
+          ],
+          "h": 0.423232,
+          "samples": 50000
+        },
+        {
+          "step": 30000,
+          "fid": [
+            4.336683005064742,
+            2.5141485604389118
+          ],
+          "h": 0.423232,
+          "samples": 50000
+        },
+        {
+          "step": 36000,
+          "fid": [
+            4.128790513448905,
+            2.4146487781665655
+          ],
+          "h": 0.423232,
+          "samples": 50000
+        }
+      ]
     },
     "Snap-XL-p50": {
       "status": "running",
@@ -221,7 +278,84 @@
         5.224569617947282,
         2.3101000573620354
       ],
-      "h": 0.593122
+      "h": 0.593122,
+      "step": 45720,
+      "target": 200160,
+      "last_saved": 45000,
+      "next_eval": 48000,
+      "as_of_utc": "2026-12-29T07:33:37Z",
+      "sec_per_update": 2.6637178974922255,
+      "loss": 0.9799630045890808,
+      "grad_norm": 1.3848869800567627,
+      "bellman_loss": 0.0007125727133825421,
+      "eta_next_eval_start_utc": "2026-12-29T09:14:50Z",
+      "eta_finish_utc": "2027-01-03T15:13:04Z",
+      "eta_basis": "Recent 100 logged records and last observed evaluation duration. Assumes steady throughput.",
+      "trajectory": [
+        {
+          "step": 6000,
+          "fid": [
+            3.964380300339883,
+            2.432619139468727
+          ],
+          "h": 0.5,
+          "samples": 50000
+        },
+        {
+          "step": 12000,
+          "fid": [
+            4.478179040038924,
+            2.3632676513512934
+          ],
+          "h": 0.5,
+          "samples": 50000
+        },
+        {
+          "step": 18000,
+          "fid": [
+            4.672505888513285,
+            2.3465955635625164
+          ],
+          "h": 0.5,
+          "samples": 50000
+        },
+        {
+          "step": 24000,
+          "fid": [
+            5.012874228977012,
+            2.3393225742450454
+          ],
+          "h": 0.593122,
+          "samples": 50000
+        },
+        {
+          "step": 30000,
+          "fid": [
+            5.1334558951778035,
+            2.333633911575987
+          ],
+          "h": 0.593122,
+          "samples": 50000
+        },
+        {
+          "step": 36000,
+          "fid": [
+            5.211875480290246,
+            2.323826271337907
+          ],
+          "h": 0.593122,
+          "samples": 50000
+        },
+        {
+          "step": 42000,
+          "fid": [
+            5.224569617947282,
+            2.3101000573620354
+          ],
+          "h": 0.593122,
+          "samples": 50000
+        }
+      ]
     },
     "B40": {
       "status": "paused",
@@ -237,18 +371,16 @@
       "updates_since_resume": 0
     },
     "C-MF": {
-      "status": "waiting_for_PRE01",
+      "status": "completed",
       "after": "B2-NFE2-PRE01",
       "nfe": [
         4,
         6
       ],
       "steps": 6248,
-      "queue_pid": 1402858,
       "ema_sha256_beta0": "48dd105266494b8ab98ec6159277355dcfd166b99b7c871f5e3038c3a5a6376c",
       "ema_sha256_beta01": "4faa3ec40b666cae85ba0a867158e22efed1a5038d934d0c996ad767749aa15e",
-      "note": "Parallel evaluation after both PRE01 holdouts pass validation. GPU 0 handles the original-loss CIFAR EMA, GPU 3 the Bellman EMA. Both measure NFE 4 and 6. The serial queue exited. No B40 work.",
-      "eta": "Approx. 8-10 min after PRE01 with both cards available. Estimate from historical one- and two-step FID-50K latencies.",
+      "note": "Verified 6248-step EMA hashes, fixed grids, seed 67 and 50K samples against both per-arm files and logs. Both workers and the queue exited. No new assignments.",
       "gpus": [
         0,
         3
@@ -257,20 +389,46 @@
         {
           "gpu": 0,
           "uuid": "GPU-382b3f21-0498-98aa-9401-1ee3620c5aff",
-          "beta": 0,
+          "beta": 0.0,
           "arm": "xt_lr3e-6_w0_p0",
-          "phase": "waiting_for_PRE01"
+          "phase": "complete",
+          "child": 1405538,
+          "started": 1798529055.1901248,
+          "results": {
+            "4": 2.029895067214966,
+            "6": 2.00614070892334
+          },
+          "ended": 1798529496.9591143
         },
         {
           "gpu": 3,
           "uuid": "GPU-79229d75-fafd-7e41-8b43-883d999b7e42",
           "beta": 0.1,
           "arm": "xt_lr3e-6_w1_p0",
-          "phase": "waiting_for_PRE01"
+          "phase": "complete",
+          "child": 1405543,
+          "started": 1798529055.93657,
+          "results": {
+            "4": 2.0300538539886475,
+            "6": 2.006204128265381
+          },
+          "ended": 1798529496.9595225
         }
       ],
       "eval_seed": 67,
-      "samples_per_score": 50000
+      "samples_per_score": 50000,
+      "completed_utc": "2026-12-29T07:31:36Z",
+      "started_utc": "2026-12-29T07:24:15Z",
+      "released_gpus": [
+        0,
+        3
+      ],
+      "delta_by_nfe": {
+        "1": -6.628036499023438e-05,
+        "2": 0.000164031982421875,
+        "4": 0.00015878677368164062,
+        "6": 6.341934204101562e-05
+      }
     },
     "C-IMM": {
       "status": "pending",
@@ -288,5 +446,5 @@
       "reason": "No matching ImageNet-256 checkpoint identified."
     }
   },
-  "next": "After screening and both locked holdouts on 181, run the two C-MF evaluations in parallel on GPUs 0 and 3. Leave B40 paused. Continue the blue ZhuYu L/2 run on 112 GPU 7 to 120K."
+  "next": "Track the two existing Snap runs and the shared-boundary L/2 diagnostic only. GPUs 0 and 3 released. B40 stays paused. Other unstarted tasks remain pending."
 }
