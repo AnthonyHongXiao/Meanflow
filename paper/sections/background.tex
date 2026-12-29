@@ -1,0 +1,47 @@
+\section{Preliminaries}
+\label{sec:background}
+\subsection{From denoising to finite-time transport}
+\textbf{Diffusion.} We index data $X$ by time zero and independent Gaussian noise $\epsilon$ by time one. DDPM \citep{ddpm} trains a denoiser on noisy data. DDIM \citep{ddim} reuses the denoiser on coarser grids, and the probability-flow ODE \citep{sde} gives a deterministic path with the same marginals. Our question is how to learn a long jump directly.
+
+\textbf{Flow matching.} Flow matching (FM) directly regresses a field that transports a chosen path of densities \citep{lipman2023flow}. This freedom includes diffusion paths. For the straight interpolant used here \citep{liu2023rectified},
+\begin{align}
+Z_t&=(1-t)X+t\epsilon,\qquad g=\epsilon-X,\nonumber\\
+v(z,t)&=\E[g\mid Z_t=z].\label{eq:field}
+\end{align}
+The second line minimizes squared prediction error. We suppress the class label in all conditional expectations. For any smooth compactly supported test function $f$,
+$\partial_t\E f(Z_t)=\E[\nabla f(Z_t)^\top v(Z_t,t)]$.
+This is the continuity equation in weak form. Under uniqueness, integrating $\dot z=v(z,t)$ reproduces these marginals. The resulting ODE trajectory can be curved even though each training pair follows a straight line.
+
+\textbf{MeanFlow.} Calling a velocity field once over a long interval incurs integration error. MeanFlow \citep{geng2025meanflow} changes what one network call predicts. Let $\Phi_{t,r}(z)$ be the exact ODE solution at $r$ initialized at $(z,t)$. For $\tau=t-r>0$, define
+\begin{equation}
+u^\star(z,r,t)=\frac{z-\Phi_{t,r}(z)}{\tau}
+=\frac1\tau\int_r^t v(z_\xi,\xi)\,d\xi .
+\end{equation}
+Along a solution, $\Phi_{t,r}(z_t)$ is constant in $t$ at fixed $r$. Differentiating $z_t-\tau u^\star$ gives
+\begin{equation}
+u^\star+\tau D_v u^\star=v,\quad
+D_a u=\partial_t u+(\partial_z u)a.
+\label{eq:mf}
+\end{equation}
+The diagonal limit is $u^\star(z,t,t)=v(z,t)$. A learned map $F_{t,r}(z)=z-\tau u_\theta(z,r,t)$ absorbs the integral into the prediction. Its accuracy now depends on regression over intervals, including the long intervals used at test time.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=.98\linewidth]{trajectory.pdf}
+\caption{\textbf{Two targets for one prediction.} The direct prediction $S=z_t-\tau u$ is red. (a) MF and shared-boundary iMF use different tangents $a$ to construct $Y_Q=z_t-\tau Q_a$. (b) A random split $s$ gives the detached endpoint $T_s$. (c) With frozen loss weights the effective target is $Y_\rho=(1-\rho)Y_Q+\rho T_s$. The dashed arrow denotes the correction in output space. The diagram is schematic.}
+\label{fig:trajectory}
+\end{figure*}
+\subsection{Which signal is learned?}
+Write $u=u_\theta(z,r,t)$ and $b=u_\theta(z,t,t)$. We sample the diagonal $r=t$ with probability $P$ (75\% in the original ImageNet MF recipe). We use two detached targets
+\begin{equation}
+Q_a=\sg[g-\tau D_a u],\qquad
+a=\begin{cases}
+g & \text{MF},\\
+\sg[b] & \text{iMF variant}.
+\end{cases}\label{eq:q}
+\end{equation}
+The second choice uses the shared-boundary variant of the iMF velocity loss \citep[Eq.~12 and Table~1a]{geng2026improved}. We use the subscript $\mathrm{sb}$ for this shared boundary. Our \imf{} continuations keep the MeanFlow backbone. The full iMF model in Figure~\ref{fig:opening} also changes the velocity head, guidance conditioning and architecture. We use $g$ from \eqref{eq:field} for analysis without guidance and give the guided variant in Appendix~\ref{app:setup}.
+
+Consistency models \citep{song2023consistency} learn to agree along a trajectory. Flow-map matching \citep{boffi2025maps} extends the endpoint to arbitrary times. Shortcut models \citep{frans2025shortcut} bootstrap two equal steps. Progressive self-distillation with uniform splitting (PSD-U) already uses a two-step flow map at an arbitrary split \citep{psd}. SplitMeanFlow \citep{guo2025splitmeanflow} also learns a weighted split target with boundary supervision. Our question concerns the additional effect of this constraint when the differential term in \eqref{eq:q} remains active during post-training.
+
+\textbf{Training and planning.} AlphaFlow \citep{zhang2026alphaflow} varies the training objective through a curriculum. A sampler instead chooses the times at which to query a trained map. Align Your Steps \citep{sabour2024steps}, BOSS \citep{boss}, and Chain-of-Trajectories (CoTj) \citep{chen2026cotj} optimize different proxies for sampling error. BOSS additionally retrains the field. We separate changes to network parameters from changes to query times throughout.

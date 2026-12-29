@@ -1,0 +1,47 @@
+\section{Analyzing MeanFlow Post-Training}
+\label{sec:analyze}
+\subsection{The differential target has two sources of error}
+Consider one query with $(Z_t,r,t)$ fixed, no guidance and the current weights frozen. Let $J=\partial_z u$, $\xi=g-v$ and $\Sigma=\E[\xi\xi^\top\mid Z_t]$. Subtracting \eqref{eq:mf} from \eqref{eq:q} gives, with $H=-\tau D_v(u-u^\star)$,
+\begin{align}
+Q_g-u^\star &= H+(I-\tau J)\xi,\nonumber\\
+Q_b-u^\star &= H-\tau J(b-v)+\xi.
+\label{eq:noise}
+\end{align}
+The MF tangent transforms conditional noise. The shared boundary removes this transformation at the cost of a possible bias. Even with a perfect boundary, the variance change from iMF to MF is
+\begin{equation}
+-2\tau\,\mathrm{tr}(J\Sigma)+\tau^2\mathrm{tr}(J\Sigma J^\top).
+\end{equation}
+Its sign depends on the field. For example, $\tau J=I$ cancels MF noise, while $\tau J=-I$ quadruples its variance. Thus the boundary choice alone cannot order these losses. These are conditional statements before adaptive weighting. The sampling distribution of $t,r$ and the learned Jacobian both matter.
+
+\subsection{A second estimate from shorter intervals}
+For $r<s<t$, let $u_1=u_\theta(z,s,t)$, $z_s=z-(t-s)u_1$ and $u_2=u_\theta(z_s,r,s)$. Composition gives the candidate
+\begin{equation}
+P_s=\frac{(t-s)u_1+(s-r)u_2}{\tau}
+=\frac{z-F_{s,r}(F_{t,s}(z))}{\tau} .
+\label{eq:teacher}
+\end{equation}
+For the true flow, $P_s^\star=u^\star$ at every split. This follows from uniqueness of the ODE. For the learned flow, the second prediction sees the first prediction's output, so the errors need not be independent.
+
+\begin{proposition}[When shortening the interval helps]
+\label{prop:order}
+Let $p\ge1$. Suppose $\Phi_{t,r}$ is $e^{L\tau}$-Lipschitz, $L\ge0$, and
+$\norm{F_{t,r}(z)-\Phi_{t,r}(z)}\le M e^{L\tau}\tau^p$
+on all relevant intervals and states, including learned intermediate states. For $s$ uniform on $(r,t)$,
+\begin{equation}
+\E_s\norm{P_s-u^\star}
+ \le \frac{2}{p+1}\, M e^{L\tau}\tau^{p-1}.
+\label{eq:factor}
+\end{equation}
+\end{proposition}
+See Appendix~\ref{app:local} for the proof.
+For $p>1$ this improves a worst-case bound. It does not assert that every split beats the actual direct prediction. A biased field may give only $p=1$. Indeed, a constant velocity error can yield a perfectly compositional map at the wrong destination.
+
+\subsection{From a shorter path to a better target}
+Let $e_Q=Q_a-u^\star$ and $e_P=P_s-u^\star$. For a fixed fraction $\rho\in[0,1]$, define $R(\rho)=\E\norm{(1-\rho)e_Q+\rho e_P}^2$. Write $V=\E\norm{e_Q}^2$, $C=\E\ip{e_Q}{e_P}$ and $D=\E\norm{Q_a-P_s}^2$. Expansion yields
+\begin{align}
+R(\rho)-R(0)&=-2\rho(V-C)+\rho^2D, \label{eq:risk}\\
+\rho^\star&=\mathrm{clip}_{[0,1]}\!\left((V-C)/D\right) \quad(D>0).
+\end{align}
+For fixed $\rho>0$, the target improves exactly when $2(V-C)>\rho D$. Such a fraction exists if and only if $C<V$. This allows even a noisier teacher if its errors are sufficiently different. Conversely, $e_P=2e_Q$ makes every positive fraction harmful when $V>0$. A small discrepancy $D$ between targets alone does not distinguish these cases.
+
+There is a useful specialization for random splits independent of the sample pair conditional on the query. Then $P_s$ and $Q_a$ are conditionally independent for a deterministic network. If $Q_a$ is unbiased, $C=0$ and $\rho^\star=V/(V+\E\norm{e_P}^2)$ in that conditional problem. The two terms can cooperate because the split estimate does not use the particular velocity label $g$. Adaptive weights can reintroduce dependence. Appendix~\ref{app:mix} derives their exact contribution and a separate test for a parameter update.

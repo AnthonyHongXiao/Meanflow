@@ -1,0 +1,10 @@
+\definecolor{pairgray}{HTML}{52616B}
+\newcommand{\pairmeta}[1]{{\small\color{pairgray}(#1)}}
+\newcommand{\pairpending}{\textcolor{pairgray}{\textit{Pending}}}
+\newcommand{\origmark}[1]{\textcolor{teal}{\scriptsize\sffamily\bfseries #1}\enspace}
+\newcommand{\fidpair}[2]{\mbox{#1\,/\,#2}}
+\newcommand{\fidcell}[1]{\makebox[2.28em][c]{#1}}
+\newcommand{\fourfid}[4]{\mbox{\fidcell{#1}/\fidcell{#2}/\fidcell{#3}/\fidcell{#4}}}
+\newcommand{\pairsep}{\specialrule{0.22pt}{2.3pt}{2.3pt}}
+\newcommand{\imnotes}{\origmark{M}Our equal-budget continuation with the original loss. \origmark{W}Our evaluation of released weights. \origmark{R}Published scores (\imfref{}, Table~3, and \immref{}, Table~2). One guided IMM step costs two evaluations. CTM has no matching $256^2$ release in our study.}
+\newcommand{\cinotes}{\origmark{M}Our matched MeanFlow runs use Gsunshine v1, batch 64, seed 67 and $(h,\sigma)=(0.32,1.01)$ for two calls. \origmark{R}IMM and CTM report unconditional scores in Table~1 of \immref{} and \ctmref{}, respectively.}

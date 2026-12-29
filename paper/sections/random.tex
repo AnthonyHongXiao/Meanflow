@@ -1,0 +1,28 @@
+\subsection{Uniform random splits have a different threshold}
+Equation~\eqref{eq:gauss} gives a more direct test of the actual random split rule than a single midpoint. Put
+\begin{equation}
+ k_s(\sigma)=s+(1-s)\sigma/\ell_s,\qquad
+ m_1(\sigma)=\int_0^1 k_s(\sigma)\,ds,\quad m_2(\sigma)=\int_0^1 k_s(\sigma)^2\,ds .
+\end{equation}
+Restrict the trainable family to the common velocity bias $b_0$. Consider an auxiliary step at the parent $(1,0)$ with the child predictions detached. Absorb the loss scaling into a positive step size $\alpha$. Then $b_0^+=[1-\alpha(1-k_s)]b_0$ exactly. Hence for $b_0\ne0$,
+\begin{equation}
+ \frac{\E_s \norm{b_0^+}^2-\norm{b_0}^2}{\norm{b_0}^2}
+ =-2\alpha(1-m_1)+\alpha^2(1-2m_1+m_2).
+\end{equation}
+A sufficiently small step helps if and only if $m_1<1$. Full substitution ($\alpha=1$) helps if and only if $m_2<1$. For $0<s<1$, $\partial_\sigma k_s=(1-s)s^2/\ell_s^3>0$. Also $0<k_s\le2$, and $k_s$ tends to $s$ and $s+1$ as $\sigma$ tends to zero and infinity. By dominated convergence and strict monotonicity each threshold exists and is unique. The root for $m_2=1$ is strictly smaller because $m_2>m_1^2$ at the root of $m_1=1$.
+
+For an independent check, substitute $y=1-s$ and $A=1+\sigma^2$ into the first moment. Write $y=[(Ay-1)+1]/A$ and integrate the derivative of the square root and the reciprocal square root separately. This gives
+\begin{equation}
+ m_1=\frac12+\sigma\left[\frac{\sigma-1}{A}
+ +\frac{\operatorname{arsinh}(\sigma)+\operatorname{arsinh}(1/\sigma)}{A^{3/2}}\right].
+\end{equation}
+At $\sigma=0.55$ the midpoint gives $k_{1/2}=0.98192$, while $m_1=1.00732$. A midpoint approximation would predict the wrong update direction. Fully differentiating through the children would instead differentiate $\frac12\E_s(1-k_s)^2\norm{b_0}^2$, whose gradient has nonnegative alignment with $b_0$ for every $\sigma$. The stop-gradient matters even in this one-parameter family.
+
+Numerically the two roots are $0.52421$ (full substitution) and $0.52985$ (small correction), while the midpoint rule changes sign at $0.57735$. Thus a teacher with greater expected squared error can still have a useful correction direction. The numerical values refer solely to the stipulated Gaussian scaling and bias family. No ImageNet hyperparameter is inferred from these thresholds.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=.86\linewidth]{threshold.pdf}
+\caption{\textbf{Weights and teacher accuracy answer different questions.} Left, teacher error relative to a common direct bias. Right, between the two roots a small auxiliary step improves the expected squared error although fully replacing the direct estimate increases it. Curves use the analytic Gaussian model, with no empirical fit.}
+\label{fig:sign}
+\end{figure}

@@ -1,0 +1,23 @@
+% Each column reuses the same predeclared class and raw Gaussian draw in both panels.
+\begingroup
+\newlength{\openwidth}
+\setlength{\openwidth}{\dimexpr(\linewidth-113pt-8pt)/8\relax}
+\definecolor{slot}{HTML}{EDF1F4}
+\definecolor{slotmuted}{HTML}{8499A6}
+\newcommand{\opencell}[3]{\IfFileExists{figures/opening/#1-n#2-#3.png}{%
+\includegraphics[width=\openwidth,height=\openwidth]{figures/opening/#1-n#2-#3.png}}{%
+\begingroup\setlength{\fboxsep}{0pt}\colorbox{slot}{\makebox[\openwidth][c]{\rule{0pt}{\openwidth}\raisebox{.47\openwidth}{\color{slotmuted}\rule{.19\openwidth}{.45pt}}}}\endgroup}}
+\newcommand{\grouptiles}[2]{\opencell{#1}{#2}{01}\hspace{1pt}\opencell{#1}{#2}{02}\hspace{1pt}\opencell{#1}{#2}{03}\hspace{1pt}\opencell{#1}{#2}{04}}
+\newcommand{\openrow}[4]{\hbox to \linewidth{\grouptiles{#1}{1}\hfil%
+\raisebox{\dimexpr.5\openwidth-2.8pt\relax}{\hbox to 113pt{\makebox[30pt]{#3}\hfil\makebox[53pt]{#2}\hfil\makebox[30pt]{#4}}}\hfil\grouptiles{#1}{2}}}
+\setlength{\parindent}{0pt}
+\par\vbox{\small\offinterlineskip
+\hbox to \linewidth{\makebox[\dimexpr4\openwidth+3pt]{\textbf{One step}\quad NFE $=1$}\hfil%
+\hbox to 113pt{\makebox[30pt]{\footnotesize FID$\downarrow$}\hfil\makebox[53pt]{\textbf{XL/2}}\hfil\makebox[30pt]{\footnotesize FID$\downarrow$}}\hfil%
+\makebox[\dimexpr4\openwidth+3pt]{\textbf{Two steps}\quad NFE $=2$}}
+\vskip4pt
+\openrow{mf}{MF}{3.60}{2.58}\vskip1.5pt
+\openrow{imf}{iMF}{1.72}{1.54}\vskip1.5pt
+\openrow{alpha}{$\alpha$-Flow}{2.95}{2.34}\vskip1.5pt
+\openrow{beta}{\textcolor{teal}{$\boldsymbol\beta$\textbf{-Flow}}}{3.47}{2.45}}
+\par\endgroup

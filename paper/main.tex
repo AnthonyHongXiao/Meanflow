@@ -1,0 +1,84 @@
+% ICML 2027 official submission layout. No submission has been made.
+\documentclass{article}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{subcaption}
+\usepackage{booktabs}
+\usepackage[hyperfootnotes=false]{hyperref}
+\newcommand{\theHalgorithm}{\arabic{algorithm}}
+\usepackage{icml2027}
+\usepackage{amsmath,amssymb,mathtools,amsthm}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage[capitalize,noabbrev]{cleveref}
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\definecolor{teal}{HTML}{05695E}
+\newcommand{\topscore}[1]{\textcolor{teal}{\textbf{#1}}}
+\newcommand{\htxt}[1]{\textbf{#1}}
+\newcommand{\metric}[1]{\htxt{FID (#1)}\,$\downarrow$}
+\newcommand{\blocksep}{\specialrule{0.27pt}{2pt}{2pt}}
+\newcommand{\sectionrow}[2]{\addlinespace[2pt]\multicolumn{#1}{@{}l}{\bfseries\color{teal}#2}\\\midrule}
+\newcommand{\E}{\mathbb E}
+\newcommand{\R}{\mathbb R}
+\newcommand{\sg}{\operatorname{sg}}
+\newcommand{\FID}{\operatorname{FID}}
+\newcommand{\MF}{\mathrm{MF}}
+\newcommand{\xt}{\mathrm{XT}}
+\newcommand{\vt}{\mathrm{VT}}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\bflo}{\ensuremath{\beta}\text{-Flow}}
+\newcommand{\mf}{MF-$\beta$}
+\newcommand{\imf}{iMF$_{\rm sb}$-$\beta$}
+\newcommand{\tabnotes}[1]{\par\smallskip\begin{minipage}{\linewidth}\footnotesize #1\end{minipage}}
+\makeatletter
+\let\tabinput\@@input
+\makeatother
+\newcommand{\imfref}{\citet{geng2026improved}}
+\newcommand{\immref}{\citet{zhou2025imm}}
+\newcommand{\ctmref}{\citet{kim2024ctm}}
+\input{tables/paired-macros}
+\graphicspath{{figures/}}
+\icmltitlerunning{$\beta$-Flow and the One-Step versus Two-Step Trade-off in MeanFlow Post-Training}
+\begin{document}
+\twocolumn[
+\icmltitle{\texorpdfstring{$\beta$}{Beta}-Flow and the One-Step versus Two-Step Trade-off\texorpdfstring{\\}{ }in MeanFlow Post-Training}
+\begin{icmlauthorlist}
+\icmlauthor{Anthony X. Hong}{rice}
+\icmlauthor{Ning Lu}{fw}
+\icmlauthor{Maarten de Hoop}{rice}
+\end{icmlauthorlist}
+\icmlaffiliation{rice}{Rice University, Houston, Texas, USA}
+\icmlaffiliation{fw}{Futurewei Technologies, USA}
+\icmlcorrespondingauthor{Anonymous Author}{anon.email@domain.com} % anonymous version only
+\icmlkeywords{Beta-Flow, flow matching, MeanFlow, generative modeling, flow maps, consistency, post-training}
+\vskip 0.12in
+\input{sections/opening}
+]
+\printAffiliationsAndNotice{}
+\input{sections/intro}
+\input{sections/background}
+\input{sections/analysis}
+\input{sections/method}
+\input{sections/experiments}
+\input{sections/conclusion}
+\clearpage
+\section*{AI Disclosure Statement}
+OpenAI's ChatGPT and Codex assisted with the literature review, mathematical derivations, analysis of saved experimental records, figure generation, and drafting. Claude Code also reviewed the mathematics, experimental design, manuscript structure and exposition. The qualitative examples were generated with the named model checkpoints. The empirical results come from model evaluations.
+\section*{Impact Statement}
+Reducing the cost of sampling can broaden access to image synthesis. It can also lower the cost of producing misleading images. The aggregate quality metrics used here cannot assess the reliability of a particular image, memorization, or performance across demographic groups. Compute spent on continued training and schedule selection should enter any assessment of deployment savings.
+\bibliography{references}
+\bibliographystyle{icml2027}
+\clearpage
+\appendix
+\onecolumn
+\input{sections/proofs}
+\input{sections/samplers}
+\input{sections/comparisons}
+\clearpage
+\input{sections/protocols}
+\input{sections/samples}
+\input{sections/diagnostic}
+\end{document}

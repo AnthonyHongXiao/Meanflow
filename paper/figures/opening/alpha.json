@@ -1,0 +1,186 @@
+{
+  "model": "alpha",
+  "revision": "b0fef77d8bf16ac4257080c55542b3f6205a8d82",
+  "checkpoint_sha256": "6d7e0709ae6eb2093acdfb8115e3febe00657cb5bcda8d16c1c8efdacc27359f",
+  "decoder_sha256": "ccf13c280afdc160674d77da72d91b9e35a4f9b9707f36da21274cb962cfd6bb",
+  "torch": "2.4.0",
+  "device": "cpu",
+  "samples": [
+    {
+      "file": "alpha-n1-01.png",
+      "seed": 314159,
+      "label": 196,
+      "nfe": 1,
+      "h": null,
+      "sampling": "trajectory",
+      "guidance": null,
+      "noise_sha256": "407a6f0532e1701833fc4cab08a0af081ac2000f666991fd7ebba3194a6675d2",
+      "png_sha256": "522b053bb3e0cda4266da0a72e257b4cc115fb4aa9e00ce213e531994a350179"
+    },
+    {
+      "file": "alpha-n2-01.png",
+      "seed": 314159,
+      "label": 196,
+      "nfe": 2,
+      "h": 0.55,
+      "sampling": "consistency",
+      "guidance": null,
+      "noise_sha256": "407a6f0532e1701833fc4cab08a0af081ac2000f666991fd7ebba3194a6675d2",
+      "png_sha256": "f6a729912b3916da2392f18edbb4251d4fc50a0add0837c2725412ac81485244"
+    },
+    {
+      "file": "alpha-n1-02.png",
+      "seed": 314160,
+      "label": 281,
+      "nfe": 1,
+      "h": null,
+      "sampling": "trajectory",
+      "guidance": null,
+      "noise_sha256": "e065e387f2da4232d9cc807565c06c9ca69fc80826554be2f10dcf1768451e78",
+      "png_sha256": "8555f2def454b3c2f071d9f07320a4c4100d28f759daf47f42c76a7c2fa9ccc6"
+    },
+    {
+      "file": "alpha-n2-02.png",
+      "seed": 314160,
+      "label": 281,
+      "nfe": 2,
+      "h": 0.55,
+      "sampling": "consistency",
+      "guidance": null,
+      "noise_sha256": "e065e387f2da4232d9cc807565c06c9ca69fc80826554be2f10dcf1768451e78",
+      "png_sha256": "9941d8d1fc2775030fbb1ec29d1c92b080c1ddc1de9151f45191fb6f8a913384"
+    },
+    {
+      "file": "alpha-n1-03.png",
+      "seed": 314161,
+      "label": 293,
+      "nfe": 1,
+      "h": null,
+      "sampling": "trajectory",
+      "guidance": null,
+      "noise_sha256": "090d37b96fdb29693950ab0bc415c0ff1718c22b2e8dac03827fd8e894d6342a",
+      "png_sha256": "6e0ac9c9797a8c17d1f6dc0a2537c74df81d198b6da166b5c109822d71e1da78"
+    },
+    {
+      "file": "alpha-n2-03.png",
+      "seed": 314161,
+      "label": 293,
+      "nfe": 2,
+      "h": 0.55,
+      "sampling": "consistency",
+      "guidance": null,
+      "noise_sha256": "090d37b96fdb29693950ab0bc415c0ff1718c22b2e8dac03827fd8e894d6342a",
+      "png_sha256": "afd0150f5d307df2286c434a3a592522eb07dfb5f7cb60a2caa737a904e032cb"
+    },
+    {
+      "file": "alpha-n1-04.png",
+      "seed": 314162,
+      "label": 101,
+      "nfe": 1,
+      "h": null,
+      "sampling": "trajectory",
+      "guidance": null,
+      "noise_sha256": "158aa884892dadd5abbe66b2fae3c80a15b25123a1457b0b6609ba8ce5f894ee",
+      "png_sha256": "fa84d5aa772e187ca4ea8ca3c74f8ba4de3b4d01ed29ccae14c99d14490e8acb"
+    },
+    {
+      "file": "alpha-n2-04.png",
+      "seed": 314162,
+      "label": 101,
+      "nfe": 2,
+      "h": 0.55,
+      "sampling": "consistency",
+      "guidance": null,
+      "noise_sha256": "158aa884892dadd5abbe66b2fae3c80a15b25123a1457b0b6609ba8ce5f894ee",
+      "png_sha256": "027856b66edb06ca5ce6034698cb2d2b32f6ad76bf4eabd36f47b286f91eabb7"
+    },
+    {
+      "file": "alpha-n1-05.png",
+      "seed": 314163,
+      "label": 120,
+      "nfe": 1,
+      "h": null,
+      "sampling": "trajectory",
+      "guidance": null,
+      "noise_sha256": "c13a129c899290299b6c2995fba00b2cd62288c6b054e3f82366f2fbfe1f7f27",
+      "png_sha256": "c6fa72a24c372fbbc8e3ee924e56179537026ad84a4b7fb26c938c58227252f4"
+    },
+    {
+      "file": "alpha-n2-05.png",
+      "seed": 314163,
+      "label": 120,
+      "nfe": 2,
+      "h": 0.55,
+      "sampling": "consistency",
+      "guidance": null,
+      "noise_sha256": "c13a129c899290299b6c2995fba00b2cd62288c6b054e3f82366f2fbfe1f7f27",
+      "png_sha256": "e2af109498037a14d7bfbb7995a24bbcf277b4775fa4d51fb964ac3e6e992be9"
+    },
+    {
+      "file": "alpha-n1-06.png",
+      "seed": 314164,
+      "label": 584,
+      "nfe": 1,
+      "h": null,
+      "sampling": "trajectory",
+      "guidance": null,
+      "noise_sha256": "1ce1f4e8cd6657c3731172488dbe0eea69473abb1a45a9c66217070f9ee04605",
+      "png_sha256": "ca930d123908a5bcb1173636c3ccad80777d1c71ba0cc4ca252d089364c03af0"
+    },
+    {
+      "file": "alpha-n2-06.png",
+      "seed": 314164,
+      "label": 584,
+      "nfe": 2,
+      "h": 0.55,
+      "sampling": "consistency",
+      "guidance": null,
+      "noise_sha256": "1ce1f4e8cd6657c3731172488dbe0eea69473abb1a45a9c66217070f9ee04605",
+      "png_sha256": "9ad3615a2df17e0168423d7758a672d5e755eb9b37a9dc7d73ea29ea8be075ff"
+    },
+    {
+      "file": "alpha-n1-07.png",
+      "seed": 314165,
+      "label": 313,
+      "nfe": 1,
+      "h": null,
+      "sampling": "trajectory",
+      "guidance": null,
+      "noise_sha256": "3f481c5a22b247ed392ef494ee3195269a2edfa0cfecc723bc84fb7c4ea54ef0",
+      "png_sha256": "b6ff64103c301fc579aa77fcc709c9d5a134d6036690258dd711b00985c16320"
+    },
+    {
+      "file": "alpha-n2-07.png",
+      "seed": 314165,
+      "label": 313,
+      "nfe": 2,
+      "h": 0.55,
+      "sampling": "consistency",
+      "guidance": null,
+      "noise_sha256": "3f481c5a22b247ed392ef494ee3195269a2edfa0cfecc723bc84fb7c4ea54ef0",
+      "png_sha256": "0af9c9d72b21cdb4c91c0b6e4cc413a0161e66bdfbf0256fcaa188d4ea497883"
+    },
+    {
+      "file": "alpha-n1-08.png",
+      "seed": 314166,
+      "label": 621,
+      "nfe": 1,
+      "h": null,
+      "sampling": "trajectory",
+      "guidance": null,
+      "noise_sha256": "87c5d905a2d269944751ae96371d350a349df4646987396e2c8ce9344b4a2a78",
+      "png_sha256": "88b55cb9f194720a41f8af356e2e12481975b3590eb3646495359688dab96661"
+    },
+    {
+      "file": "alpha-n2-08.png",
+      "seed": 314166,
+      "label": 621,
+      "nfe": 2,
+      "h": 0.55,
+      "sampling": "consistency",
+      "guidance": null,
+      "noise_sha256": "87c5d905a2d269944751ae96371d350a349df4646987396e2c8ce9344b4a2a78",
+      "png_sha256": "40d48b5d00b0bc5fc7551f78c04e5dc8f666f68c684d98305232c4b14ebeece9"
+    }
+  ]
+}

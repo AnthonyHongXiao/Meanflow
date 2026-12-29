@@ -1,0 +1,11 @@
+{
+  "evaluations/step0003000": 3.8908571460384564,
+  "evaluations/step0006000": 3.929565595421252,
+  "sit_l2_teacher_hinge_state_lr1e-5_w0.3/source_evaluation": 4.005855906931174,
+  "table2/l_uniform_n1": 3.963104244563681,
+  "table2_controls/l_s500_n1": 3.9052052671428896,
+  "table2_holdout/l_base_n1_s23": 4.030823480362926,
+  "table2_holdout/l_bellman_n1_s23": 3.953667045939312,
+  "table2_post/l_s1500_n1": 3.9290336819586287,
+  "table2_post/l_s500_n1": 3.904251085656483
+}

@@ -1,0 +1,42 @@
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lllrcrrr@{}}
+\toprule
+\htxt{Method} & \htxt{Model} & \htxt{Source} & \htxt{Epochs} & $P$ & $h$ & \metric{1} & \metric{2} \\
+\midrule
+\sectionrow{8}{A\quad Standard MeanFlow backbones and $\beta$-Flow post-training}
+MeanFlow & B/2 & Paper~\citep{geng2025meanflow} & 240 & -- & --- & 6.17 & --- \\
+MeanFlow & B/2 & Reprod.~\citep{zhang2026alphaflow} & 240 & -- & --- & 6.04 & 5.17 \\
+$\alpha$-Flow & B/2 & Snap~\citep{zhang2026alphaflow} & 240 & -- & 0.50 & 5.40 & 5.01 \\
+MeanFlow & B/2 & ZhuYu release & 240 & -- & 0.40 & 6.09 & 5.17 \\
+\mf{} & B/2 & ZhuYu + ours & $240+40$ & 0\% & 0.36 & 5.79 & 4.82 \\
+\imf{} & B/2 & ZhuYu + ours & $240+40$ & 50\% & 0.36 & 5.76 & 5.03 \\
+\blocksep
+MeanFlow & M/2 & Paper~\citep{geng2025meanflow} & 240 & -- & --- & 5.01 & --- \\
+\blocksep
+MeanFlow & L/2 & Paper~\citep{geng2025meanflow} & 240 & -- & --- & 3.84 & --- \\
+MeanFlow & L/2 & ZhuYu release & 140 & -- & 0.20 & 3.92 & 3.73 \\
+\imf{} & L/2 & ZhuYu + ours & $140+10.19$ & 50\% & 0.298 & 4.06 & 3.32 \\
+\blocksep
+MeanFlow & XL/2 & Paper~\citep{geng2025meanflow} & 240 & -- & --- & 3.43 & 2.93 \\
+MeanFlow & XL/2 & Reprod.~\citep{zhang2026alphaflow} & 240 & -- & --- & 3.47 & 2.46 \\
+$\alpha$-Flow & XL/2 & Snap~\citep{zhang2026alphaflow} & 240 & -- & 0.55 & 2.95 & 2.34 \\
+MeanFlow & XL/2 & ZhuYu release & 200 & -- & 0.25 & 3.37 & 3.37 \\
+\mf{} & XL/2 & ZhuYu + ours & $200+1.20$ & 0\% & 0.20 & 3.30 & 3.28 \\
+\imf{} & XL/2 & ZhuYu + ours & $200+7.79$ & 50\% & 0.68 & 4.96 & 2.51 \\
+\addlinespace[2.2pt]
+MeanFlow & XL/2 & Snap release & 240 & -- & 0.50 & 3.60 & 2.58 \\
+\mf{} & XL/2 & Snap + ours & $240+1.20$ & 0\% & 0.298 & 3.47 & 2.45 \\
+\mf{} & XL/2 & Snap + ours & $240+2.40$ & 50\% & 0.50 & 4.47 & 2.36 \\
+\sectionrow{8}{B\quad XL/2+ references with longer training}
+MeanFlow & XL/2+ & Paper~\citep{geng2025meanflow} & 1,000 & -- & --- & --- & 2.20 \\
+MeanFlow & XL/2+ & Snap, App.~G~\citep{zhang2026alphaflow} & $240+60$ & -- & --- & 3.06 & 2.16 \\
+$\alpha$-Flow & XL/2+ & Snap~\citep{zhang2026alphaflow} & $240+60$ & -- & 0.50 & 2.58 & 2.15 \\
+\sectionrow{8}{C\quad Improved Mean Flows~\citep{geng2026improved} \enspace$\cdot$\enspace published ablations and full models}
+MF + $v$-loss & B/2 & Shared boundary & 240 & -- & --- & 5.97 & --- \\
+iMF & B/2 & Ablation, 89M & 240 & -- & --- & 3.82 & --- \\
+\addlinespace[2pt]
+iMF & B/2 & Main, 89M & 640 & -- & --- & 3.39 & --- \\
+iMF & M/2 & Main, 174M & 640 & -- & --- & 2.27 & --- \\
+iMF & L/2 & Main, 409M & 640 & -- & --- & 1.86 & --- \\
+iMF & XL/2 & Main, 610M & 800 & -- & 0.50 & 1.72 & 1.54 \\
+\bottomrule
+\end{tabular*}

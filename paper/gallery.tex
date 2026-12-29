@@ -1,0 +1,41 @@
+\documentclass[10pt]{article}
+\usepackage[paperwidth=8.25in,paperheight=9.97in,left=.43in,right=.43in,top=.42in,bottom=.34in]{geometry}
+\usepackage{graphicx,amsmath,xcolor,times,booktabs}
+\pagestyle{empty}
+\definecolor{teal}{HTML}{05695E}
+\definecolor{slate}{HTML}{536776}
+\definecolor{slot}{HTML}{EDF1F4}
+\newlength{\cellwidth}
+
+\setlength{\parindent}{0pt}
+\newcommand{\tile}[2]{\IfFileExists{figures/opening/#1-#2.png}{%
+\includegraphics[width=\cellwidth,height=\cellwidth]{figures/opening/#1-#2.png}}{%
+\begingroup\setlength{\fboxsep}{0pt}\colorbox{slot}{\makebox[\cellwidth][c]{\rule{0pt}{\cellwidth}\raisebox{.47\cellwidth}{\color{slate}\rule{.17\cellwidth}{.4pt}}}}\endgroup}}
+\newcommand{\grow}[3]{\hbox to \linewidth{\raisebox{\dimexpr.5\cellwidth-3.3pt\relax}{\makebox[48pt][l]{#2}\makebox[31pt][r]{#3}}\hfil%
+\tile{#1}{01}\hspace{1pt}\tile{#1}{02}\hspace{1pt}\tile{#1}{03}\hspace{1pt}\tile{#1}{04}\hspace{1pt}\tile{#1}{05}\hspace{1pt}\tile{#1}{06}\hspace{1pt}\tile{#1}{07}\hspace{1pt}\tile{#1}{08}}\vskip1.5pt}
+\newcommand{\clnum}[1]{\makebox[\cellwidth][c]{#1}}
+\newcommand{\gridhead}[1]{\vskip9pt\noindent\textbf{#1}\hfill{\small\color{slate}ImageNet class ID}\par\vskip3pt\hrule\vskip4pt
+\hbox to\linewidth{\footnotesize\color{slate}\makebox[48pt][l]{Method}\makebox[31pt][r]{FID$\downarrow$}\hfil
+\clnum{196}\hspace{1pt}\clnum{281}\hspace{1pt}\clnum{293}\hspace{1pt}\clnum{101}\hspace{1pt}\clnum{120}\hspace{1pt}\clnum{584}\hspace{1pt}\clnum{313}\hspace{1pt}\clnum{621}}\vskip4pt}
+\begin{document}
+\setlength{\cellwidth}{\dimexpr(\linewidth-87pt-7pt)/8\relax}
+{\large\bfseries ImageNet-256 samples at one and two steps}\hfill{\small XL/2\quad$\cdot$\quad Research draft}\par
+\vskip4pt
+{\small The same eight noise draws and class labels are used in each row. Seeds run from 314159 to 314166, left to right.}\par
+\vbox{\offinterlineskip
+\gridhead{One step\quad NFE $=1$}
+\grow{mf-n1}{MF}{3.60}
+\grow{imf-n1}{iMF}{1.72}
+\grow{alpha-n1}{$\alpha$-Flow}{2.95}
+\grow{beta-n1}{\color{teal}$\boldsymbol\beta$\textbf{-Flow}}{3.47}}
+\vbox{\offinterlineskip
+\gridhead{Two steps\quad NFE $=2$}
+\grow{mf-n2}{MF}{2.58}
+\grow{imf-n2}{iMF}{1.54}
+\grow{alpha-n2}{$\alpha$-Flow}{2.34}
+\grow{beta-n2}{\color{teal}$\boldsymbol\beta$\textbf{-Flow}}{2.45}}
+\vskip7pt\hrule\vskip6pt
+\small
+\textbf{How to read the rows.} MF uses Snap's 240-epoch release. The $\beta$-Flow row awaits the EMA from 6,000 further updates of that model ($P=0$, XT, $\beta=0.1$). Gray cells mark missing images. The other rows show locally generated samples with each model's own decoder. MF and iMF use $h=0.5$. Two-step $\alpha$-Flow uses $h=0.55$ and fresh noise between calls. The planned continuation uses $h=0.297585$.\par\vskip4pt
+\textbf{FID.} The scores come from separate large evaluations. MF and $\beta$-Flow use our recorded FID-50K. iMF (800 epochs) and $\alpha$-Flow (240 epochs) use their authors' published results. Training budgets, architectures and sampling settings differ.
+\end{document}

@@ -1,0 +1,97 @@
+\section{\texorpdfstring{$\beta$}{Beta}-Flow}
+\label{sec:method}
+ShortDF \citep{chen2025shortdf} relaxes a direct residual when an indirect route costs less. Our first adaptation ranked two errors against a common target. A direct prediction could then incur zero penalty while disagreeing with its teacher (Appendix~\ref{app:hinge}). We instead penalize the disagreement itself, even when the direct prediction is closer to the differential target.
+
+\subsection{The post-training objective}
+We use $\beta$ for the regularization coefficient (also logged as $\lambda$). The total objective is
+\begin{equation}
+\boxed{\ \mathcal L=\mathcal L_{\rm main}+\beta\,\mathcal L_{\rm comp}\ } .
+\label{eq:total}
+\end{equation}
+The main residual is $e=u-Q_a$ for velocity training. For a state main loss it is $e=F_{t,r}-\sg[F_{t,r}-\tau D_gF_{t,r}]$, evaluated at $z$. Set $q=c\norm e^2$, with $c$ specifying a sum or mean over coordinates. We use
+\begin{equation}
+\mathcal L_{\rm main}
+  =\E\!\left[\frac{q}{(\sg[q]+10^{-3})^\gamma}\right].
+\end{equation}
+The identity $D_g F_{t,r}=g-u-\tau D_g u$ gives $e=-\tau(u-Q_g)$ in forward value for the state version with the same derivative in $u$. The adaptive factor depends on which residual is used. In particular, when $r=t$ the state loss provides no gradient. A velocity loss still learns the boundary.
+
+For dimension $d$ and interval mask $m\in\{0,1\}$, define
+\begin{align}
+\mathcal L^{\vt}_{\rm comp}
+ &=\E\!\left[\tfrac{m}{d}\norm{u-\sg[P_s]}^2\right],\nonumber\\
+\mathcal L^{\xt}_{\rm comp}
+ &=\E\!\left[\tfrac{m}{d}\norm{F_{t,r}(z)-\sg[T_s]}^2\right],
+ \label{eq:xt}
+\end{align}
+where $T_s=F_{s,r}(F_{t,s}(z))$. Pointwise XT equals $\tau^2$ times VT. XT suppresses short-interval contributions at fixed velocity error. XT and VT label the \emph{auxiliary} space. We call the two choices of main training rule \mf{} and \imf{}.
+
+\begin{algorithm}[t]
+\caption{One $\beta$-Flow post-training update}
+\label{alg:train}
+\begin{algorithmic}[1]
+\STATE Sample $(X,\epsilon)$, times $r\le t$ and conditioning.
+\STATE Form $z=Z_t$, $\tau=t-r$, and training label $g$.
+\STATE Evaluate $u$ and the JVP in \eqref{eq:q} at fixed $r$.
+\STATE Compute the main loss with the chosen residual.
+\STATE Set the auxiliary contribution to zero for all items.
+\FOR{each eligible item, in parallel without gradients}
+\STATE Draw $s\sim\mathcal U(r,t)$.
+\STATE $z_s\gets F_{t,s}(z)$, \quad $T_s\gets F_{s,r}(z_s)$.
+\STATE For VT only, form $P_s\gets(z-T_s)/\tau$.
+\ENDFOR
+\STATE Compute \eqref{eq:xt} on the direct branch, averaging over the full batch with zeros for masked items.
+\STATE Update $\theta$ with \eqref{eq:total}, then update the EMA.
+\end{algorithmic}
+\end{algorithm}
+
+\textbf{Relation to AlphaFlow.} Let $\alpha=(t-s)/\tau$ and use our descending-time sign convention. In the notation of \citet[Eq.~8]{zhang2026alphaflow}, choose the detached first interval prediction for the shift velocity. The resulting per-query loss before adaptive weighting is
+\begin{equation}
+ \ell_\alpha^{\rm pred}
+ =\alpha^{-1}\norm{u-\sg[\alpha u_1+(1-\alpha)u_2]}^2 .
+\end{equation}
+Since a uniform split is uniform in $\alpha$, our conditional VT term equals
+\begin{equation}
+ \E_s[\ell_{\rm comp}^{\vt}\mid z,r,t]
+ =\frac{m}{d}\int_0^1\alpha\,\ell_\alpha^{\rm pred}\,d\alpha .
+\label{eq:alpha}
+\end{equation}
+XT introduces the additional factor $\tau^2$. Thus $\alpha$ locates a split, while $\beta$ controls how much this family of constraints affects the update. This integral uses the unweighted definition. AlphaFlow trains with a sample-based shift and an adaptive weight. Its predicted-shift ablation performs poorly \citep[Table~5a]{zhang2026alphaflow}. We use a predicted shift only for the auxiliary loss and retain the differential main loss. Whether this explains the difference in stability remains open.
+
+The distinction persists in the short-first-step limit. For a twice differentiable network, $u_1=b+O(\alpha)$ and $u_2=u-\alpha\tau D_bu+O(\alpha^2)$, so
+\begin{equation}
+ \frac{u-P_s}{\alpha}=u-b+\tau D_bu+O(\alpha).
+\end{equation}
+The leading residual shares the iMF tangent, but uses $b$ in place of $g$. At a biased boundary the two training signals can disagree. With a sample velocity shift $g$ instead of $u_1$, the leading residual is $u-g+\tau D_g u$, giving the MF semi-gradient limit. This explains why retaining a data-dependent main target matters even when arbitrarily short first steps are available.
+
+\textbf{Effective teacher fraction.} Freeze targets and adaptive weights for one update. Let $k=1$ for a velocity main loss and $k=\tau$ for a state main loss. In velocity units define
+\begin{equation}
+ A=\frac{ck^2}{(\sg[q]+10^{-3})^\gamma},\qquad
+ B=\frac{\beta m}{d}\begin{cases}
+ 1&\vt,\\ \tau^2&\xt .
+ \end{cases}
+\end{equation}
+For $A+B>0$, completing the square gives the local target $(1-\rho)Q_a+\rho P_s$ with
+\begin{equation}
+\rho=\frac{B}{A+B}.
+\label{eq:mix}
+\end{equation}
+Thus identical $\beta$ values can induce different teacher fractions across examples, model families and spans. A diagonal example with $A=B=0$ is skipped. Algorithm~\ref{alg:train} uses the current network to produce the target. The two teacher calls add training cost while leaving inference unchanged.
+
+\input{sections/mechanism}
+\subsection{One call or two?}
+A schedule $1=t_0>\cdots>t_K=0$ applies $z_{t_{i+1}}=F_{t_i,t_{i+1}}(z_{t_i})$ to Gaussian noise. The number of function evaluations (NFE) is $K$. Exact flows give the same endpoint for all partitions. A composition penalty tests this property at sampled splits. Choosing a schedule requires a separate cost. BOSS compares jumps with a reference trajectory. CoTj estimates a cost from paired reconstructions. For an exact Gaussian flow, our endpoint adaptation of CoTj scores the jump $1\to0.75$ at $0.125d$ while its paired squared error is $0.06415d$, even though the generated law is exact (Appendix~\ref{app:schedule}).
+
+
+\textbf{Agreement and FID.} Let $D=F_{1,0}$ and $C_h=F_{h,0}\circ F_{1,h}$. For common noise $Z$, let $\phi$ include decoding and feature extraction. Denote the two FIDs against a common reference by $F_1,F_2$. A Gaussian coupling argument (Appendix~\ref{app:gap}) gives
+\begin{equation}
+|\sqrt{F_1}-\sqrt{F_2}|
+ \le \big(\E\norm{\phi(DZ)-\phi(C_hZ)}^2\big)^{1/2}.
+\label{eq:gap}
+\end{equation}
+This controls a gap at a specified split. It allows both generators to agree on the wrong distribution.
+
+\begin{proposition}[Improving agreement with opposite FID trends]
+\label{prop:opposite}
+There is a smooth flow-map family and a population update for the squared MF loss with detached two-step regularization that decreases the composition defect at every interior split, increases one-step FID and decreases two-step FID. Both input Jacobians remain constant.
+\end{proposition}
+In the example, a single parameter $w$ controls a translation. The squared defect is proportional to $2-2w+25w^2$ at every split. At the midpoint, the two population FIDs are $4+4w+17w^2$ and $2-4w+4w^2$. A sufficiently small update increases $w$ from zero into $(0,1/25)$. This happens even at $\beta=0$. Adding a positive penalty increases the size of that step when splits are active (Appendix~\ref{app:opposite}).

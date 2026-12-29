@@ -1,0 +1,4 @@
+\section{Conclusion}
+A detached composition target can reduce prediction error when its errors complement those of the differential target. Agreement by itself gives no guarantee that either sampling budget improves. On B/2, the sign of the measured effect depends on timing and NFE. On CIFAR-10, the paired effects are small. We therefore evaluate the penalty against equal-budget continuation and select checkpoints for the intended sampling budget.
+
+\textbf{Limitations.} XL/2 lacks a matched long zero-penalty control. The B/2 continuation changed device count, so matching seeds does not guarantee identical data order. Independent training runs are needed to estimate uncertainty. The error order in Proposition~\ref{prop:order} and transfer to native iMF remain open.

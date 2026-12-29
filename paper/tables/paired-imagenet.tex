@@ -1,0 +1,22 @@
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lllcc@{}}
+\toprule
+\textbf{Dataset} & \textbf{Method} & \textbf{Backbone} & \textbf{Original training loss} & \textbf{+ Bellman}\\
+\midrule
+ImageNet-256 & MeanFlow\,\pairmeta{0\%, 24k} & SiT-B/2 & \origmark{M}\fidpair{5.98}{5.01} & \fidpair{6.00}{5.01} \\
+ & MeanFlow\,\pairmeta{75\%, 24k} & SiT-B/2 & \origmark{M}\fidpair{6.22}{5.05} & \fidpair{6.12}{5.06} \\
+ & MeanFlow\,\pairmeta{75\%, 72k} & SiT-B/2 & \origmark{M}\fidpair{6.01}{4.96} & \fidpair{5.99}{4.98} \\
+ & MeanFlow\,\pairmeta{0\%, 40 ep.} & SiT-B/2 & \pairpending & \fidpair{5.79}{4.82} \\
+\pairsep
+ & MeanFlow\,\pairmeta{0\%, 6k} & SiT-XL/2 & \origmark{W}\fidpair{3.37}{3.37} & \fidpair{3.30}{3.28} \\
+ & MeanFlow\,\pairmeta{0\%, 6k} & DiT-XL/2 & \origmark{W}\fidpair{3.60}{2.58} & \fidpair{3.47}{2.45} \\
+ & MeanFlow\,\pairmeta{50\%, 12k} & DiT-XL/2 & \origmark{W}\fidpair{3.60}{2.58} & \fidpair{4.47}{2.36} \\
+\pairsep
+ & \href{https://huggingface.co/Lyy0725/iMF/blob/main/iMF-B-2-full.zip}{iMF} & iMF-DiT B/2 & \origmark{R}\fidpair{3.39}{-} & \pairpending \\
+ & \href{https://huggingface.co/Lyy0725/iMF/blob/main/iMF-M-2-full.zip}{iMF} & iMF-DiT M/2 & \origmark{R}\fidpair{2.27}{-} & \pairpending \\
+ & \href{https://huggingface.co/Lyy0725/iMF/blob/main/iMF-L-2-full.zip}{iMF} & iMF-DiT L/2 & \origmark{R}\fidpair{1.86}{-} & \pairpending \\
+ & \href{https://huggingface.co/Lyy0725/iMF/blob/main/iMF-XL-2-full.zip}{iMF} & iMF-DiT XL/2 & \origmark{R}\fidpair{1.72}{1.54} & \pairpending \\
+\pairsep
+ & \href{https://github.com/lumalabs/imm/blob/main/configs/im256.yaml}{IMM} & DiT-XL/2 & \origmark{R}\fidpair{-}{7.77} & \pairpending \\
+ & \href{https://arxiv.org/abs/2310.02279}{CTM} & U-Net & \textit{N/A} & \textit{N/A} \\
+\bottomrule
+\end{tabular*}

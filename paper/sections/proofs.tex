@@ -1,0 +1,117 @@
+\section{Which errors can composition correct?}
+\label{app:mix}
+\subsection{Conditional error of the two differential targets}
+We work under \eqref{eq:field} with a deterministic network, fixed query $x=(z,r,t)$, and independent sampling of times and endpoints. All conditional expectations below condition on $x$. The population squared-error FM regression gives $v=\E[g\mid x]$. Write $g=v+\xi$ and $J=\partial_z u$. Then $D_g u=D_vu+J\xi$, while $D_b u=D_vu+J(b-v)$. Substitution in \eqref{eq:q} proves \eqref{eq:noise} without an approximation to $J$. In particular,
+\begin{align}
+ \E\norm{Q_g-u^\star}^2&=\norm{H}^2+
+ \mathrm{tr}\big[(I-\tau J)\Sigma(I-\tau J)^\top\big],\\
+ \E\norm{Q_b-u^\star}^2&=\norm{H-\tau J(b-v)}^2+\mathrm{tr}\,\Sigma .
+\end{align}
+The boundary tangent yields the smaller target risk precisely when
+\begin{equation}
+ \norm{\tau J(b-v)}^2-2\ip{H}{\tau J(b-v)}
+ <\tau^2\mathrm{tr}(J\Sigma J^\top)-2\tau\,\mathrm{tr}(J\Sigma).
+\end{equation}
+For $\tau J=\mu I$ the right side is $\mu(\mu-2)\mathrm{tr}\,\Sigma$. The bias term on the left can have either sign. This is why even a local variance advantage does not suffice to select the main loss. The criterion applies to unguided targets or a consistent conditional field. Guidance changes the conditional mean in general.
+
+\subsection{Frozen targets, random weights and network updates}
+With $A,B$ from Section~\ref{sec:method}, let $P=P_s$, $Q=Q_a$ just within this derivation. For $A+B>0$ the surrogate used for differentiation has the identity
+\begin{equation}
+ A\norm{u-Q}^2+B\norm{u-P}^2
+ =(A+B)\left\|u-\frac{AQ+BP}{A+B}\right\|^2
+ +\frac{AB}{A+B}\norm{Q-P}^2 .
+\end{equation}
+The last term has zero derivative under the stated stops. It need not be constant between updates. In particular, the detached adaptive factor makes $\rho=B/(A+B)$ random even at a fixed query. The exact risk difference of the mixed target is
+\begin{equation}
+ \E\!\left[2\rho\ip{Q-u^\star}{P-Q}+\rho^2\norm{P-Q}^2\right].
+\end{equation}
+Replacing $\rho$ by its mean can change the sign. For an unrestricted predictor the frozen weighted population optimum is $\E[AQ+BP]/\E[A+B]$ when the denominator is positive. Thus even an unbiased $Q$ can acquire a bias through the correlation between $A$ and $Q$.
+
+For the output step in \eqref{eq:step}, set $B=\beta B_0$. Taking expectations without discarding correlations gives
+\begin{equation}
+ \Delta R=-2\eta\beta H_1+\eta^2\beta^2 H_2,\qquad
+ H_1=\E[B_0\ip{e_0}{d_s}],\quad H_2=\E[B_0^2\norm{d_s}^2].
+\end{equation}
+For $\eta>0$, $H_2>0$ the beneficial range is $0<\beta<2H_1/(\eta H_2)$ when $H_1>0$, with minimum at the midpoint. If $H_2=0$ the update is unchanged. This result concerns an additive step. Reducing the variance of a \emph{normalized} mixture does not imply reduced variance of an unnormalized sum of gradients.
+
+For a shared network let $g_M$ and $g_C$ denote the actual detached gradients of the two terms. Take a main-only SGD step $\theta_M=\theta-\eta g_M$ and a differentiable evaluation risk $R$ with $L_R$-Lipschitz gradient along the segment. Integrating the directional derivative gives
+\begin{equation}
+ R(\theta_M-\eta\beta g_C)-R(\theta_M)
+ \le -\eta\beta\ip{\nabla R(\theta_M)}{g_C}+
+ \tfrac12 L_R\eta^2\beta^2\norm{g_C}^2 .
+\label{eq:descent}
+\end{equation}
+For positive alignment this certifies improvement at a sufficiently small positive weight. For negative alignment the first-order change is harmful. A fixed preconditioner can be included in $g_C$. Adam's moment updates and clipping can depend on $\beta$, so the logged training weight is not an optimum computed by this formula. Functional convergence results for detached objectives \citep{shen} also require specific assumptions on the function space and dynamics.
+
+\subsection{Which Gaussian bias is being added?}
+Suppose $X\sim\mathcal N(0,\sigma^2 I)$ and let $\ell_t^2=(1-t)^2\sigma^2+t^2$. The correct descending map is $\Phi_{t,r}(z)=(\ell_r/\ell_t)z$. Add the same nonzero velocity bias $b_0$ to the exact \emph{average} velocity on each interval. At $t=1,r=0$ the teacher error is
+\begin{equation}
+P_s-u^\star=\left[s+(1-s)\frac{\sigma}{\ell_s}\right]b_0 .
+\label{eq:gauss}
+\end{equation}
+The second map propagates the first error. If $\ell_s>\sigma$, a small auxiliary step reduces the original bias. If $\ell_s<\sigma$, it increases the bias. At $s=1/2$ the sign changes at $\sigma=1/\sqrt{3}$. This distinction holds for an auxiliary-only step, and by continuity for a sufficiently small main step away from equality. Under uniform random splits, the small-step threshold moves to $\sigma\simeq0.52985$. Full substitution requires $\sigma<0.52421$ up to rounding (Figure~\ref{fig:sign}).
+
+
+Independence and Gaussian regression give
+\begin{equation}
+ v(z,t)=\frac{t-(1-t)\sigma^2}{\ell_t^2}z
+ =\frac{\dot\ell_t}{\ell_t}z,\qquad
+ \Phi_{t,r}(z)=\frac{\ell_r}{\ell_t}z,\qquad
+ u^\star(z,r,t)=\frac{1-\ell_r/\ell_t}{t-r}z .
+\end{equation}
+For $u=u^\star+b_0$, the first map sends $z$ to $\ell_s z-(1-s)b_0$. The second multiplies that value by $\sigma/\ell_s$ and subtracts $s b_0$. Subtracting the resulting endpoint from $z$ proves \eqref{eq:gauss}. At $s=1/2$, $\ell_s^2=(1+\sigma^2)/4$ gives the stated threshold. In contrast, exactly integrating a biased \emph{instantaneous} field $v+b_0$ produces an endpoint $\sigma z-\sigma b_0\int_0^1 \ell_t^{-1}\,dt$. It still obeys composition at every split. The auxiliary gradient then vanishes despite the bias. This distinction depends on the direction of integration.
+
+\input{sections/random}
+\section{Stability across interval lengths}
+\label{app:local}
+\textbf{Proof of Proposition~\ref{prop:order}.} Insert $\Phi_{s,r}(F_{t,s}(z))$ between the two compositions. The first error propagates with factor at most $e^{L(s-r)}$. The second is bounded at the predicted state. With $x=(t-s)/\tau$, division by $\tau$ gives the stated envelope times $x^p+(1-x)^p$. Its uniform average is $2/(p+1)$.
+
+Let $E(h)$ be the supremum of the state error over spans of length $h$ on a domain closed under the intermediate maps, and let $e(h)=e^{-Lh}E(h)$. Assume the true flow is $e^{Lh}$-Lipschitz. At the midpoint $s$, insert the learned composition and then $\Phi_{s,r}(F_{t,s}(z))$. A midpoint defect bounded by $\delta h^q e^{Lh}$ yields
+\begin{align}
+ E(h)&\le\delta h^q e^{Lh}+(1+e^{Lh/2})E(h/2),\\
+ e(h)&\le\delta h^q+2e(h/2).
+\end{align}
+No Lipschitz hypothesis on the learned map was used. If $e(h)\le Mh^p$ for $h\le h_0$ and $h/2^j\le h_0$, iteration gives
+\begin{equation}
+ e(h)\le Mh^p\,2^{-j(p-1)}+\delta h^q\sum_{i=0}^{j-1}2^{i(1-q)}.
+\label{eq:tree}
+\end{equation}
+For $h=1,q=0$, choose $2^j$ within a factor of two of $(M/\delta)^{1/p}$, sufficiently large to reach $h_0$. The upper bound is $O(M^{1/p}\delta^{(p-1)/p})$ as $\delta\downarrow0$ for fixed $M,h_0,p$. For $q=1$, taking $j$ of order $\log_2(M/\delta)/(p-1)$ gives $O(\delta[1+\log(M/\delta)])$. These are bounds in terms of a \emph{uniform defect}, not rates in epochs, a lower bound, or a comparison of the trained XT and VT networks. The two assumptions use different physical units. A finite mask threshold also limits the scales at which a training penalty is active.
+
+The short-span hypothesis itself has a useful interpretation. If $u_\theta(z,t,t)=v(z,t)$ and both interval velocities have bounded first derivatives in $r$, the mean value theorem gives velocity error $O(h)$ and state error $O(h^2)$. A uniform diagonal bias $b$ instead gives a local state bound $bh+Mh^2$. Its first-order term survives summation in \eqref{eq:tree}. This explains why the two signals are complementary. The differential target can anchor a field that the composition loss alone cannot identify.
+
+\subsection{Average training error and the deployment query}
+Let $G(t,s,r)$ be the root mean square state defect for a specified population and $\mu$ the training time law including the eligibility mask. If $\int G^2\,d\mu\le\varepsilon^2$, $G$ is $K$-Lipschitz near $p_\star=(1,h,0)$ and $m_\rho=\mu(B_\rho(p_\star))>0$, then
+\begin{equation}
+ G(p_\star)\le K\rho+\varepsilon/\sqrt{m_\rho}.
+\end{equation}
+Indeed every point in the ball has defect at least $(G(p_\star)-K\rho)_+$. This requires compatible state distributions and a regularity constant. For two sorted logit-normal times with Gaussian parameters $(-0.4,1)$, let $H$ denote their unsorted marginal CDF. At $P=1/2$ the probability of $r\le0.05,t\ge0.95$ is $2(1-P)H(0.05)(1-H(0.95))\simeq2.26\times10^{-6}$. This is about 13.4 eligible parent draws in $23{,}250\times256$ examples before imposing any split restriction. This calculation concerns explicit queries. Parameter sharing also transfers information between nearby intervals.
+
+Without regularity a small average gives little control. Let $F_{t,r}(z)=z+e_1 b_\eta(t-r)$ with a smooth cutoff in $[0,1]$ equal to zero through $1-\eta$ and one at 1. The central split of the full interval has defect one for $0<\eta<1/2$. Elsewhere a defect requires a parent span above $1-\eta$. Under the uniform law on the ordered three-time simplex that event has probability $6\int_{1-\eta}^1 h(1-h)\,dh=3\eta^2-2\eta^3$. The squared defect is bounded by nine, so its expectation vanishes. The cutoff has no uniform Lipschitz constant as $\eta$ shrinks.
+
+\section{Feature distances and a counterexample}
+\label{app:gap}
+\textbf{Proof of \eqref{eq:gap}.} For any feature variable $Y$ of finite second moment let $\mathcal G(Y)$ be the Gaussian with its mean and covariance. FID is squared $W_2$ between the corresponding Gaussians. Let $Y_1,Y_2$ be the features from the same noise and class. The reverse triangle inequality bounds the left side by $W_2(\mathcal G(Y_1),\mathcal G(Y_2))$. A joint Gaussian matching the entire block covariance and means of $(Y_1,Y_2)$ exists, even for singular covariance. It is a candidate coupling with cost $\E\norm{Y_1-Y_2}^2$. Taking square roots proves the bound. A latent-space version needs a Lipschitz bound for the decoder and feature map. Mean per-sample RMS in latent space is a different statistic.
+
+\subsection{Proof of Proposition~\ref{prop:opposite}}
+\label{app:opposite}
+Let $X,\epsilon$ be independent standard Gaussians in $\R^2$, use identity features, and let $w$ be a scalar. Write
+\begin{equation}
+ a_w=(-5w,\,2-4w),\quad d_w=(1+3w,\,-1+4w),\quad b_w=2d_w,\qquad
+ F_{t,r}(z)=z+\tau a_w+\tau^2 b_w .
+\end{equation}
+Then $u_w=-a_w-\tau b_w$ is smooth through the diagonal. For any strict split,
+\begin{equation}
+ F_{t,r}(z)-F_{s,r}(F_{t,s}(z))=4(t-s)(s-r)d_w,\qquad
+ \norm{d_w}^2=2-2w+25w^2.
+\end{equation}
+All squared state and velocity defects strictly decrease for $0\le w<1/25$. At the central split of $[0,1]$, the direct translation is $(2+w,4w)$ and the composed translation is $(1-2w,1)$. Both maps have input Jacobian $I$. Their population FIDs are therefore
+\begin{equation}
+ F_1(w)=4+4w+17w^2,\qquad F_2(w)=2-4w+4w^2 .
+\end{equation}
+
+It remains to show that a training update can move $w$ in this direction. Use half squared losses and stop gradients through both targets. Since $\partial_z u_w=0$, both tangents give $D_a u_w=-b_w$. At fixed sampled times, $\E g=0$. At $w=0$ the population semi-gradient of the main term is
+\begin{equation}
+ (a_0+2\tau b_0)^\top(a'_0+\tau b'_0)=-8+12\tau-8\tau^2\le-7/2 .
+\end{equation}
+The auxiliary semi-gradient for VT is $4(t-s)(s-r)d_0^\top(a'_0+\tau b'_0)/\tau$, with the inner product equal to $-1-2\tau$. XT multiplies this by $\tau^2$. Thus every active auxiliary contribution and the main population term favor increasing $w$. A sufficiently small positive SGD step from zero lands in $(0,1/25)$ for any fixed finite $\beta\ge0$. For a time law assigning positive probability to eligible splits, let $w_\beta$ and $w_0$ denote the parameters after a single step with and without the regularizer at the same learning rate. Strict negativity of the auxiliary semi-gradient gives $0<w_0<w_\beta<1/25$ for fixed $\beta>0$ and sufficiently small step size. The derivatives of the two displayed FIDs have opposite signs on this interval. Thus even relative to the main-only step, the regularized step decreases every interior defect and improves only the two-call FID. It also shows that the split can occur at $\beta=0$. The example does not assume that a trained image generator is a translation or that its empirical FID behaves like a two-dimensional Gaussian.

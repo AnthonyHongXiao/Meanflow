@@ -1,0 +1,54 @@
+% Qualitative panels, loaded from PNG files. Keep all captions provisional
+% until the corresponding generation manifests and rows have been checked.
+\clearpage
+\section{Paired image samples}
+\label{app:samples}
+\begingroup
+\definecolor{slotgray}{HTML}{EEF1F4}
+\definecolor{slotink}{HTML}{637584}
+\newlength{\samplewidth}
+\setlength{\samplewidth}{.065\linewidth}
+\newcommand{\emptycell}{%
+ {\setlength{\fboxsep}{0pt}\colorbox{slotgray}{%
+ \makebox[\samplewidth][c]{\rule[-.485\samplewidth]{0pt}{\samplewidth}%
+ \textcolor{slotink}{\rule{.18\samplewidth}{.42pt}}}}}}
+\newcommand{\samplecell}[2]{%
+ \IfFileExists{figures/samples/#1-#2.png}{%
+ \raisebox{-.485\samplewidth}{\includegraphics[width=\samplewidth]{figures/samples/#1-#2.png}}%
+ }{\emptycell}}
+\newcommand{\samplerow}[3]{%
+ #1 & #2 & \samplecell{#3}{01}&\samplecell{#3}{02}&\samplecell{#3}{03}&\samplecell{#3}{04}&\samplecell{#3}{05}&\samplecell{#3}{06}&\samplecell{#3}{07}&\samplecell{#3}{08}&\samplecell{#3}{09}&\samplecell{#3}{10}\\\addlinespace[1.6pt]}
+\newcommand{\panelheader}[2]{\par\medskip\noindent\textbf{\textcolor{teal}{#1}}\hfill{\small #2}\par\smallskip}
+\newcommand{\sampleheader}{\toprule
+\textbf{Checkpoint}&\textbf{NFE}&01&02&03&04&05&06&07&08&09&10\\\midrule}
+\newenvironment{sampleblock}{\par\centering\footnotesize\setlength{\tabcolsep}{.8pt}%
+ \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lc*{10}{c}@{}}\sampleheader}
+ {\bottomrule\end{tabular*}\par}
+\noindent\textbf{Draft placeholders.} Gray cells await model outputs. Each column will share one noise draw within a panel and one class on ImageNet. All two-call rows use $1\to h\to0$. Sample order will be fixed before viewing.
+\panelheader{A\quad ImageNet-256, ZhuYu B/2}{MF, XT, 24k updates, $P=0$, $h=0.36$}
+\begin{sampleblock}
+\samplerow{$\beta=0$}{1}{b2-base-n1}
+\samplerow{$\beta=0.1$}{1}{b2-beta-n1}
+\midrule
+\samplerow{$\beta=0$}{2}{b2-base-n2}
+\samplerow{$\beta=0.1$}{2}{b2-beta-n2}
+\end{sampleblock}
+\panelheader{B\quad ImageNet-256, ZhuYu XL/2}{\imf{}, XT, $\beta=0.1$, $P=50\%$, $h=0.68$}
+\begin{sampleblock}
+\samplerow{9k updates}{1}{xl-09k-n1}
+\samplerow{24k updates}{1}{xl-24k-n1}
+\midrule
+\samplerow{9k updates}{2}{xl-09k-n2}
+\samplerow{24k updates}{2}{xl-24k-n2}
+\end{sampleblock}
+\panelheader{C\quad Unconditional CIFAR-10, Gsunshine v1}{MF, XT, epoch 8, $P=0$, $h=0.32$}
+\begin{sampleblock}
+\samplerow{$\beta=0$}{1}{cifar-base-n1}
+\samplerow{$\beta=0.1$}{1}{cifar-beta-n1}
+\midrule
+\samplerow{$\beta=0$}{2}{cifar-base-n2}
+\samplerow{$\beta=0.1$}{2}{cifar-beta-n2}
+\end{sampleblock}
+\medskip
+\noindent\textbf{Reading the comparisons.} A and C vary the auxiliary loss at a fixed training budget. B tracks one run across time (Figure~\ref{fig:split}). Each two-call row uses one checkpoint for both calls.
+\endgroup

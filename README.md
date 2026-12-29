@@ -2,6 +2,8 @@
 
 > **181 最新顺序。先用 GPU 0、3 执行 [B2-NFE2-PRE01](reproduction/B2-NFE2-PRE01.md)，再开始新增后训练。** 其余四卡照常运行。筛选和复核完成后，0 接 B40，3 接 C-MF 和后续任务。按 [POSTTRAIN-T12-01](reproduction/POSTTRAIN-T12-01.md) 回传状态。
 
+**β-Flow · ICML 2027 draft v9** · [Paper (PDF)](paper/main.pdf) · [LaTeX](paper/main.tex) · [Bibliography](paper/references.bib) · [Figures, tables and build instructions](paper/)
+
 [Research report 01 (PDF, Chinese)](reproduction/reports/01-bellman-posttraining/report.pdf) · [TeX, plots, tables and scores](reproduction/reports/01-bellman-posttraining/) · [JE-SPLIT-02 measurements](reproduction/results/je-split-02/)
 
 The report compares Bellman post-training on CIFAR-10 and ImageNet-256. It tests why one-step and two-step FID move in opposite directions on L/2 and XL/2. See the [research notes](reproduction/je_followup/README.md) and [original protocol](reproduction/je_followup/PLAN.md) for the hypotheses.

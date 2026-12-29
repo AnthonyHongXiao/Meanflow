@@ -1,0 +1,10 @@
+# Small manuscript data files are inputs to the table and figure checks.
+!/data/
+/data/*
+!/data/*.csv
+!/data/*.json
+!/data/*.md
+# Keep the manuscript PDF, omit local preview builds.
+/gallery.pdf
+/paired-tables.pdf
+/*.build.txt

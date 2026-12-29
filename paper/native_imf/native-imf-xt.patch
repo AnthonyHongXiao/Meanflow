@@ -1,0 +1,162 @@
+diff --git a/configs/default.py b/configs/default.py
+index ef46b3b..9ca79e9 100644
+--- a/configs/default.py
++++ b/configs/default.py
+@@ -32,6 +32,7 @@ def get_config():
+     training.batch_size = 256
+ 
+     training.num_epochs = 1000
++    training.added_epochs = 0
+ 
+     training.log_per_step = 100
+     training.sample_per_epoch = 10
+@@ -59,6 +60,7 @@ def get_config():
+     # Loss
+     model.data_proportion = 0.5
+     model.cfg_beta = 1.0
++    model.bellman_beta = 0.0
+     model.class_dropout_prob = 0.1
+ 
+     # Training Dynamics
+diff --git a/imf.py b/imf.py
+index 93520a9..eb726d2 100644
+--- a/imf.py
++++ b/imf.py
+@@ -50,6 +50,20 @@ def generate(variable, model, rng, n_sample, config,
+     return images
+ 
+ 
++def bellman_xt(u_fn, z_t, t, r, u, split_key):
++    """Detached online teacher. u_fn(z, start, end) returns native (u, v)."""
++    dt = t - r
++    active = dt > 0.02
++    s = r + dt * jax.random.uniform(split_key, dt.shape, dtype=dt.dtype)
++    u_ts, _ = u_fn(z_t, t, s)
++    z_s = jax.lax.stop_gradient(z_t - (t - s) * u_ts)
++    u_sr, _ = u_fn(z_s, s, r)
++    teacher = jax.lax.stop_gradient(z_s - (s - r) * u_sr)
++    direct = z_t - dt * u
++    residual = jnp.where(active, direct - teacher, 0.0)
++    return jnp.mean(jnp.square(residual.astype(jnp.float32)))
++
++
+ class iMeanFlow(nn.Module):
+     """improved MeanFlow"""
+ 
+@@ -66,6 +80,7 @@ class iMeanFlow(nn.Module):
+     data_proportion: float = 0.5
+     cfg_beta: float = 1.0
+     class_dropout_prob: float = 0.1
++    bellman_beta: float = 0.0
+ 
+     # Training dynamics
+     norm_p: float = 1.0
+@@ -398,6 +413,15 @@ class iMeanFlow(nn.Module):
+             "loss_v": jnp.mean((v - v_g) ** 2),
+         }
+ 
++        # The local closure binds the post-dropout labels, omega and interval.
++        # Draw the extra key last so all native draws agree across both arms.
++        if self.bellman_beta != 0.0:
++            penalty = bellman_xt(u_fn, z_t, t, r, u, self.make_rng("gen"))
++            dict_losses["loss_native"] = loss
++            dict_losses["loss_xt"] = penalty
++            loss = loss + self.bellman_beta * penalty
++            dict_losses["loss"] = loss
++
+         return loss, dict_losses
+ 
+     def __call__(self, x, t, y):
+diff --git a/train.py b/train.py
+index 44fd8a9..ced9e73 100644
+--- a/train.py
++++ b/train.py
+@@ -134,6 +134,14 @@ def train_and_evaluate(config: ml_collections.ConfigDict, workdir: str) -> Train
+ 
+     step = int(state.step)
+     epoch_offset = step // steps_per_epoch
++    end_epoch = config.training.num_epochs
++    if config.training.added_epochs:
++        if not config.load_from or step <= 0:
++            raise ValueError("Post-training requires a restored full iMF state.")
++        if config.training.added_epochs < 1:
++            raise ValueError("added_epochs must be positive for post-training.")
++        end_epoch = epoch_offset + config.training.added_epochs
++        log_for_0(f"Restored step {step}, target step {step + config.training.added_epochs * steps_per_epoch}.")
+ 
+     state = jax_utils.replicate(state)
+ 
+@@ -183,7 +191,7 @@ def train_and_evaluate(config: ml_collections.ConfigDict, workdir: str) -> Train
+         jax.local_device_count()
+     )
+ 
+-    for epoch in range(epoch_offset, config.training.num_epochs):
++    for epoch in range(epoch_offset, end_epoch):
+         if jax.process_count() > 1:
+             train_loader.sampler.set_epoch(epoch)
+         log_for_0("epoch {}...".format(epoch))
+@@ -223,12 +231,12 @@ def train_and_evaluate(config: ml_collections.ConfigDict, workdir: str) -> Train
+ 
+         ########### Save Checkpoint ###########
+         if (epoch + 1) % config.training.checkpoint_per_epoch == 0 \
+-            or (epoch + 1) == config.training.num_epochs:
++            or (epoch + 1) == end_epoch:
+             save_checkpoint(state, workdir)
+ 
+         ########### FID ###########
+         if (epoch + 1) % config.training.fid_per_epoch == 0 \
+-            or (epoch + 1) == config.training.num_epochs:
++            or (epoch + 1) == end_epoch:
+             fid_evaluator(state, p_sample_step, step, **sample_kwargs)
+ 
+     # Wait until computations are done before exiting
+diff --git a/utils/ema_util.py b/utils/ema_util.py
+index 8de407d..6311664 100644
+--- a/utils/ema_util.py
++++ b/utils/ema_util.py
+@@ -22,4 +22,4 @@ def ema_schedules(config):
+ 
+ 
+ def update_ema(ema_params, params, alpha):
+-    return jax.tree_map(lambda e, p: alpha * e + (1 - alpha) * p, ema_params, params)
++    return jax.tree_util.tree_map(lambda e, p: alpha * e + (1 - alpha) * p, ema_params, params)
+diff --git a/utils/logging_util.py b/utils/logging_util.py
+index 67c09ef..0ce79a2 100644
+--- a/utils/logging_util.py
++++ b/utils/logging_util.py
+@@ -90,11 +90,11 @@ class MetricsTracker:
+         Incorporate one step's metrics (per-replica JAX arrays) into the running sum.
+         Call this once per training step.
+         """
+-        local_mean = jax.tree_map(self._mean_over_local_devices, metrics_step_tree)
++        local_mean = jax.tree_util.tree_map(self._mean_over_local_devices, metrics_step_tree)
+         if self._sum is None:
+             self._sum = local_mean
+         else:
+-            self._sum = jax.tree_map(lambda s, x: s + x, self._sum, local_mean)
++            self._sum = jax.tree_util.tree_map(lambda s, x: s + x, self._sum, local_mean)
+         self._n += 1
+ 
+     def finalize(self):
+@@ -105,7 +105,7 @@ class MetricsTracker:
+         if self._n == 0:
+             return {}
+ 
+-        out = jax.tree_map(
++        out = jax.tree_util.tree_map(
+             lambda s: float(np.asarray(s / self._n, dtype=np.float64).mean()),
+             self._sum,
+         )
+diff --git a/utils/trainstate_util.py b/utils/trainstate_util.py
+index bc3bf30..d916a80 100644
+--- a/utils/trainstate_util.py
++++ b/utils/trainstate_util.py
+@@ -32,7 +32,7 @@ def initialized(key, image_size, model):
+     variables = init({"params": key}, x, t, y)
+     log_for_0("Initializing params done.")
+ 
+-    param_count = sum(x.size for x in jax.tree_leaves(variables["params"]))
++    param_count = sum(x.size for x in jax.tree_util.tree_leaves(variables["params"]))
+     log_for_0("Total trainable parameters: " + str(param_count))
+     return variables, variables["params"]
+ 

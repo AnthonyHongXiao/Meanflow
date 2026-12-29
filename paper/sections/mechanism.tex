@@ -1,0 +1,11 @@
+\subsection{When does the regularizer improve an update?}
+The mixture changes both the direction and magnitude of a training step. Consider an unconstrained output $u$ with frozen targets and half the losses for convenience. Let $\widetilde u=u-\eta A(u-Q_a)$ be the main-only step, $e_0=\widetilde u-u^\star$ and $d_s=u-P_s$. The extra change in squared error is exactly
+\begin{equation}
+-2\eta B\ip{e_0}{d_s}+\eta^2 B^2\norm{d_s}^2 .
+\label{eq:step}
+\end{equation}
+The teacher must still correct the error \emph{after} the main step. Even an arbitrarily small positive weight hurts if the inner product is negative. Appendix~\ref{app:mix} gives the analogous test for shared parameters.
+
+\textbf{An exact example.} For Gaussian data of variance $\sigma^2$, add a constant bias to every average velocity. A small auxiliary step at the midpoint reduces the bias for $\sigma<1/\sqrt{3}$ and amplifies it for $\sigma>1/\sqrt{3}$. Even this simple threshold changes under random splits (Appendix~\ref{app:mix}).
+
+\textbf{From short to long intervals.} A uniform midpoint defect bound of $\delta e^{L\tau}$ and local state error $O(\tau^p)$, $p>1$, yield a full-span error bound $O(n^{1-p}+n\delta)$ on dyadic subdivisions into $n$ pieces. A defect bound $\delta\tau e^{L\tau}$ improves the second term to $O(\delta\log n)$. These assumptions are stronger than small average loss (Appendix~\ref{app:local}).

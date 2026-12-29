@@ -1,0 +1,36 @@
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lllrrrr@{}}
+\toprule
+\htxt{Method} & \htxt{Setting} & \htxt{Epochs} & \htxt{NFE 1} $\downarrow$ & \htxt{NFE 2} $\downarrow$ & \htxt{NFE 4} $\downarrow$ & \htxt{NFE 6} $\downarrow$ \\
+\midrule
+\sectionrow{7}{A\quad Published generative models}
+MeanFlow~\citep{geng2025meanflow} & Original & 16,384 & 2.92 & --- & --- & --- \\
+iCT~\citep{zhou2025imm} & From scratch & --- & 2.83 & 2.46 & --- & --- \\
+ECT~\citep{zhou2025imm} & From scratch & --- & 3.60 & 2.11 & --- & --- \\
+sCT~\citep{zhou2025imm} & From scratch & --- & 2.97 & 2.06 & --- & --- \\
+IMM~\citep{zhou2025imm} & From scratch & --- & 3.20 & 1.98 & --- & --- \\
+\sectionrow{7}{B\quad Published distillation and sampling results}
+SFD-v~\citep{sfd} & Single model & --- & 18.69 & 4.34 & 3.22 & 2.94 \\
+1-RF-Distill~\citep{seq} & Per budget & --- & 4.85 & 4.71 & 4.21 & 4.01 \\
+$k$-SeqRF-Distill~\citep{seq} & Per budget & --- & --- & 4.08 & 3.29 & 3.19 \\
+B\'ezierFlow~\citep{bezier} & EDM / UniPC & --- & --- & --- & 9.55 & 3.13 \\
+B\'ezierFlow~\citep{bezier} & EDM / iPNDM & --- & --- & --- & 6.93 & 3.35 \\
+B\'ezierFlow~\citep{bezier} & ReFlow / RK2 & --- & --- & --- & 13.18 & 6.00 \\
+Bellman grid~\citep{boss} & RF / Euler & --- & --- & --- & 47.57 & 23.35 \\
+BOSS-6~\citep{boss} & Retrained RF & --- & --- & --- & --- & 4.80 \\
+\sectionrow{7}{C\quad Gsunshine v1 and local continuations \enspace$\cdot$\enspace single checkpoint per row, seed 67}
+MeanFlow & Released EMA & $\sim$16k & 2.77 & 2.10 & --- & --- \\
+MF, $\beta=0$ & $P=0\%$ & $+8$ & 2.75 & 2.07 & --- & --- \\
+\mf{}, XT & $P=0\%$ & $+8$ & 2.75 & 2.07 & --- & --- \\
+\mf{}, XT & $P=0\%$ & $+17$ & 2.79 & 2.05 & --- & --- \\
+\sectionrow{7}{D\quad Matched four-budget evaluation \enspace$\cdot$\enspace one checkpoint per row, fixed schedules, seed 0}
+MeanFlow & Released EMA & $\sim$16k & 2.80 & 2.49 & 2.44 & 2.46 \\
+\mf{}, XT & $P=25\%$ & $+8$ & 2.79 & 2.44 & 2.35 & 2.38 \\
+\mf{}, VT & $P=25\%$ & $+8$ & 2.79 & 2.45 & 2.35 & 2.37 \\
+\sectionrow{7}{E\quad Per-budget checkpoints \enspace$\cdot$\enspace lowest observed FID and independent re-evaluation}
+\mf{}, XT & Search minimum & $+4/8/10/9$ & 2.74$^{\dagger}$ & 2.05$^{\dagger}$ & 2.00$^{\dagger}$ & 1.98$^{\dagger}$ \\
+\mf{}, VT & Search minimum & $+4/8/13/8$ & 2.74$^{\dagger}$ & 2.05$^{\dagger}$ & 2.00$^{\dagger}$ & 1.99$^{\dagger}$ \\
+\addlinespace[3pt]
+\mf{}, XT & Held-out mean & $+4/8/10/9$ & 2.82 & 2.11 & 2.06 & 2.05 \\
+\mf{}, VT & Held-out mean & $+4/8/13/8$ & 2.82 & 2.11 & 2.06 & 2.05 \\
+\bottomrule
+\end{tabular*}
