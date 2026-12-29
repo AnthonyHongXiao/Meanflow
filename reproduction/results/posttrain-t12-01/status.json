@@ -3,7 +3,7 @@
   "accepted_commit": "e371d76eb725400de484c16f32ff1e26ce3adebf",
   "received_utc": "2026-12-29T06:12:13Z",
   "paper_version": "5a4f742",
-  "updated_utc": "2026-12-29T07:34:09Z",
+  "updated_utc": "2026-12-29T08:24:31Z",
   "status": "running",
   "host": "181",
   "priority": "Existing Snap XL/2 and ZhuYu L/2 runs",
@@ -139,10 +139,11 @@
       "status": "running",
       "host": "112",
       "gpus": [
+        6,
         7
       ],
-      "driver_pid": 1687414,
-      "pid": 1688232,
+      "driver_pid": 1750355,
+      "pid": 1750441,
       "arm": "l_imf_xt_w1_p50",
       "scope": "ZhuYu MF initialization, shared boundary. Diagnostic only. No native iMF table entries.",
       "previous_181": {
@@ -151,9 +152,9 @@
         "full_state_step": 85000,
         "last_scored_step": 84000
       },
-      "resume_sha256": "6dc99a7451da33f9a87122e2d2b2d85a592e0d637a1bc239bd72cb2ea0e0ce51",
-      "resume_step": 85000,
-      "first_saved_after_resume": 85001,
+      "resume_sha256": "bfe54566d5fbfa2473e0518c31ad961a02fd6917c64a75153339caddb63cdc53",
+      "resume_step": 86669,
+      "first_saved_after_resume": 86670,
       "target": 120000,
       "lr": 3e-06,
       "beta": 0.1,
@@ -161,7 +162,7 @@
       "bellman_space": "state",
       "effective_batch": 256,
       "microbatch": 32,
-      "accumulation": 8,
+      "accumulation": 4,
       "nfe": [
         1,
         2
@@ -169,18 +170,38 @@
       "eval_interval": 3000,
       "samples": 50176,
       "metrics": {
-        "step": 85840,
-        "loss": 1.0000543594360352,
-        "grad_norm": 0.8690893054008484,
-        "bellman_loss": 0.0005888016894459724,
-        "sec_per_update": 3.4286472720614936
+        "step": 86700,
+        "loss": 1.000090479850769,
+        "grad_norm": 0.9398714303970337,
+        "bellman_loss": 0.0009556041331961751,
+        "jvp_norm": 3.357027530670166,
+        "sec_per_update": 1.7212672710418702
       },
-      "eta": "Training time only, based on 60 recent log records. Twelve evaluations remain. No completed evaluation after resume.",
-      "note": "Only the blue L/2 arm. Model, EMA, Adam and rank 0 RNG restored. World size 2 to 1, same sample indices but stochastic draws may differ. Shortened the data-loader temporary path before the first update.",
-      "as_of_utc": "2026-12-29T07:33:36Z",
+      "eta": "Early two-GPU throughput after the first checkpoint, excluding 12 evaluations.",
+      "note": "One blue run on GPUs 6 and 7. Planned stop after update 86669, then full model, EMA, Adam and rank 0 RNG restored. New rank 1 has its own seed. Global batch and index order unchanged, individual random draws may differ. Both RNG states verified in the first dual checkpoint.",
+      "as_of_utc": "2026-12-29T08:24:01Z",
       "next_eval": 87000,
-      "eta_next_eval_start_utc": "2026-12-29T08:39:53Z",
-      "eta_training_hours_remaining": 32.53
+      "eta_next_eval_start_utc": "2026-12-29T08:32:37Z",
+      "eta_training_hours_remaining": 15.92,
+      "single_gpu_112": {
+        "gpus": [
+          7
+        ],
+        "driver_pid": 1687414,
+        "pid": 1688232,
+        "resume_step": 85000,
+        "resume_sha256": "6dc99a7451da33f9a87122e2d2b2d85a592e0d637a1bc239bd72cb2ea0e0ce51",
+        "first_saved_after_resume": 85001,
+        "accumulation": 8,
+        "last_step": 86669,
+        "sec_per_update": 3.4286590075857166
+      },
+      "world_size": 2,
+      "worker_pids": {
+        "6": 1750490,
+        "7": 1750491
+      },
+      "started_dual_utc": "2026-12-29T08:22:15Z"
     },
     "native-iMF": {
       "status": "cancelled",
