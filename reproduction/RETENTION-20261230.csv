@@ -1,0 +1,123 @@
+id,reference,run_or_arm,step,digest_basis,expected_sha256,source_hint,note
+R001,T1-01,imagenet-b2-beta-four-20261223/mf_beta_xt_p0,24000,,,imagenet.csv,查 MF β=0.1 与 β=0 同步数两份，附录 G-A。不要用另一条 24K 轨迹代替。
+R002,T1-02,lr3e-6_w0p1_official_state,24000,,,b2_72k.csv,查 P75 在 24K 的双臂。不可由 72K 替换。
+R003,T1-03,lr3e-6_w0p1_official_state,72000,PRE01 checkpoint,c184b988e84eafdcb92663729e40c2c0cd182bb7de201857152c2c784576fe63,b2_72k.csv,查 P75 在 72K 的双臂和采样筛选证据。
+R004,T1-04,imagenet-xt-ten-20261221/b_xt_p0_to280,200160,发布 EMA,467285259db2a005816c785902c4cb94a4e94f3ceb95a4f0df10d3127e926bda,imagenet.csv,仅 EMA。未保留这份 MF+β 的优化器。
+R005,T1-05,imagenet-xt-ten-20261221/xl_xt_w1_p0,6000,,,imagenet.csv,ZhuYu MF 6K，不同于 Snap 6K。
+R006,T1-06,snap-xl-mf-bellman-20261223/snap_xt_p0,6000,,,imagenet.csv,图 1 依赖，优先找原 EMA 和噪声记录。48K 不可替换。
+R007,T1-07,posttrain-t12-01/Snap-XL-p0/snap_xt_p0,48000,,,imagenet_late.csv,48K 已纳入保护，补核当前文件摘要。评测 JSON 的 sha 为起点。
+R008,T1-08,snap-xl-mf-bellman-20261223/snap_xt_p50,12000,,,imagenet.csv,P50 的 12K，区别于 42K 或 48K。
+R009,T1-09,posttrain-t12-01/Snap-XL-p50/snap_xt_p50,48000,重测 EMA,36d647cf1d366e8e1db922eee6e3402600a77973576a25a1d2554b819e394007,imagenet_late.csv,保留正式 h=0.5 及同一 EMA 的事后 h=0.593122 两套记录。
+R010,T1-10,imagenet-b2-beta-four-20261223/b_imf_xt_w1_p50,120000,,,imagenet.csv,共享边界 120K。另查表 5 的 200160。
+R011,T1-11,posttrain-t12-01/L-shared-boundary/l_imf_xt_w1_p50,120000,完整断点,69fccb5f8d3303a62d6d9f9032e18243b741bf6d5a72127467dfe589d0051df4,imagenet_late.csv,112 的 117K 和 120K 完整状态，含各 rank 随机状态。
+R012,T1-12,imagenet-xl-p50-resume-20261224/xl_imf_xt_w1_p50,120000,,,imagenet.csv,ZhuYu 共享边界，另查 9K 和 24K 诊断，39K 表 5。
+R013,T1-13,native-iMF B/2 BS256,805644,有序键路径及 EMA 张量,0e31878d757d86e691419b70efab62795b126815bcf886b84212e8460301a1c0,posttrain/I-B/epoch-01-bs256.json,总步 805644，batch 256。另保留旧 batch 1024 总步 801891。
+R014,T1-14,IN-IMM s_a1,312,评测 checkpoint,a6156487bbf95b5e3583146d9e0cd0d34628083c009178bca33ed95a29012d5b,posttrain/IN-IMM/epoch-01.json,IMM 312，CFG 一步两次调用。首 32 图单列。
+R015,T2-01,xt_lr3e-6_w1_p0,6248,EMA 文件,4faa3ec40b666cae85ba0a867158e22efed1a5038d934d0c996ad767749aa15e,cifar_matched.csv,寻找同摘要备份，配对 β=0 的 48dd1052… 也要查。
+R016,T2-02,CIFAR original XT P25 beta0.5 E8,6248,XT 长训 E8,2732de7630e62a4fbf1f05631e5929245a6fbcc356a94c7f3fd1649367d75b1b,xt.csv,长训 XT 第 8 轮。保留的第 9 轮无法替代。
+R017,T2-03,CIFAR original VT P25 beta0.5 E8,6248,,,vt.csv,原长训 VT 第 8 轮。59f6a30b… 属于重放模型，不能混用。
+R018,App G-C,xt_lr3e-6_w0_p0,6248,EMA 文件,48dd105266494b8ab98ec6159277355dcfd166b99b7c871f5e3038c3a5a6376c,cifar_matched.csv,β=0，不在留存清单，优先寻找副本
+R019,T3/T6/T10,velocity-e04,3124,筛选模型文件,b28de1e6a79792bf40567e0d87d03e481327ad34597d3cd43eb5898654ae4301,selection.json,仅 x_t-e09 在保留清单。velocity 属于重放版。
+R020,T3/T6/T10,x_t-e04,3124,筛选模型文件,a0aa15f3236d9edb0bb63e43dac725731e7d67fe0e1b1d1c79b28ed336d1f1e5,selection.json,仅 x_t-e09 在保留清单。velocity 属于重放版。
+R021,T3/T6/T10,velocity-e08,6248,筛选模型文件,59f6a30b88a4990aa62d3f998e9e43b9d96f0857c4500bf9451e84a7011537dc,selection.json,仅 x_t-e09 在保留清单。velocity 属于重放版。
+R022,T3/T6/T10,x_t-e08,6248,筛选模型文件,2732de7630e62a4fbf1f05631e5929245a6fbcc356a94c7f3fd1649367d75b1b,selection.json,仅 x_t-e09 在保留清单。velocity 属于重放版。
+R023,T3/T6/T10,velocity-e13,10153,筛选模型文件,aef76d4e36eabbe2b97b5431715a740ea192c93ee043fd5d34cf95d3de59fc3d,selection.json,仅 x_t-e09 在保留清单。velocity 属于重放版。
+R024,T3/T6/T10,x_t-e10,7810,筛选模型文件,8dded07ba53bd08fa594043262a750673b842b3471de22309d884afe32cf68fb,selection.json,仅 x_t-e09 在保留清单。velocity 属于重放版。
+R025,T3/T6/T10,x_t-e09,7029,筛选模型文件,2281e080e00741511cc4977690ff0993fb3451846f84719e7fd372b9b7ac4d0d,selection.json,仅 x_t-e09 在保留清单。velocity 属于重放版。
+R026,"Fig 3,5 / PRE01",lr3e-6_w0_state,72000,PRE01 checkpoint,60ab67e2ba500b362578e658da588420e7c11e0f6aaa8615362f4e2e689fb5a9,b2-nfe2-pre01/selection.json,若有原件先保护，核查运行与版本
+R027,Fig 3 / App G-A,B40 / mf_xt_p0 candidate,24000,B40 恢复点,350fa46a11b53bd0c8013c520617393bf33b43a33bdcb625757e945b4d527d75,status.json,保留完整暂停恢复点并核对轨迹名
+R028,B-SB-0,b_imf_xt_w0_p50,24000,恢复点,830b3ad7ebab5a9be011ad01754785014687f5a2a322284fdd168b065592f982,reconnect-20261229/status.json,排队续训依赖的完整恢复点
+R029,T12,iMF-B native BS1024,801891,EMA 张量,1788323ab3f4d4d22b181aced29f60b6da093e72d6791133c53516527e59a483,I-B/epoch-01.json,若有原件先保护，核查运行与版本
+R030,App H / JE,B/released,0,JE 导出 EMA,d853e1711f5c0c42c144b9e1b337b79a6c48278dc7770466cc4f5f1abc278a4f,je-split-02/ema_checks.json,曾验证，不等于当前仍在。与训练文件摘要分开。
+R031,App H / JE,B/b_imf_xt_w1_p50,24000,JE 导出 EMA,d59d11524f58473c40401e9f575adb5c287d3ef5ace003cd4645f60cd25666a5,je-split-02/ema_checks.json,曾验证，不等于当前仍在。与训练文件摘要分开。
+R032,App H / JE,B/b_imf_xt_w1_p50,6000,JE 导出 EMA,e6b60201405267361aa46475e16323ae43730fba825bc86f0879356e41e82e6f,je-split-02/ema_checks.json,曾验证，不等于当前仍在。与训练文件摘要分开。
+R033,App H / JE,B/b_imf_xt_w0_p50,24000,JE 导出 EMA,01abeb1bfa29d49cdfde3d9369276239ecd75a96c66fd5f4068663fb97a20d04,je-split-02/ema_checks.json,曾验证，不等于当前仍在。与训练文件摘要分开。
+R034,App H / JE,B/b_imf_xt_w0_p50,6000,JE 导出 EMA,ed4517485a92b24d209d72dfb7a9ecf3e8148c9bb9fa0d65187fc74717c7337a,je-split-02/ema_checks.json,曾验证，不等于当前仍在。与训练文件摘要分开。
+R035,App H / JE,L/released,0,JE 导出 EMA,7a9047254279f2e2e5f6e74baccbfbddc9ab13ba5c4843c8d3200aec3c793597,je-split-02/ema_checks.json,曾验证，不等于当前仍在。与训练文件摘要分开。
+R036,App H / JE,L/l_imf_xt_w1_p50,12000,JE 导出 EMA,3f52dd35f44ad534500ffe986d77f6ef1bb89f856d8efe51c5282a6d7727062b,je-split-02/ema_checks.json,曾验证，不等于当前仍在。与训练文件摘要分开。
+R037,App H / JE,L/l_imf_xt_w1_p50,24000,JE 导出 EMA,24c73fc3451bebddfe1787470bc0399760b7808b90af6ab4aec0dfd162bdbaf2,je-split-02/ema_checks.json,曾验证，不等于当前仍在。与训练文件摘要分开。
+R038,App H / JE,L/l_imf_xt_w1_p50,6000,JE 导出 EMA,32d7f9c659784260bae5e88e5f6a89ddb44f8715c9f979f8b9edcdbd0dac059f,je-split-02/ema_checks.json,曾验证，不等于当前仍在。与训练文件摘要分开。
+R039,App H / JE,XL/released,0,JE 导出 EMA,f661b39cbe817a82a5643ccf64f67d48061de7ce97c71357c1777c2650d4375c,je-split-02/ema_checks.json,曾验证，不等于当前仍在。与训练文件摘要分开。
+R040,App H / JE,XL/xl_imf_xt_w1_p50,24000,JE 导出 EMA,04a6cfa7704ba3762f803b3b75cb2a6b3a1f6729b4ddbdccdee3db02747d365a,je-split-02/ema_checks.json,曾验证，不等于当前仍在。与训练文件摘要分开。
+R041,App H / JE,XL/xl_imf_xt_w1_p50,6000,JE 导出 EMA,6e4fe9c96d5ff4097a2d15f0aa17b1c9f1f04aa607bd26d0a7461a3a15177fef,je-split-02/ema_checks.json,曾验证，不等于当前仍在。与训练文件摘要分开。
+R042,App H / JE,XL/xl_imf_xt_w1_p50,9000,JE 导出 EMA,e8d011bd663c4bc9c730b90fba1dd2af6713465cc53ad3a108349adc88bdadba,je-split-02/ema_checks.json,曾验证，不等于当前仍在。与训练文件摘要分开。
+R043,T5/T6 / 恢复,b_imf_xt_w1_p50,200160,,,imagenet*.csv / cifar.csv,若有原件先保护，核查运行与版本
+R044,T5/T6 / 恢复,l_imf_xt_w1_p50,51000,,,imagenet*.csv / cifar.csv,若有原件先保护，核查运行与版本
+R045,T5/T6 / 恢复,l_imf_xt_w1_p50,87000,,,imagenet*.csv / cifar.csv,若有原件先保护，核查运行与版本
+R046,T5/T6 / 恢复,l_imf_xt_w1_p50,117000,,,imagenet*.csv / cifar.csv,若有原件先保护，核查运行与版本
+R047,T5/T6 / 恢复,xl_imf_xt_w1_p50,39000,,,imagenet*.csv / cifar.csv,若有原件先保护，核查运行与版本
+R048,T5/T6 / 恢复,snap_xt_p0,36000,,,imagenet*.csv / cifar.csv,若有原件先保护，核查运行与版本
+R049,T5/T6 / 恢复,snap_xt_p50,42000,,,imagenet*.csv / cifar.csv,若有原件先保护，核查运行与版本
+R050,T5/T6 / 恢复,xt_lr3e-6_w1_p0,13277,,,imagenet*.csv / cifar.csv,若有原件先保护，核查运行与版本
+R051,T8,vt_lr1e-5_w0_p25,3905,,,cifar.csv,历史模型不在明确留存清单，先查已有备份
+R052,T8,vt_lr1e-5_w0_p25,7810,,,cifar.csv,历史模型不在明确留存清单，先查已有备份
+R053,T8,vt_lr1e-5_w1_p25,3124,,,cifar.csv,历史模型不在明确留存清单，先查已有备份
+R054,T8,vt_lr1e-5_w1_p25,3905,,,cifar.csv,历史模型不在明确留存清单，先查已有备份
+R055,T8,vt_lr1e-5_w1_p25,7810,,,cifar.csv,历史模型不在明确留存清单，先查已有备份
+R056,T8,vt_lr1e-5_w3_p25,3905,,,cifar.csv,历史模型不在明确留存清单，先查已有备份
+R057,T8,vt_lr1e-5_w3_p25,7810,,,cifar.csv,历史模型不在明确留存清单，先查已有备份
+R058,T8,vt_lr3e-6_w0_p25,3905,,,cifar.csv,历史模型不在明确留存清单，先查已有备份
+R059,T8,vt_lr3e-6_w0_p25,4686,,,cifar.csv,历史模型不在明确留存清单，先查已有备份
+R060,T8,vt_lr3e-6_w0_p25,7810,,,cifar.csv,历史模型不在明确留存清单，先查已有备份
+R061,T8,vt_lr3e-6_w1_p25,3905,,,cifar.csv,历史模型不在明确留存清单，先查已有备份
+R062,T8,vt_lr3e-6_w1_p25,4686,,,cifar.csv,历史模型不在明确留存清单，先查已有备份
+R063,T8,vt_lr3e-6_w1_p25,7810,,,cifar.csv,历史模型不在明确留存清单，先查已有备份
+R064,T8,vt_lr3e-6_w3_p25,3905,,,cifar.csv,历史模型不在明确留存清单，先查已有备份
+R065,T8,vt_lr3e-6_w3_p25,4686,,,cifar.csv,历史模型不在明确留存清单，先查已有备份
+R066,T8,vt_lr3e-6_w3_p25,7810,,,cifar.csv,历史模型不在明确留存清单，先查已有备份
+R067,T8,xt_lr1e-5_w0_p0,3905,,,cifar.csv,历史模型不在明确留存清单，先查已有备份
+R068,T8,xt_lr1e-5_w0_p0,6248,,,cifar.csv,历史模型不在明确留存清单，先查已有备份
+R069,T8,xt_lr1e-5_w0_p0,7810,,,cifar.csv,历史模型不在明确留存清单，先查已有备份
+R070,T8,xt_lr1e-5_w0_p50,3124,,,cifar.csv,历史模型不在明确留存清单，先查已有备份
+R071,T8,xt_lr1e-5_w0_p50,5467,,,cifar.csv,历史模型不在明确留存清单，先查已有备份
+R072,T8,xt_lr1e-5_w0_p50,7810,,,cifar.csv,历史模型不在明确留存清单，先查已有备份
+R073,T8,xt_lr1e-5_w1_p0,3905,,,cifar.csv,历史模型不在明确留存清单，先查已有备份
+R074,T8,xt_lr1e-5_w1_p0,6248,,,cifar.csv,历史模型不在明确留存清单，先查已有备份
+R075,T8,xt_lr1e-5_w1_p0,7810,,,cifar.csv,历史模型不在明确留存清单，先查已有备份
+R076,T8,xt_lr1e-5_w1_p25,3124,,,cifar.csv,历史模型不在明确留存清单，先查已有备份
+R077,T8,xt_lr1e-5_w1_p25,3905,,,cifar.csv,历史模型不在明确留存清单，先查已有备份
+R078,T8,xt_lr1e-5_w1_p25,7810,,,cifar.csv,历史模型不在明确留存清单，先查已有备份
+R079,T8,xt_lr1e-5_w1_p50,3124,,,cifar.csv,历史模型不在明确留存清单，先查已有备份
+R080,T8,xt_lr1e-5_w1_p50,5467,,,cifar.csv,历史模型不在明确留存清单，先查已有备份
+R081,T8,xt_lr1e-5_w1_p50,7810,,,cifar.csv,历史模型不在明确留存清单，先查已有备份
+R082,T8,xt_lr1e-5_w3_p0,3905,,,cifar.csv,历史模型不在明确留存清单，先查已有备份
+R083,T8,xt_lr1e-5_w3_p0,6248,,,cifar.csv,历史模型不在明确留存清单，先查已有备份
+R084,T8,xt_lr1e-5_w3_p0,7810,,,cifar.csv,历史模型不在明确留存清单，先查已有备份
+R085,T8,xt_lr1e-5_w3_p25,3124,,,cifar.csv,历史模型不在明确留存清单，先查已有备份
+R086,T8,xt_lr1e-5_w3_p25,3905,,,cifar.csv,历史模型不在明确留存清单，先查已有备份
+R087,T8,xt_lr1e-5_w3_p25,7810,,,cifar.csv,历史模型不在明确留存清单，先查已有备份
+R088,T8,xt_lr1e-5_w3_p50,3124,,,cifar.csv,历史模型不在明确留存清单，先查已有备份
+R089,T8,xt_lr1e-5_w3_p50,5467,,,cifar.csv,历史模型不在明确留存清单，先查已有备份
+R090,T8,xt_lr1e-5_w3_p50,7810,,,cifar.csv,历史模型不在明确留存清单，先查已有备份
+R091,T8,xt_lr3e-6_w0_p0,6248,,,cifar.csv,历史模型不在明确留存清单，先查已有备份
+R092,T8,xt_lr3e-6_w0_p0,7810,,,cifar.csv,历史模型不在明确留存清单，先查已有备份
+R093,T8,xt_lr3e-6_w0_p50,3905,,,cifar.csv,历史模型不在明确留存清单，先查已有备份
+R094,T8,xt_lr3e-6_w0_p50,4686,,,cifar.csv,历史模型不在明确留存清单，先查已有备份
+R095,T8,xt_lr3e-6_w0_p50,7810,,,cifar.csv,历史模型不在明确留存清单，先查已有备份
+R096,T8,xt_lr3e-6_w1_p0,6248,,,cifar.csv,历史模型不在明确留存清单，先查已有备份
+R097,T8,xt_lr3e-6_w1_p0,7810,,,cifar.csv,历史模型不在明确留存清单，先查已有备份
+R098,T8,xt_lr3e-6_w1_p25,3905,,,cifar.csv,历史模型不在明确留存清单，先查已有备份
+R099,T8,xt_lr3e-6_w1_p25,4686,,,cifar.csv,历史模型不在明确留存清单，先查已有备份
+R100,T8,xt_lr3e-6_w1_p25,7810,,,cifar.csv,历史模型不在明确留存清单，先查已有备份
+R101,T8,xt_lr3e-6_w1_p50,3905,,,cifar.csv,历史模型不在明确留存清单，先查已有备份
+R102,T8,xt_lr3e-6_w1_p50,4686,,,cifar.csv,历史模型不在明确留存清单，先查已有备份
+R103,T8,xt_lr3e-6_w1_p50,7810,,,cifar.csv,历史模型不在明确留存清单，先查已有备份
+R104,T8,xt_lr3e-6_w3_p0,6248,,,cifar.csv,历史模型不在明确留存清单，先查已有备份
+R105,T8,xt_lr3e-6_w3_p0,7810,,,cifar.csv,历史模型不在明确留存清单，先查已有备份
+R106,T8,xt_lr3e-6_w3_p25,3905,,,cifar.csv,历史模型不在明确留存清单，先查已有备份
+R107,T8,xt_lr3e-6_w3_p25,4686,,,cifar.csv,历史模型不在明确留存清单，先查已有备份
+R108,T8,xt_lr3e-6_w3_p25,7810,,,cifar.csv,历史模型不在明确留存清单，先查已有备份
+R109,T8,xt_lr3e-6_w3_p50,3905,,,cifar.csv,历史模型不在明确留存清单，先查已有备份
+R110,T8,xt_lr3e-6_w3_p50,4686,,,cifar.csv,历史模型不在明确留存清单，先查已有备份
+R111,T8,xt_lr3e-6_w3_p50,7810,,,cifar.csv,历史模型不在明确留存清单，先查已有备份
+R112,T9 E15,xt_lr3e-6_w1_p0,6248,,,cifar.csv,若有原件先保护，核查运行与版本
+R113,T9 E15,xt_lr3e-6_w1_p0,11715,,,cifar.csv,若有原件先保护，核查运行与版本
+R114,T9 E20,xt_lr3e-6_w1_p0,6248,,,cifar.csv,若有原件先保护，核查运行与版本
+R115,T9 E20,xt_lr3e-6_w1_p0,13277,,,cifar.csv,若有原件先保护，核查运行与版本
+R116,T9 E20,xt_lr3e-6_w1_p0,15620,,,cifar.csv,若有原件先保护，核查运行与版本
+R117,T9 E15,xt_lr3e-6_w1_p0_b1024,672,,,cifar.csv,若有原件先保护，核查运行与版本
+R118,T9 E15,xt_lr3e-6_w1_p0_b1024,720,,,cifar.csv,若有原件先保护，核查运行与版本
+R119,T9 E20,xt_lr3e-6_w1_p0_b1024,960,,,cifar.csv,若有原件先保护，核查运行与版本
+R120,T9 E15,xt_lr3e-6_w1_p0_b256,2925,,,cifar.csv,若有原件先保护，核查运行与版本
+R121,T9 E20,xt_lr3e-6_w1_p0_b256,3510,,,cifar.csv,若有原件先保护，核查运行与版本
+R122,T9 E20,xt_lr3e-6_w1_p0_b256,3900,,,cifar.csv,若有原件先保护，核查运行与版本

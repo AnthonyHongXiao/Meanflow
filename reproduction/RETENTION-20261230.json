@@ -1,0 +1,41 @@
+{
+  "task": "RETENTION-20261230",
+  "kind": "handoff_request",
+  "trigger": "next_sync_or_reconnect",
+  "scope": "project data and evidence only",
+  "instructions": "RETENTION-20261230.md",
+  "read_only_on_experiment_files": true,
+  "deletion_authorized": false,
+  "change_training_or_queue": false,
+  "new_gpu_work": false,
+  "hosts": [
+    "112",
+    "181"
+  ],
+  "paper_commit": "cee5d3817ec9f13aac13a97fea7d58dc78be1f11",
+  "main_table_source": "../paper/data/paired.csv",
+  "priority_file": "RETENTION-20261230.csv",
+  "priority_rows": 122,
+  "priority_csv_sha256": "57245a94da0941da59aaf49340608e4f2e5f1d60225a00254b01f6e5c4b43020",
+  "inventory_all_project_runs": true,
+  "status_output": "results/retention-20261230/status.json",
+  "redacted_outputs": [
+    "status.json",
+    "inventory.csv",
+    "evidence.csv",
+    "report.md"
+  ],
+  "required_capabilities": [
+    "rebuild_table",
+    "recompute_from_moments",
+    "resample_same_ema",
+    "resume_full_state"
+  ],
+  "ack_fields": [
+    "task",
+    "accepted_commit",
+    "received_utc",
+    "hosts",
+    "status"
+  ]
+}

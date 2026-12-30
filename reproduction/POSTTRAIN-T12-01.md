@@ -1,6 +1,8 @@
 # 181 · β-Flow 两张主表的后训练任务
 
-> **最新任务 [RECONNECT-20261229](RECONNECT-20261229.md)**。本次重连先查资源、保护恢复点和清理，再在 181 排 ZhuYu L/2 和 B/2 的共享边界 iMF β=0 对照。两条任务已单独授权。原生双头 iMF 的规则保持不变。不要重启 PRE01、C-MF 或暂停的 B40。
+> **最新任务 [RETENTION-20261230](RETENTION-20261230.md)**。下次同步先回执，连接 112 和 181 后只读盘点全部项目数据和备份，按[重点清单](RETENTION-20261230.csv)逐项回传脱敏结论。旧单的主动清理指令暂停。本次不删除文件，不改变训练和队列。
+
+> 上次任务 [RECONNECT-20261229](RECONNECT-20261229.md) 的清理记录仅供对账。既有训练、评测及排队按[最近进度](results/posttrain-t12-01/status.json)继续。
 
 任务号 `POSTTRAIN-T12-01`。保留 Table 1 ImageNet-256（NFE 1 / 2）和 Table 2 无条件 CIFAR-10（NFE 1 / 2 / 4 / 6）的实验协议。[历史前置任务](B2-NFE2-PRE01.md)已完成。继续回传既有任务的[状态与结果](results/posttrain-t12-01/status.json)。如与新单冲突，以新单为准。
 
