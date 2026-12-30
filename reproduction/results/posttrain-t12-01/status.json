@@ -3,18 +3,8 @@
   "accepted_commit": "e371d76eb725400de484c16f32ff1e26ce3adebf",
   "received_utc": "2026-12-29T06:12:13Z",
   "paper_version": "5a4f742",
-  "updated_utc": "2026-12-29T14:54:35Z",
-  "status": "unverified",
-  "monitoring": {
-    "last_attempt_utc": "2026-12-29T15:56:25Z",
-    "last_verified_snapshot_utc": "2026-12-29T14:54:35Z",
-    "last_verified_status": "running",
-    "unreachable_hosts": [
-      "181",
-      "112"
-    ],
-    "note": "SSH timed out before authentication on both hosts. Job states and ETAs reflect the last verified snapshot. No new metrics, scores or restarts were confirmed."
-  },
+  "updated_utc": "2026-12-30T03:13:37Z",
+  "status": "running",
   "host": "181",
   "priority": "Six concurrent 40-epoch continuations on 181, plus the separate 112 blue diagnostic",
   "jobs": {
@@ -153,7 +143,7 @@
         7
       ],
       "driver_pid": 1750355,
-      "pid": 1972196,
+      "pid": 2439319,
       "arm": "l_imf_xt_w1_p50",
       "scope": "ZhuYu MF initialization, shared boundary. Diagnostic only. No native iMF table entries.",
       "previous_181": {
@@ -180,19 +170,19 @@
       "eval_interval": 3000,
       "samples": 50176,
       "metrics": {
-        "loss": 1.000051736831665,
-        "bellman_loss": 0.0005681079346686602,
-        "jvp_norm": 3.686964988708496,
-        "grad_norm": 0.9200010895729065,
-        "sec_per_update": 1.746672527305782,
-        "step": 98100
+        "loss": 1.0001047849655151,
+        "bellman_loss": 0.0010996225755661726,
+        "jvp_norm": 4.4270524978637695,
+        "grad_norm": 0.9466220140457153,
+        "sec_per_update": 1.7492788225412368,
+        "step": 119900
       },
       "eta": "Dual-GPU observed speed with ~765 s per remaining evaluation.",
       "note": "One blue run on GPUs 6 and 7. Planned stop after update 86669, then full model, EMA, Adam and rank 0 RNG restored. New rank 1 has its own seed. Global batch and index order unchanged, individual random draws may differ. Both RNG states verified in the first dual checkpoint.",
-      "as_of_utc": "2026-12-29T14:54:10Z",
-      "next_eval": 99000,
-      "eta_next_eval_start_utc": "2026-12-29T15:20:22Z",
-      "eta_training_hours_remaining": 10.63,
+      "as_of_utc": "2026-12-30T03:13:37Z",
+      "next_eval": 120000,
+      "eta_next_eval_start_utc": "2026-12-30T03:16:32Z",
+      "eta_training_hours_remaining": 0.05,
       "single_gpu_112": {
         "gpus": [
           7
@@ -208,19 +198,20 @@
       },
       "world_size": 2,
       "worker_pids": {
-        "6": 1972224,
-        "7": 1972225
+        "6": 2439342,
+        "7": 2439343
       },
       "started_dual_utc": "2026-12-29T08:22:15Z",
-      "step": 98100,
-      "latest_scored": 96000,
+      "step": 119900,
+      "latest_scored": 117000,
       "fid": [
-        3.937605292965827,
-        3.2622105584236465
+        3.8878139706474144,
+        3.2476040326272937
       ],
       "h": 0.297585,
-      "evaluation": "L-shared-boundary/step-0096000.json",
-      "eta_finish_utc": "2026-12-30T03:13:42Z"
+      "evaluation": "L-shared-boundary/step-0117000.json",
+      "eta_finish_utc": "2026-12-30T03:29:17Z",
+      "parameterization": "velocity"
     },
     "native-iMF": {
       "status": "running",
@@ -232,31 +223,31 @@
       "source": "iMF-B-2-full.zip",
       "source_sha256": "c7c3f966385f6f9b6b2ffff767459d25cbc4188129e8a606e2d0a145ffff1e68",
       "resume_step": 800640,
-      "step": 802561,
-      "added": 1921,
+      "step": 807270,
+      "added": 6630,
       "target": 850680,
-      "last_saved": 801962,
+      "last_saved": 806508,
       "effective_batch": 1024,
       "microbatch": 32,
       "accumulation": 32,
       "lr": 3e-06,
       "p_equal": 0.5,
       "beta": 0.1,
-      "as_of_utc": "2026-12-29T14:54:26Z",
+      "as_of_utc": "2026-12-30T03:13:09Z",
       "metrics": {
-        "loss": 2.000058174133301,
-        "loss_native": 1.9999949932098389,
-        "loss_xt": 0.0006310486933216453,
-        "std": 0.9954346418380737,
-        "grad": 0.3504495322704315,
-        "delta": 1.9073486328125e-06
+        "loss": 2.000082492828369,
+        "loss_native": 1.9999948740005493,
+        "loss_xt": 0.0008755946764722466,
+        "std": 1.0074565410614014,
+        "grad": 0.5333523750305176,
+        "delta": 2.224216586910188e-06
       },
-      "recent_sec_per_update": 9.901,
-      "eta_if_current_rate_utc": "2027-01-04T03:15:02Z",
+      "recent_sec_per_update": 9.1434,
+      "eta_if_current_rate_utc": "2027-01-03T17:28:29Z",
       "note": "Resumed from full step 801962 after the epoch 1 EMA evaluation. The fixed local two-step grid uses h=0.5 and the one-step guidance on both sides. The one-step starting reference is published. No epoch 40 score yet.",
       "updates_planned": 50040,
       "epochs_added_target": 40,
-      "progress_percent": 3.8389,
+      "progress_percent": 13.2494,
       "eta_basis": "Elapsed time across recent logged updates, before future evaluation or data stalls.",
       "cfg_beta": 1,
       "ema_decay": 0.9999,
@@ -289,7 +280,7 @@
       }
     },
     "Snap-XL-p0": {
-      "status": "running",
+      "status": "evaluating",
       "gpus": [
         4
       ],
@@ -299,15 +290,15 @@
         2.4146487781665655
       ],
       "h": 0.423232,
-      "step": 41270,
+      "step": 48000,
       "target": 200160,
-      "last_saved": 40032,
+      "last_saved": 48000,
       "next_eval": 48000,
-      "as_of_utc": "2026-12-29T14:54:01Z",
-      "sec_per_update": 7.8100480497814715,
-      "loss": 0.9921207427978516,
-      "grad_norm": 1.09908926486969,
-      "bellman_loss": 0.0032297628931701183,
+      "as_of_utc": "2026-12-30T03:08:34Z",
+      "sec_per_update": 6.332674485794269,
+      "loss": 0.9882480502128601,
+      "grad_norm": 1.092049241065979,
+      "bellman_loss": 0.0017785431118682027,
       "eta_basis": "Median of recent training seconds per update, excluding FID time.",
       "trajectory": [
         {
@@ -376,14 +367,14 @@
       "single_gpu_from_checkpoint": 38841,
       "note": "Continued existing +40 single-GPU trajectory and restored RNG, Adam and EMA. Clip 1 retained. Fewer evaluations.",
       "host": "181",
-      "added": 41270,
+      "added": 48000,
       "updates_planned": 200160,
       "epochs_added_target": 40,
       "lr": 3e-06,
       "beta": 0.1,
-      "recent_sec_per_update": 7.7868,
-      "progress_percent": 20.6185,
-      "eta_if_current_rate_utc": "2027-01-12T22:35:19Z",
+      "recent_sec_per_update": 6.3378,
+      "progress_percent": 23.9808,
+      "eta_if_current_rate_utc": "2027-01-10T07:05:53Z",
       "p_equal": 0.0,
       "remaining_eval_targets": [
         48000,
@@ -391,7 +382,19 @@
         150000,
         200160
       ],
-      "eta_next_eval_start_utc": "2026-12-30T05:28:00Z"
+      "evaluation_in_progress": {
+        "gpu": 4,
+        "pid": 1552550,
+        "step": 48000,
+        "grid": [
+          1,
+          0
+        ],
+        "logged": 25600,
+        "samples_target": 50000,
+        "formal_completed": [],
+        "as_of_utc": "2026-12-30T03:13:19Z"
+      }
     },
     "Snap-XL-p50": {
       "status": "running",
@@ -404,15 +407,15 @@
         2.359372249736168
       ],
       "h": 0.5,
-      "step": 49770,
+      "step": 58230,
       "target": 200160,
-      "last_saved": 48000,
+      "last_saved": 55044,
       "next_eval": 96000,
-      "as_of_utc": "2026-12-29T14:53:38Z",
-      "sec_per_update": 6.757306114397943,
-      "loss": 0.9816123247146606,
-      "grad_norm": 1.1032068729400635,
-      "bellman_loss": 0.000783806957770139,
+      "as_of_utc": "2026-12-30T03:12:42Z",
+      "sec_per_update": 5.0730663304915655,
+      "loss": 0.9818438291549683,
+      "grad_norm": 0.7950324416160583,
+      "bellman_loss": 0.0004846717929467559,
       "eta_basis": "Median of recent training seconds per update, excluding FID time.",
       "trajectory": [
         {
@@ -499,21 +502,21 @@
       "single_gpu_from_checkpoint": 47197,
       "note": "Continued existing +40 single-GPU trajectory and restored RNG, Adam and EMA. Clip 1 retained. Fewer evaluations.",
       "host": "181",
-      "added": 49770,
+      "added": 58230,
       "updates_planned": 200160,
       "epochs_added_target": 40,
       "lr": 3e-06,
       "beta": 0.1,
-      "recent_sec_per_update": 6.7678,
-      "progress_percent": 24.8651,
-      "eta_if_current_rate_utc": "2027-01-10T09:37:57Z",
+      "recent_sec_per_update": 5.075,
+      "progress_percent": 29.0917,
+      "eta_if_current_rate_utc": "2027-01-07T11:18:13Z",
       "p_equal": 0.5,
       "remaining_eval_targets": [
         96000,
         150000,
         200160
       ],
-      "eta_next_eval_start_utc": "2027-01-02T05:49:08Z",
+      "eta_next_eval_start_utc": "2027-01-01T08:27:59Z",
       "evaluation": "Snap-XL-p50/fid-0048000.json"
     },
     "B40": {
@@ -598,7 +601,7 @@
     },
     "IN-IMM": {
       "status": "running",
-      "note": "Identity s embedding, a=1 b=4 k=12, 4 particles, original EMA weights with fresh AdamW. The release comparison is guided 1 step (2 calls). No post-training FID yet.",
+      "note": "Identity s embedding, a=1 b=4 k=12, 4 particles, release EMA with fresh AdamW. Epoch 1 EMA scoring is in progress on the assigned training GPU, with a 25% evaluation allocator limit. CFG 1.25, one guided step (two calls).",
       "release_comparison": {
         "cfg": 1.25,
         "nfe": 2,
@@ -616,21 +619,21 @@
       "gpus": [
         5
       ],
-      "step": 112,
-      "added": 112,
+      "step": 459,
+      "added": 459,
       "target": 12480,
       "updates_planned": 12480,
       "epochs_added_target": 40,
-      "last_saved": 3,
+      "last_saved": 312,
       "effective_batch": 4096,
       "microbatch": 32,
       "accumulation": 128,
       "lr": 3e-06,
       "beta": 0.1,
-      "as_of_utc": "2026-12-29T14:54:12Z",
-      "recent_sec_per_update": 149.5829,
-      "progress_percent": 0.8974,
-      "eta_if_current_rate_utc": "2027-01-20T00:48:37Z",
+      "as_of_utc": "2026-12-30T03:12:59Z",
+      "recent_sec_per_update": 131.6868,
+      "progress_percent": 3.6779,
+      "eta_if_current_rate_utc": "2027-01-17T10:56:42Z",
       "eta_basis": "Elapsed time across recent logged updates, before future evaluation or data stalls.",
       "source": "imagenet256_s_a1.pkl",
       "source_sha256": "7b4e8291e7cdd469d1e49914696c84e66e07d38f18dd7ffd3e424d8b5f742e7b",
@@ -643,13 +646,13 @@
       ],
       "loss": "Native IMM MMD + 0.1 state Bellman",
       "metrics": {
-        "loss": 0.007321239070734009,
-        "mmd": 0.0072977133095264435,
-        "bellman": 0.00023525761207565665,
-        "active": 0.9052734375,
-        "grad": 0.0003517110017128289,
-        "delta": 2.2649765014648438e-06,
-        "std": 0.49986347556114197
+        "loss": 0.006974319700384512,
+        "mmd": 0.006942347157746553,
+        "bellman": 0.0003197254263795912,
+        "active": 0.900390625,
+        "grad": 0.0006288436707109213,
+        "delta": 2.682209014892578e-06,
+        "std": 0.49932608008384705
       },
       "evaluation_preflight": {
         "cpu_only": true,
@@ -669,6 +672,18 @@
         "vae": "ft-EMA",
         "reference_sha256": "374aa549982adbfd595eaecc8a014eea6566156f8b227fc2d9052c0482bb4a2f",
         "scope": "Strict EMA load and finite-tensor check on a recovery checkpoint. Checked the uniform grid with a stub and matched the baseline VAE path and ADM statistics. No FID or images generated."
+      },
+      "evaluation_in_progress": {
+        "gpu": 5,
+        "pid": 1552674,
+        "latents_logged": 16032,
+        "decoded_files": 0,
+        "as_of_utc": "2026-12-30T03:13:19Z",
+        "epoch": 1,
+        "step": 312,
+        "ema_sha256": "a6156487bbf95b5e3583146d9e0cd0d34628083c009178bca33ed95a29012d5b",
+        "samples_target": 50000,
+        "concurrent_with_training": true
       }
     },
     "IN-CTM": {
@@ -682,21 +697,21 @@
       "gpus": [
         0
       ],
-      "step": 1001096,
-      "added": 296,
+      "step": 1001780,
+      "added": 980,
       "target": 1050840,
       "updates_planned": 50040,
       "epochs_added_target": 40,
-      "last_saved": 1000807,
+      "last_saved": 1001480,
       "effective_batch": 1024,
       "microbatch": 8,
       "accumulation": 128,
       "lr": 3e-06,
       "beta": 0.1,
-      "as_of_utc": "2026-12-29T14:54:02Z",
-      "recent_sec_per_update": 64.1902,
-      "progress_percent": 0.5915,
-      "eta_if_current_rate_utc": "2027-02-04T13:52:34Z",
+      "as_of_utc": "2026-12-30T03:12:32Z",
+      "recent_sec_per_update": 64.2936,
+      "progress_percent": 1.9584,
+      "eta_if_current_rate_utc": "2027-02-04T15:23:58Z",
       "eta_basis": "Elapsed time across recent logged updates, before future evaluation or data stalls.",
       "model": "iMF-XL/2",
       "source": "iMF-XL-2-full.zip",
@@ -713,12 +728,12 @@
         40
       ],
       "metrics": {
-        "loss": 2.0000553131103516,
-        "loss_native": 1.9999942779541016,
-        "loss_xt": 0.0006090318784117699,
-        "std": 0.997919499874115,
-        "grad": 0.2975913882255554,
-        "delta": 2.5331974029541016e-06
+        "loss": 2.000054359436035,
+        "loss_native": 1.9999945163726807,
+        "loss_xt": 0.0005957827670499682,
+        "std": 0.9976576566696167,
+        "grad": 0.2966068387031555,
+        "delta": 2.0563602447509766e-06
       },
       "source_sha256": "595e50394581cc8ebaaf3b1e81b1836d978a4edaea644a531817ab003e01ccb5",
       "figure1": "Native XL/2 only. Pair class and initial Gaussian noise at 1 and 2 NFE. Pending measured scores."
@@ -730,8 +745,8 @@
       "gpus": [
         6
       ],
-      "step": 92,
-      "added": 92,
+      "step": 352,
+      "added": 352,
       "target": 25000,
       "updates_planned": 25000,
       "epochs_added_target": 40,
@@ -741,45 +756,45 @@
       "accumulation": 256,
       "lr": 3e-06,
       "beta": 0.1,
-      "as_of_utc": "2026-12-29T14:52:20Z",
-      "recent_sec_per_update": 170.4899,
-      "progress_percent": 0.368,
-      "eta_if_current_rate_utc": "2027-02-16T18:30:38Z",
+      "as_of_utc": "2026-12-30T03:09:24Z",
+      "recent_sec_per_update": 211.2269,
+      "progress_percent": 1.408,
+      "eta_if_current_rate_utc": "2027-02-28T09:25:16Z",
       "eta_basis": "Mean of the latest alternating pair. The random solver length affects this estimate.",
       "model": "class-conditional ADM U-Net",
       "source_sha256": "bc59b13b9dfe3ac525fb9f9cb0c69c70580c03fe0158b8786d4a573f7c2a0ba7",
       "teacher_sha256": "03c807efb076293389708365bc66e96689b75e1b6169e7fb5d4fb6a7100555ba",
       "seed": 42,
       "discriminator_lr": 0.002,
-      "student_updates": 46,
+      "student_updates": 176,
       "loss": "CTM consistency + DSM + projected GAN + 0.1 state Bellman on student only",
       "latest": {
         "student": {
-          "step": 91,
-          "loss": 0.1455616056919098,
-          "ctm": 0.12120826542377472,
-          "dsm": 0.08130079507827759,
-          "gan": -0.057062141597270966,
-          "bellman": 0.0011451775208115578,
-          "active": 1.0,
-          "grad": 0.10030175000429153,
-          "delta": 5.066394805908203e-07,
-          "seconds": 302.7078175544739
+          "step": 351,
+          "loss": 0.2932799458503723,
+          "ctm": 0.16954074800014496,
+          "dsm": 0.10681626945734024,
+          "gan": 0.016771534457802773,
+          "bellman": 0.001513493712991476,
+          "active": 1,
+          "grad": 0.07966625690460205,
+          "delta": 1.6391277313232422e-06,
+          "seconds": 379.25128531455994
         },
         "discriminator": {
-          "step": 92,
-          "loss": 2.1024022102355957,
-          "ctm": 0.0,
-          "dsm": 0.0,
-          "gan": 2.1024022102355957,
-          "bellman": 0.0,
-          "active": 0.0,
-          "grad": 2.9444265365600586,
-          "delta": 0.002357630990445614,
-          "seconds": 38.27201700210571
+          "step": 352,
+          "loss": 2.00696063041687,
+          "ctm": 0,
+          "dsm": 0,
+          "gan": 2.00696063041687,
+          "bellman": 0,
+          "active": 0,
+          "grad": 0.8352588415145874,
+          "delta": 0.0028889079112559557,
+          "seconds": 43.202534914016724
         }
       },
-      "discriminator_updates": 46,
+      "discriminator_updates": 176,
       "recovery": {
         "interrupted_after": 17,
         "restored_step": 2,
@@ -854,7 +869,7 @@
     "inception_download_sha256": "4e030efa5bccac3222d975f658d1884f9e00fab24f2812082884539220b90d77"
   },
   "data_readiness": {
-    "as_of_utc": "2026-12-29T14:54:28Z",
+    "as_of_utc": "2026-12-30T03:10:55Z",
     "mse": {
       "bytes": 89258639360,
       "verified": true,
