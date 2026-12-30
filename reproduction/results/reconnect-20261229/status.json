@@ -2,7 +2,7 @@
   "task": "RECONNECT-20261229",
   "accepted_commit": "68639055460d95b890343f21786ea2dc16aee618",
   "received_utc": "2026-12-30T03:14:51Z",
-  "scope": "Storage cleanup and checkpoint protection only. Both additional control runs excluded by user.",
+  "scope": "Storage cleanup, recovery protection and the two subsequently authorized ZhuYu shared-boundary controls.",
   "hosts": {
     "112": {
       "verified_utc": "2026-12-30T03:34:52Z",
@@ -16,28 +16,109 @@
       "status": "verified",
       "png_cache_files": 7381824,
       "closed_intermediate_checkpoints": 72,
-      "recovery": "Two existing native iMF checkpoints per arm restored on CPU. Initial PyTorch recovery snapshots verified. Second distinct checkpoint pending next save per arm."
+      "recovery": "Verified snapshots at steps 48000 for Snap P=0, 55044 and 60048 for Snap P=50%, 482 and 523 for IMM, 18 and 401 for CTM. Next distinct Snap P=0 recovery state pending. The two older batch-1024 iMF runs stay paused."
     }
   },
   "release_ema_sha256": {
-    "cifar10_mf_beta_6248": "4faa3ec40b666cae85ba0a867158e22efed1a5038d934d0c996ad767749aa15e",
-    "zhuyu_b_mf_beta_200160": "467285259db2a005816c785902c4cb94a4e94f3ceb95a4f0df10d3127e926bda"
+    "zhuyu_b_mf_beta_200160": "467285259db2a005816c785902c4cb94a4e94f3ceb95a4f0df10d3127e926bda",
+    "cifar10_mf_beta_long_epoch09": "2281e080e00741511cc4977690ff0993fb3451846f84719e7fd372b9b7ac4d0d"
   },
   "jobs": {
     "L-SB-0": {
-      "status": "not_requested",
-      "submitted": false
+      "status": "waiting_for_imf",
+      "submitted": true,
+      "host": "181",
+      "gpus": [
+        0,
+        2
+      ],
+      "after": "I-XL",
+      "start_step": 0,
+      "end_step": 120000,
+      "eval_steps": [
+        24000,
+        51000,
+        96000,
+        120000
+      ],
+      "estimate_hours": [
+        76,
+        80
+      ],
+      "lr": 3e-06,
+      "beta": 0,
+      "p_equal": 0.5,
+      "effective_batch": 256,
+      "train_seed": 137,
+      "eval_seed": 0,
+      "h": 0.297585,
+      "samples": 50176
     },
     "B-SB-0": {
-      "status": "not_requested",
-      "submitted": false,
+      "status": "waiting_for_imf",
+      "submitted": true,
       "saved_step": 24000,
-      "checkpoint_sha256": "830b3ad7ebab5a9be011ad01754785014687f5a2a322284fdd168b065592f982"
+      "checkpoint_sha256": "830b3ad7ebab5a9be011ad01754785014687f5a2a322284fdd168b065592f982",
+      "host": "181",
+      "gpus": [
+        3
+      ],
+      "after": "C-CTM",
+      "start_step": 24000,
+      "end_step": 72000,
+      "eval_steps": [
+        72000
+      ],
+      "estimate_hours": [
+        22,
+        23
+      ],
+      "lr": 3e-06,
+      "beta": 0,
+      "p_equal": 0.5,
+      "effective_batch": 256,
+      "train_seed": 137,
+      "eval_seed": 0,
+      "h": 0.36,
+      "samples": 50000
     }
   },
   "cleanup": {
-    "removed_allocated_bytes": 1477246251008,
+    "removed_allocated_bytes": 2070253645824,
     "detail": "storage.md",
-    "notes": "Only allowlisted confirmed batches. Uncertain references and linked files remain protected."
-  }
+    "notes": "Only allowlisted confirmed batches. Uncertain references and linked files remain protected.",
+    "initial_removed_allocated_bytes": 1477246251008,
+    "second_pass": {
+      "181": {
+        "mf_beta_files": 637,
+        "mf_beta_bytes": 359344963584,
+        "snap_ema_files": 7,
+        "snap_ema_bytes": 18949439488,
+        "imm_png_files": 49968,
+        "imm_latent_files": 1,
+        "imm_cache_bytes": 6520709120
+      },
+      "112": {
+        "mf_beta_files": 154,
+        "mf_beta_bytes": 208192282624
+      }
+    }
+  },
+  "updated_utc": "2026-12-30T06:06:52Z",
+  "retained_mf_beta": [
+    {
+      "model": "CIFAR-10",
+      "epoch": 9,
+      "nfe": 6,
+      "seed": 67,
+      "fid": 1.989789366722107
+    },
+    {
+      "model": "ZhuYu B/2",
+      "step": 200160,
+      "nfe": 2,
+      "h": 0.36,
+      "fid": 4.825103293274765
+    }
+  ]
 }
