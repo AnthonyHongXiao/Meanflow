@@ -16,7 +16,26 @@
       "status": "verified",
       "png_cache_files": 7381824,
       "closed_intermediate_checkpoints": 72,
-      "recovery": "Verified snapshots at steps 48000 for Snap P=0, 55044 and 60048 for Snap P=50%, 482 and 523 for IMM, 18 and 401 for CTM. Next distinct Snap P=0 recovery state pending. The two older batch-1024 iMF runs stay paused."
+      "recovery": "All four PyTorch arms have two distinct verified recovery points. The two former batch-1024 iMF runs remain paused.",
+      "recovery_verified_utc": "2026-12-30T07:16:13Z",
+      "recovery_steps": {
+        "Snap-XL-p0": [
+          48000,
+          50040
+        ],
+        "Snap-XL-p50": [
+          55044,
+          60048
+        ],
+        "IN-IMM": [
+          482,
+          523
+        ],
+        "CTM-64": [
+          18,
+          401
+        ]
+      }
     }
   },
   "release_ema_sha256": {
@@ -104,7 +123,7 @@
       }
     }
   },
-  "updated_utc": "2026-12-30T06:06:52Z",
+  "updated_utc": "2026-12-30T07:16:13Z",
   "retained_mf_beta": [
     {
       "model": "CIFAR-10",
