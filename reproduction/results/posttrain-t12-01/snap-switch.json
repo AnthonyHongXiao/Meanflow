@@ -1,0 +1,167 @@
+{
+  "description": "Snap XL/2 hardware transitions through the original 48K measurements. The step and restored_step fields are the last dual-GPU update and the last update before server migration. Before and after are medians of 80 regular observations each over the adjacent 800 updates. First-batch flip differences are a CPU simulation from the two saved random states with the same image indices. This does not measure a causal FID change.",
+  "samples_per_nfe": 50000,
+  "seed_start": 0,
+  "screen_h05_definition": "Separate NFE 2 screening FID at h=0.5 on 8192 images starting at seed 950000. Compare only within screening runs.",
+  "snap_xt_p0": {
+    "step": 38841,
+    "global_batch": 256,
+    "cpu_streams_equal": false,
+    "cuda_streams_equal": false,
+    "first_batch_flip_differences": 116,
+    "one_flipped": 132,
+    "two_flipped": 144,
+    "before": {
+      "loss": 0.9906856715679169,
+      "grad_norm": 1.2746976017951965,
+      "latent_std": 1.0020853877067566,
+      "bellman_loss": 0.002311485237441957,
+      "jvp_norm": 9.366862773895264,
+      "raw_mse": 21.704007148742676
+    },
+    "after": {
+      "loss": 0.9909903705120087,
+      "grad_norm": 1.326496183872223,
+      "latent_std": 1.0025776624679565,
+      "bellman_loss": 0.002722775680013001,
+      "jvp_norm": 11.021728038787842,
+      "raw_mse": 29.259881019592285
+    },
+    "restored_step": 11495,
+    "evaluations": [
+      {
+        "step": 6000,
+        "nfe1": 3.474228146481039,
+        "nfe2": 2.4514533832526126,
+        "h": 0.297585,
+        "screen_h05": 6.319932452400678
+      },
+      {
+        "step": 12000,
+        "nfe1": 3.637850894845485,
+        "nfe2": 2.4554125990368334,
+        "h": 0.35,
+        "screen_h05": 6.418455641925789
+      },
+      {
+        "step": 18000,
+        "nfe1": 3.8585824436524945,
+        "nfe2": 2.4921254227588747,
+        "h": 0.423232,
+        "screen_h05": 6.323340366298396
+      },
+      {
+        "step": 24000,
+        "nfe1": 4.046705032943919,
+        "nfe2": 2.5054681597667354,
+        "h": 0.423232,
+        "screen_h05": 6.341934190479947
+      },
+      {
+        "step": 30000,
+        "nfe1": 4.336683005064742,
+        "nfe2": 2.5141485604389118,
+        "h": 0.423232,
+        "screen_h05": 6.310152740683691
+      },
+      {
+        "step": 36000,
+        "nfe1": 4.128790513448905,
+        "nfe2": 2.4146487781665655,
+        "h": 0.423232,
+        "screen_h05": 6.205948988128796
+      },
+      {
+        "step": 48000,
+        "nfe1": 5.327580797709459,
+        "nfe2": 2.4513884247274405,
+        "h": 0.593122,
+        "screen_h05": 6.204616557438499
+      }
+    ]
+  },
+  "snap_xt_p50": {
+    "step": 47197,
+    "global_batch": 256,
+    "cpu_streams_equal": false,
+    "cuda_streams_equal": false,
+    "first_batch_flip_differences": 117,
+    "one_flipped": 131,
+    "two_flipped": 136,
+    "before": {
+      "loss": 0.9822838008403778,
+      "grad_norm": 0.9522708654403687,
+      "latent_std": 0.9999592900276184,
+      "bellman_loss": 0.001075762789696455,
+      "jvp_norm": 9.072243213653564,
+      "raw_mse": 11.691953182220459
+    },
+    "after": {
+      "loss": 0.9820510149002075,
+      "grad_norm": 0.8910832107067108,
+      "latent_std": 1.0003334879875183,
+      "bellman_loss": 0.0010580795933492482,
+      "jvp_norm": 8.603464126586914,
+      "raw_mse": 9.022533893585205
+    },
+    "restored_step": 13764,
+    "evaluations": [
+      {
+        "step": 6000,
+        "nfe1": 3.964380300339883,
+        "nfe2": 2.432619139468727,
+        "h": 0.5,
+        "screen_h05": 6.067508857321911
+      },
+      {
+        "step": 12000,
+        "nfe1": 4.478179040038924,
+        "nfe2": 2.3632676513512934,
+        "h": 0.5,
+        "screen_h05": 6.0151274335603375
+      },
+      {
+        "step": 18000,
+        "nfe1": 4.672505888513285,
+        "nfe2": 2.3465955635625164,
+        "h": 0.5,
+        "screen_h05": 6.000109299487235
+      },
+      {
+        "step": 24000,
+        "nfe1": 5.012874228977012,
+        "nfe2": 2.3393225742450454,
+        "h": 0.593122,
+        "screen_h05": 6.056380316132277
+      },
+      {
+        "step": 30000,
+        "nfe1": 5.1334558951778035,
+        "nfe2": 2.333633911575987,
+        "h": 0.593122,
+        "screen_h05": 6.0628907298634545
+      },
+      {
+        "step": 36000,
+        "nfe1": 5.211875480290246,
+        "nfe2": 2.323826271337907,
+        "h": 0.593122,
+        "screen_h05": 6.085661589846893
+      },
+      {
+        "step": 42000,
+        "nfe1": 5.224569617947282,
+        "nfe2": 2.3101000573620354,
+        "h": 0.593122,
+        "screen_h05": 6.112894762014321
+      },
+      {
+        "step": 48000,
+        "nfe1": 5.274871429453299,
+        "nfe2": 2.359372249736168,
+        "h": 0.5,
+        "screen_h05": 6.064212054740949
+      }
+    ]
+  }
+}
