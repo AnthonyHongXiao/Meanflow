@@ -40,7 +40,7 @@ g & \text{MF},\\
 \sg[b] & \text{iMF variant}.
 \end{cases}\label{eq:q}
 \end{equation}
-The second choice uses the shared-boundary variant of the iMF velocity loss \citep[Eq.~12 and Table~1a]{geng2026improved}. We use the subscript $\mathrm{sb}$ for this shared boundary. Our \imf{} continuations keep the MeanFlow backbone. The full iMF model in Figure~\ref{fig:opening} also changes the velocity head, guidance conditioning and architecture. We use $g$ from \eqref{eq:field} for analysis without guidance and give the guided variant in Appendix~\ref{app:setup}.
+The second choice uses the shared-boundary variant of the iMF velocity loss \citep[Eq.~12 and Table~1a]{geng2026improved}. We use the subscript $\mathrm{sb}$ for this shared boundary. Our \imf{} continuations keep the MeanFlow backbone. The full iMF model in Table~\ref{tab:paired-im} and Figure~\ref{fig:opening} also changes the velocity head, guidance conditioning and architecture. We use $g$ from \eqref{eq:field} for analysis without guidance and give the guided variant in Appendix~\ref{app:setup}.
 
 Consistency models \citep{song2023consistency} learn to agree along a trajectory. Flow-map matching \citep{boffi2025maps} extends the endpoint to arbitrary times. Shortcut models \citep{frans2025shortcut} bootstrap two equal steps. Progressive self-distillation with uniform splitting (PSD-U) already uses a two-step flow map at an arbitrary split \citep{psd}. SplitMeanFlow \citep{guo2025splitmeanflow} also learns a weighted split target with boundary supervision. Our question concerns the additional effect of this constraint when the differential term in \eqref{eq:q} remains active during post-training.
 

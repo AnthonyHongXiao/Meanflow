@@ -27,9 +27,10 @@ def pair(size,kind,p,step,b=.1):
 def start(size):
     return float(starts[size]['fid1']),float(starts[size]['fid2'])
 vals=(*start('B'),*pair('B','MF',0,200160),*pair('B','iMF',.5,200160),
-      *start('L'),*pair('L','iMF',.5,51000),*pair('L','iMF',.5,87000),*start('XL'),*pair('XL','MF',0,6000),
+      *start('L'),*pair('L','iMF',.5,51000),*pair('L','iMF',.5,87000),*pair('L','iMF',.5,120000),
+      *start('XL'),*pair('XL','MF',0,6000),
       *pair('XL','iMF',.5,39000),*start('Snap'),*pair('Snap','MF',0,6000),*pair('Snap','MF',0,36000),
-      *pair('Snap','MF',.5,12000),*pair('Snap','MF',.5,42000))
+      *pair('Snap','MF',0,48000),*pair('Snap','MF',.5,12000),*pair('Snap','MF',.5,42000),*pair('Snap','MF',.5,48000))
 check(vals,numbers(tex('imagenet')))
 for k,(kind,p) in enumerate([('MF',0),('iMF',.5)]):
     for j,step in enumerate([6000,12000,18000,24000]):
@@ -47,10 +48,9 @@ def cpair(base,b,epoch):
     return float(r['fid1']),float(r['fid2'])
 matched=cifar_matched()
 vs=[float(cif[0]['fid1']),float(cif[0]['fid2'])]
-for b in ('0','0.1'):
-    raw=[matched[b,n] for n in (1,2,4,6)]
-    vs.extend(map(float,raw))
-    assert ' & '.join(map(trunc,raw)) in tex('cifar-display')
+raw=[matched['0.1',n] for n in (1,2,4,6)]
+vs.extend(map(float,raw))
+assert ' & '.join(map(trunc,raw)) in tex('cifar-display')
 vs.extend(cpair('MF',.1,17))
 for kind,k in [('xt',0),('xt',8),('vt',8)]:
     r,=[r for r in records(kind) if int(r['epoch'])==k]
@@ -152,6 +152,8 @@ avgs={k:{h:mean(float(r[k]) for r in g) for h,g in grouped.items()} for k in ("m
 assert all(avgs['mf'][h]<avgs['beta01'][h] for h in heads)
 assert min(avgs["mf"],key=avgs["mf"].get)==.36 and min(avgs["beta01"],key=avgs["beta01"].get)==.41
 for model,kind,p,t,u,h,delta in [
+    ('L','iMF',.5,30000,120000,.297585,[-.26476,-.16701]),
+    ('L','iMF',.5,51000,120000,.297585,[-.19042,-.09877]),
     ('L','iMF',.5,51000,87000,.297585,[-.12752,-.05308]),
     ('Snap','MF',.5,24000,42000,.593122,[.21170,-.02922]),
     ('Snap','MF',0,30000,36000,.423232,[-.20789,-.09950])]:
@@ -176,3 +178,76 @@ for j,t in enumerate(range(18000,48000,6000)):
         delta.extend(np.subtract(pair(model,'iMF',.5,t+6000),pair(model,'iMF',.5,t)))
     check(delta,[float(v) for v in re.findall(r'[+-]\d+\.\d{4}',line)],.00005001)
 print('All 30 within-run FID changes verified.')
+
+# Reconcile the late checkpoints with both the trajectory and the table.
+l2=records('l2_120k')
+assert len(l2)==42 and [int(r['step']) for r in l2]==sorted({50040,*range(0,120001,3000)})
+for row in l2:
+    step=int(row['step'])
+    assert row['samples_per_nfe']=='50176'
+    if step:
+        x,=[r for r in image if r['arm']=='l_imf_xt_w1_p50' and int(r['step'])==step]
+    else:
+        x=starts['L']
+    assert all(x[k]==row[k] for k in ('fid1','fid2','h'))
+assert all(min(l2,key=lambda r:float(r[k]))['step']=='120000' for k in ('fid1','fid2'))
+assert max(l2,key=lambda r:float(r['fid1']))['step']=='30000'
+assert next(r['step'] for r in l2 if float(r['fid1'])<float(starts['L']['fid1']))=='108000'
+for r in records('snap_48k'):
+    p,t=float(r['p_equal']),int(r['step'])
+    x=starts['Snap']
+    if t:
+        x,=[s for s in image if s['arm']==f'snap_xt_p{int(p*100)}' and int(s['step'])==t]
+    assert x['samples']==r['images_per_nfe']=='50000'
+    assert x['h']==r['midpoint'] and all(x[key]==r[key] for key in ('fid1','fid2'))
+posttrain=root/'data/posttrain'
+for p,h in [(0,.593122),(50,.5)]:
+    snap=json.loads((posttrain/f'Snap-XL-p{p}/fid-0048000.json').read_text())
+    assert snap['step']==48000 and snap['arm']==f'snap_xt_p{p}'
+    one,two=snap['rows']
+    assert [one['nfe'],two['nfe']]==[1,2] and one['selected']['grid']==[1,0]
+    assert all(r['samples']==8192 and r['seed_start']==950000 for r in two['screen'])
+    assert min(two['screen'],key=lambda r:r['fid'])['grid']==two['selected']['grid']==[1,h,0]
+    for r in (one,two):
+        assert r['selected']['samples']==50000 and r['selected']['seed_start']==0
+    assert tuple(r['selected']['fid'] for r in (one,two))==pair('Snap','MF',p/100,48000)
+replay=json.loads((posttrain/'Snap-XL-p50/fid-0048000-h0593122.json').read_text())
+assert replay['arm']==snap['arm'] and replay['source']==snap['sha'] and replay['step']==48000
+assert replay['adaptive_48']==two['selected']
+assert replay['prior_42']['fid']==pair('Snap','MF',.5,42000)[1]
+for r in (replay['prior_42'],replay['selected']):
+    assert (r['samples'],r['seed_start'],r['grid'])==(50000,0,[1,.593122,0])
+a,b,c=(replay[k]['fid'] for k in ('prior_42','selected','adaptive_48'))
+check([c-a,b-a,c-b],[.04927,-.00695,.05622])
+check([b-a,c-b],[replay['step_delta_fixed_h'],replay['grid_delta_at_48']],1e-12)
+assert [trunc(x) for x in (a,b,c)]==['2.31','2.30','2.35']
+short_sb=[np.subtract(pair('B','iMF',.5,t),pair('B','iMF',.5,t,0)) for t in range(6000,24001,6000)]
+check(short_sb[-1],[-.02872,.00344])
+assert all(row[1]<0 for row in short_sb[:3])
+check([.9999**5004,.9999**1251],[.61,.88],.005)
+print('Verified 42 L/2 points, Snap 48k grid selection and replay, and the native iMF EMA comparison.')
+
+# Every main-table entry must be a release or its own positive-beta continuation.
+before_after=records("paired")
+assert len(before_after)==34
+for x,y in zip(before_after[::2],before_after[1::2]):
+    assert (x["side"],y["side"])==("start","post")
+    for field in ("dataset","method","backbone","p_percent","aux","post_beta","added_updates","eval_seed","samples"):
+        assert x[field]==y[field]
+    assert float(x["post_beta"])>0 and int(x["added_updates"])>0
+    for z in (x,y):
+        assert (root/'data'/z['file']).is_file()
+        for n in ('1','2','4','6'):
+            fid=z["fid"+n]
+            assert z["shown"+n]==(trunc(fid) if fid else "")
+    if x['dataset']=='ImageNet-256':
+        assert x['file']=='starts.csv' or x['run'] in ('release','release_fid')
+        if x['file']=='starts.csv':
+            assert (x['fid1'],x['fid2'])==(starts[x['run']]['fid1'],starts[x['run']]['fid2'])
+        if x['method']=='MeanFlow' and x['backbone']=='SiT-B/2':
+            assert x['h']=='0.4' and y['h']=='0.36'
+    else:
+        assert x['run'] in ('official','epoch 0') and y['added_updates']=='6248'
+deltas=[float(matched["0.1",n])-float(matched["0",n]) for n in (1,2,4,6)]
+assert max(map(abs,deltas)) < .0002 and min(deltas)==deltas[0] and round(deltas[0],6)==-.000066
+print('Verified 14 ImageNet and 3 CIFAR release/post-training pairs. No beta-zero or published entries in either main table.')

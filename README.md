@@ -2,7 +2,7 @@
 
 > **最新任务 [RECONNECT-20261229](reproduction/RECONNECT-20261229.md)**。下次同步先认领。重连 112、181 后先查硬盘、系统内存和显存，保护断点后清理。仅在 181 排 [ZhuYu L/2、B/2 纯 iMF 对照](reproduction/RECONNECT-20261229.json)，β=0。保留现有作业，B40 继续暂停，PRE01 与 C-MF 不重复。下文旧排程如有冲突以本单为准。
 
-**β-Flow · ICML 2027 draft v12** · [Paper (PDF)](paper/main.pdf) · [LaTeX](paper/main.tex) · [Bibliography](paper/references.bib) · [Figures, tables and build instructions](paper/)
+**β-Flow · ICML 2027 draft v13** · [Paper (PDF)](paper/main.pdf) · [LaTeX](paper/main.tex) · [Bibliography](paper/references.bib) · [Figures, tables and build instructions](paper/)
 
 [Research report 01 (PDF, Chinese)](reproduction/reports/01-bellman-posttraining/report.pdf) · [TeX, plots, tables and scores](reproduction/reports/01-bellman-posttraining/) · [JE-SPLIT-02 measurements](reproduction/results/je-split-02/)
 

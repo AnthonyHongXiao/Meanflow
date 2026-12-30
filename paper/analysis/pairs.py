@@ -1,4 +1,4 @@
-"""Write Tables 1 and 2, keeping reported, release and post-training results distinct."""
+"""Build before/after tables from measured releases. Keep equal-budget controls in the figures."""
 from pathlib import Path
 from decimal import Decimal as D, ROUND_DOWN
 import csv, json
@@ -21,12 +21,13 @@ def image(size,base,p,step,b):
         assert json.loads(c['grid'])==[1,.36,0] and a['samples']==c['samples']=='50000'
         assert a['arm']==c['arm'] and a['eval_seed']==c['eval_seed']=='0'
         return (a['fid'],c['fid'],'0.36',a['samples'],'b2_72k.csv',a['arm'])
-    rows=[r for r in read('imagenet') if r['model']==size and r['base']==base and r['step']==str(step)
+    source='imagenet_late' if (size=='Snap' and step>=18000) or (size=='L' and step>51000) else 'imagenet'
+    rows=[r for r in read(source) if r['model']==size and r['base']==base and r['step']==str(step)
           and D(r['lr'])==D('3e-6') and D(r['beta'])==D(b) and D(r['p'])*100==p]
     if not rows: return None
     r=one(rows)
     return (r['fid1'],r['fixed_h036_fid2'] or r['fid2'],'0.36' if r['fixed_h036_fid2'] else r['h'],
-            r['samples'],'imagenet.csv',r['run']+'/'+r['arm'])
+            r['samples'],source+'.csv',r['run']+'/'+r['arm'])
 def cifar(base,p,ep,b):
     r=one([r for r in read('cifar') if r['base']==base and r['space']=='XT' and r['batch']=='64'
            and r['epoch']==str(ep) and D(r['lr'])==D('3e-6') and D(r['beta'])==D(b) and D(r['p'])*100==p])
@@ -62,103 +63,155 @@ def cifar_matched():
         assert (scores[b,1]['fid'],scores[b,2]['fid'])==(f1,f2)
     return {key:r['fid'] for key,r in scores.items()}
 
-# Published unconditional CIFAR-10 baselines at NFE 1 and 2.
-CIFAR_REFERENCES = {
-    'IMM': ('3.20', '1.98', 'https://arxiv.org/pdf/2503.07565#page=7'),
-    'CTM': ('1.98', '1.87', 'https://arxiv.org/pdf/2310.02279#page=8'),
-}
+def transfer_records():
+    """Release measurements and first-epoch results, never matched beta-zero arms."""
+    src=ROOT/'data'
+    bfile='posttrain/I-B/epoch-01-bs256.json'
+    xfile='posttrain/I-XL/epoch-00.json'
+    ifile='posttrain/IN-IMM/epoch-01.json'
+    b=json.loads((src/bfile).read_text())
+    old=json.loads((src/'posttrain/I-B/epoch-01.json').read_text())
+    xl=json.loads((src/xfile).read_text())
+    imm=json.loads((src/ifile).read_text())
 
-# iMF Table 3 lists NFE 2 only for XL/2. One guided IMM step costs two NFEs.
-IMAGENET_REFERENCES = {
-    ('iMF','B/2'): ('3.39','','https://arxiv.org/pdf/2512.02012v2#page=8','Table 3, 640 epochs'),
-    ('iMF','M/2'): ('2.27','','https://arxiv.org/pdf/2512.02012v2#page=8','Table 3, 640 epochs'),
-    ('iMF','L/2'): ('1.86','','https://arxiv.org/pdf/2512.02012v2#page=8','Table 3, 640 epochs'),
-    ('iMF','XL/2'): ('1.72','1.54','https://arxiv.org/pdf/2512.02012v2#page=8','Table 3, 800 epochs'),
-    ('IMM','DiT-XL/2'): ('','7.77','https://arxiv.org/pdf/2503.07565#page=7','Table 2, w=1.25, one step, two CFG branches'),
-}
+    def native(rows,model,epoch,step,filename,arm,guidance):
+        first,second=rows
+        assert first['ema_sha256']==second['ema_sha256']
+        for n,r in enumerate(rows,1):
+            assert (r['model'],r['epoch'],r['step'],r['nfe'])==(model,epoch,step,n)
+            assert (r['seed'],r['batch'],r['samples'])==(99,80,50000)
+            assert (r['omega'],r['interval'])==guidance[n-1]
+            assert r['grid']==([1,0] if n==1 else [1,.5,0])
+            assert r['reference']=='imagenet_256_fid_stats.npz'
+            assert r['evaluator']=='official JAX Inception, 2048 pooled features'
+        return (first['fid'],second['fid'],'0.5',first['samples'],filename,arm)
+
+    scores=b['scores']
+    assert b['source_sha256']==old['source_sha256']
+    assert old['training']==b['training']['batch1024']
+    assert old['scores']==scores['release'][1:]+scores['batch1024']
+    assert len({r[0]['ema_sha256'] for r in scores.values()})==3
+    imf={}
+    for arm,batch,updates in [('release',0,0),('batch256',256,5004),('batch1024',1024,1251)]:
+        if batch:
+            t=b['training'][arm]
+            assert (t['effective_batch'],t['updates'],t['seed'])==(batch,updates,42)
+            assert (t['beta'],t['p_equal'],t['lr'])==(.1,.5,3e-6)
+        imf[arm]=native(scores[arm],'iMF-B/2',int(batch>0),800640+updates,bfile,arm,[(8,[.4,.65])]*2)
+    assert list(imf['release'][:2])==b['review']['release_fid']
+    assert list(imf['batch256'][:2])==b['review']['fid']
+    assert list(imf['batch1024'][:2])==b['review']['reference_bs1024']
+
+    # IMM uses both CFG branches for a single step. No NFE 1 or midpoint exists.
+    assert (imm['model'],imm['temb'],imm['epoch'],imm['step'])==('IMM DiT-XL/2','identity',1,312)
+    assert (imm['grid'],imm['step_count'],imm['nfe'],imm['cfg_scale'])==([.994,0],1,2,1.25)
+    assert (imm['eval_seed'],imm['generated_samples'])==(0,50000)
+    assert abs(imm['fid']-imm['release_fid']-imm['delta'])<1e-12
+    return {
+        ('iMF','B/2'):{'release':imf['release'],'interim':imf['batch256']},
+        ('iMF','XL/2'):{'release':native(xl,'iMF-XL/2',0,1000800,xfile,'release',
+                                         [(8,[.42,.62]),(4,[.36,.64])])},
+        ('IMM','DiT-XL/2'):{'release':('',imm['release_fid'],'',50000,ifile,'release_fid'),
+                            'interim':('',imm['fid'],'',50000,ifile,'fid')},
+    }
+
+def transfer_table():
+    """Report each one-epoch arm against its own release before truncating FID."""
+    base=ROOT/'data/posttrain'
+    b=json.loads((base/'I-B/epoch-01-bs256.json').read_text())
+    imm=json.loads((base/'IN-IMM/epoch-01.json').read_text())
+    rows=[]
+    def row(label,batch,updates,start,finish):
+        def fidpair(values):
+            return r'\fidpair{'+ '}{'.join('-' if v is None else trunc(v) for v in values)+'}'
+        delta=['-' if a is None else f'$' + format(z-a,'+.5f')+'$' for a,z in zip(start,finish)]
+        rows.append(' & '.join([label,f'{batch:,}',f'{updates:,}',fidpair(start),fidpair(finish),*delta])+r' \\')
+    for key in ['batch256','batch1024']:
+        t=b['training'][key]
+        assert t['effective_batch']*t['updates']==1281024
+        row('iMF B/2',t['effective_batch'],t['updates'],b['review']['release_fid'],
+             [item['fid'] for item in b['scores'][key]])
+    row('IMM XL/2',4096,imm['step'],[None,imm['release_fid']],[None,imm['fid']])
+    return '\n'.join(rows)+'\n'
 
 def generate():
+    """Both numeric columns are local measurements. Each row follows one initialization."""
     artifacts={}
     records=StringIO()
     w=csv.writer(records,lineterminator='\n')
     matched=cifar_matched()
-    w.writerow(['Dataset','Method','Backbone','P_percent','Budget','beta','status','FID1','FID2','shown1','shown2','h','samples','file','run','FID4','FID6','shown4','shown6'])
-    def write_record(row,extra=None):
-        assert len(row)==15
-        w.writerow(row+(extra or ['']*4))
-    for key,dataset,configs in [
-        ('imagenet','ImageNet-256',[
-        ('B','MF',0,24000),('B','MF',75,24000),('B','MF',75,72000),('B','MF',0,200160),
-        ('XL','MF',0,6000),
-        ('Snap','MF',0,6000),('Snap','MF',50,12000),
-        ('B/2','iMF',None,None),('M/2','iMF',None,None),('L/2','iMF',None,None),('XL/2','iMF',None,None),
-        ('DiT-XL/2','IMM',None,None),('U-Net','CTM',None,None)]),
-        ('cifar','CIFAR-10',[('SongUNet','MF',0,8),
-                             ('SongUNet','IMM',None,None),('U-Net','CTM',None,None)])]:
-        out=[r'\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lllcc@{}}',r'\toprule',
-             r'\textbf{Dataset} & \textbf{Method} & \textbf{Backbone} & \textbf{Original training loss} & \textbf{+ Bellman}\\',r'\midrule']
-        for i,(source,base,p,step) in enumerate(configs):
-            if (key=='imagenet' and i in (4,7,11)) or (key=='cifar' and i==1): out.append(r'\pairsep')
-            net={'B':'SiT-B/2','L':'SiT-L/2','XL':'SiT-XL/2','Snap':'DiT-XL/2'}.get(source,source)
-            method={'MF':'MeanFlow'}.get(base,base)
-            budget='' if not step else (str(step//1000)+'k' if key=='imagenet' else str(step)+' ep.')
-            if step==200160: budget='40 ep.'
-            meta='' if not step else r'\,\pairmeta{'+str(p)+r'\%, '+budget+'}'
-            url=None
-            if base=='iMF':
-                url='https://huggingface.co/Lyy0725/iMF/blob/main/iMF-'+net.replace('/','-')+'-full.zip'
-                net='iMF-DiT '+net
-            elif base=='IMM':
-                conf='im256' if key=='imagenet' else 'cifar10'
-                url=f'https://github.com/lumalabs/imm/blob/main/configs/{conf}.yaml'
-            elif base=='CTM':
-                url='https://arxiv.org/abs/2310.02279'
-            label=method
-            if url: label=r'\href{'+url+'}{'+label+'}'
-            cols=[dataset if i==0 else '',label+meta,net]
-            left=None
-            for b in ['0','0.1']:
-                r=None if step is None else (image(source,base,p,step,b) if key=='imagenet' else cifar(base,p,step,b))
-                info=[dataset,method,net,p,budget,b]
-                if key=='imagenet' and base=='CTM':
-                    cols.append(r'\textit{N/A}')
-                    write_record(info+['unavailable']+['']*7+['No matching ImageNet-256 release'])
-                elif b=='0' and key=='imagenet' and base=='MF' and source in ('XL','Snap'):
-                    ref=one([entry for entry in read('starts') if entry['id']==source])
-                    a,c=ref['fid1'],ref['fid2']
-                    cols.append(r'\origmark{W}\fidpair{'+trunc(a)+'}{'+trunc(c)+'}')
-                    write_record([dataset,method,net,'','release','','release',a,c,trunc(a),trunc(c),
-                                ref['h'],ref['samples'],'starts.csv',source])
-                elif b=='0' and key=='imagenet' and (base,source) in IMAGENET_REFERENCES:
-                    a,c,source_url,details=IMAGENET_REFERENCES[base,source]
-                    cols.append(r'\origmark{R}\fidpair{'+(a or '-')+'}{'+(c or '-')+'}')
-                    write_record([dataset,method,net,'','','','published',a,c,a,c,'','',source_url,details])
-                elif b=='0' and key=='cifar' and base in CIFAR_REFERENCES:
-                    a,c,source_url=CIFAR_REFERENCES[base]
-                    cols.append(r'\origmark{R}\fourfid{'+a+'}{'+c+'}{-}{-}')
-                    write_record([dataset,method,net,'','','','published',a,c,a,c,'','',source_url,'Table 1 unconditional'])
-                elif r is None:
-                    assert not step or (b=='0' and step==200160)
-                    cols.append(r'\fourfid{-}{-}{-}{-}' if key=='cifar' else r'\pairpending')
-                    write_record(info+['pending']+['']*8)
-                else:
-                    a,c,h,n,file,run=r
-                    if b=='0': left=(h,n)
-                    elif left: assert left==(h,n)
-                    prefix=r'\origmark{M}' if b=='0' else ''
-                    extra=None
-                    if key=='cifar':
-                        f4,f6=matched[b,4],matched[b,6]
-                        file='cifar_matched.csv'
-                        extra=[f4,f6,trunc(f4),trunc(f6)]
-                        cols.append(prefix+r'\fourfid{'+ '}{'.join(map(trunc,(a,c,f4,f6)))+'}')
-                    else:
-                        cols.append(prefix+r'\fidpair{'+trunc(a)+'}{'+trunc(c)+'}')
-                    write_record(info+['measured',a,c,trunc(a),trunc(c),h,n,file,run],extra)
-            out.append(' & '.join(cols)+r' \\')
-        out+= [r'\bottomrule',r'\end{tabular*}']
-        artifacts[f'tables/paired-{key}.tex']='\n'.join(out)+'\n'
+    transfers=transfer_records()
+    releases={r['id']:r for r in read('starts')}
+    w.writerow(['dataset','method','backbone','p_percent','aux','post_beta','added_updates','eval_seed','side','fid1','fid2','fid4','fid6',
+                'shown1','shown2','shown4','shown6','h','samples','file','run'])
+    def scores(row,side,entry,extra=()):
+        a,c,h,n,file,run=entry
+        full=[a,c,*extra]
+        shown=[trunc(v) if v!='' else '' for v in full]
+        pad=['']*(4-len(full))
+        w.writerow([*row,side,*full,*pad,*shown,*pad,h,n,file,run])
+        command=r'\fidpair{' if len(full)==2 else r'\fourfid{'
+        return command+'}{'.join(v or '-' for v in shown)+'}'
+    def format_h(h):
+        if h=='':return '-'
+        return f'{float(h):.3f}'.rstrip('0').rstrip('.')
+    im=[r'\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llcrccc@{}}',r'\toprule',
+        r'\textbf{Method} & \textbf{Backbone} & $P$ & \textbf{Updates} & $h_{\rm start}\to h_{\rm post}$ & \textbf{Starting point FID} & \textbf{Post-training FID}\\',r'\midrule']
+    for source,kind,p,step in [
+            ('B','MF',0,24000),('B','MF',75,24000),('B','MF',75,72000),('B','MF',0,200160),
+            ('XL','MF',0,6000),('Snap','MF',0,6000),('Snap','MF',0,48000),
+            ('Snap','MF',50,12000),('Snap','MF',50,48000),
+            ('B','iMF',50,120000),('L','iMF',50,120000),('XL','iMF',50,120000),
+            ('B/2','iMF',50,5004),('DiT-XL/2','IMM',None,312)]:
+        native=(kind,source) in transfers
+        if native:
+            pair=transfers[kind,source]
+            start,end=pair['release'],pair['interim']
+            method=label=kind
+            net='iMF-DiT B/2' if kind=='iMF' else source
+            im.append(r'\pairsep')
+        else:
+            ref=releases[source]
+            start=(ref['fid1'],ref['fid2'],ref['h'],ref['samples'],'starts.csv',source)
+            end=image(source,kind,p,step,'0.1')
+            net={'B':'SiT-B/2','L':'SiT-L/2','XL':'SiT-XL/2','Snap':'DiT-XL/2'}[source]
+            method='MeanFlow' if kind=='MF' else 'iMF_sb'
+            label='MeanFlow' if kind=='MF' else r'iMF$_{\rm sb}$'
+            if (source,kind,p,step) in [('XL','MF',0,6000),('Snap','MF',0,6000),('B','iMF',50,120000)]:
+                im.append(r'\pairsep')
+        assert end and int(start[3])==int(end[3])
+        row=['ImageNet-256',method,net,p,'XT','0.1',step,99 if native and kind=='iMF' else 0]
+        grid=(r'$'+format_h(start[2])+r'\to '+format_h(end[2])+'$') if start[2]!='' else '-'
+        im.append(' & '.join([label,net,str(p)+r'\%' if p is not None else '-',f'{step:,}',grid,
+                              scores(row,'start',start),scores(row,'post',end)])+r' \\')
+    im+=[r'\bottomrule',r'\end{tabular*}']
+    artifacts['tables/paired-imagenet.tex']='\n'.join(im)+'\n'
+
+    ci=[r'\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llccccc@{}}',r'\toprule',
+        r'\textbf{Method} & \textbf{Backbone} & $P$ & $\beta$ & \textbf{Seed} & \textbf{Starting point FID} & \textbf{Post-training FID}\\',r'\midrule']
+    release=one([r for r in read('cifar') if r['epoch']=='0'])
+    assert (release['run'],release['eval_seed'],release['samples'])==('official','67','50000')
+    for aux,p,b,seed in [('XT',0,'0.1',67),('XT',25,'0.5',0),('VT',25,'0.5',0)]:
+        row=['CIFAR-10','MeanFlow','SongUNet',p,aux,b,6248,seed]
+        if seed==67:
+            start=tuple(release[k] for k in ('fid1','fid2','h','samples'))+('cifar.csv',release['run'])
+            f1,f2,h,n,_,run=cifar('MF',0,8,b)
+            left=scores(row,'start',start,('',''))
+            right=scores(row,'post',(f1,f2,h,n,'cifar_matched.csv',run),(matched[b,4],matched[b,6]))
+        else:
+            track=read(aux.lower())
+            def entry(epoch):
+                r=one([x for x in track if int(x['epoch'])==epoch])
+                assert int(r['step'])==epoch*781
+                f=[r[f'fid_nfe{k}'] for k in (1,2,4,6)]
+                return scores(row,'start' if epoch==0 else 'post',
+                              (*f[:2],'',50000,aux.lower()+'.csv',f'epoch {epoch}'),f[2:])
+            left,right=entry(0),entry(8)
+        ci.append(' & '.join(['MeanFlow ('+aux+')','SongUNet',str(p)+r'\%',b,str(seed),left,right])+r' \\')
+    ci+=[r'\bottomrule',r'\end{tabular*}']
+    artifacts['tables/paired-cifar.tex']='\n'.join(ci)+'\n'
     artifacts['data/paired.csv']=records.getvalue()
+    artifacts['tables/transfer.tex']=transfer_table()
     return artifacts
 
 if __name__=='__main__':

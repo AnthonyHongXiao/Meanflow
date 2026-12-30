@@ -23,7 +23,7 @@ For dimension $d$ and interval mask $m\in\{0,1\}$, define
  &=\E\!\left[\tfrac{m}{d}\norm{F_{t,r}(z)-\sg[T_s]}^2\right],
  \label{eq:xt}
 \end{align}
-where $T_s=F_{s,r}(F_{t,s}(z))$. Pointwise XT equals $\tau^2$ times VT. XT suppresses short-interval contributions at fixed velocity error. XT and VT label the \emph{auxiliary} space. We call the two choices of main training rule \mf{} and \imf{}.
+where $T_s=F_{s,r}(F_{t,s}(z))$. Pointwise XT equals $\tau^2$ times VT. XT suppresses short-interval contributions at fixed velocity error. XT and VT label the \emph{auxiliary} space. We write \mf{} and \imf{} for the two rules on MeanFlow backbones. For native iMF and IMM we retain each original loss and add XT (Appendix~\ref{app:transfer}).
 
 \begin{algorithm}[t]
 \caption{One $\beta$-Flow post-training update}

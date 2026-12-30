@@ -4,6 +4,10 @@
 !/data/*.csv
 !/data/*.json
 !/data/*.md
+!/data/posttrain/
+/data/posttrain/**
+!/data/posttrain/**/
+!/data/posttrain/**/*.json
 # Keep the manuscript PDF, omit local preview builds.
 /gallery.pdf
 /paired-tables.pdf

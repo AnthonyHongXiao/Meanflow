@@ -1,7 +1,7 @@
 \clearpage
 \section{Published scores and longer continuations}
 \label{app:referencescores}
-Only the M rows of Tables~\ref{tab:paired-im} and~\ref{tab:paired-ci} compare equal continuation budgets. The following tables also include releases, longer runs and external references. Their training budgets, guidance and time grids can differ. We retain the shared-boundary ImageNet runs as diagnostics on MeanFlow backbones.
+Tables~\ref{tab:paired-im} and~\ref{tab:paired-ci} trace each release through post-training. Here we add published results and longer runs. Training budgets, guidance and time grids can differ. The shared-boundary runs start from MeanFlow weights. Figure~\ref{fig:beta} holds the post-training budget fixed to test the contribution of XT.
 \begin{table}[!htb]
 \centering
 \caption{\textbf{Class-conditional ImageNet-256.} Each local row evaluates one checkpoint at both budgets. Release rows give our measurements. Published results use the authors' protocols. $h$ is the two-step midpoint. We give $h$ to three decimals where needed. A dash means unlisted or inapplicable.}
@@ -11,15 +11,15 @@ Only the M rows of Tables~\ref{tab:paired-im} and~\ref{tab:paired-ci} compare eq
 \tabnotes{Our continuations use XT, $\beta=0.1$, learning rate $3\times10^{-6}$ and a batch of 256. An added epoch is 5,004 updates. Counts are 50,000 samples for B/2 and Snap, 50,176 for ZhuYu L/2 and XL/2. Appendix~\ref{app:setup} gives the evaluation protocol. Snap XL/2+ adds 60 epochs at batch 1,024. $\alpha$-Flow XL/2 uses consistency sampling. Published iMF uses 50 images per class with tuned guidance. Panel C separates published iMF results from the shared-boundary loss used in \imf{}.}
 \end{table}
 
-\textbf{Later checkpoints.} Holding $h=0.297585$ fixed on ZhuYu L/2, the 87k checkpoint improves on 51k by 0.128 FID at one call and 0.053 at two. For Snap XL/2 with $P=50\%$, one-call FID rises by 0.212 and two-call FID falls by 0.029 between 24k and 42k at $h=0.593122$. With $P=0$, both scores fall between 30k and 36k at $h=0.423232$. These comparisons hold the midpoint fixed within each window. They do not isolate the contribution of $\beta$.
+\textbf{Later checkpoints.} At $h=0.297585$, L/2 improves by 0.190 FID at one call and 0.099 at two from 51k to 120k. Snap rows use screened grids. Appendix~\ref{app:transfer} also scores the 48k checkpoint on the 42k grid.
 \clearpage
 \subsection{CIFAR-10 across four sampling budgets}
-Panel C compares the two losses at all four budgets after eight epochs. Panel D compares post-trained models with a release under a different protocol. We select the minima in panel E at full precision before truncating the displayed FIDs.
+Panel C follows the short MeanFlow run. Panel D uses a separate evaluation protocol with fixed grids. We select the minima in panel E at full precision before truncating the displayed FIDs.
 \begin{table}[!htb]
 \centering
-\caption{\textbf{Unconditional CIFAR-10 at $32\times32$.} Panels A and B reproduce published scores. Panel C tests short continuations from the same Gsunshine v1 EMA. Panel D fixes the checkpoint within each row and matches the schedule across rows. Panel E separates exploratory minima from independent re-evaluation.}
+\caption{\textbf{Unconditional CIFAR-10 at $32\times32$.} Panels A and B include published IMM and CTM scores \citep{zhou2025imm,kim2024ctm}. Panel C tests short continuations from the same Gsunshine v1 EMA. Panel D fixes the checkpoint within each row and matches the schedule across rows. Panel E separates exploratory minima from independent re-evaluation.}
 \label{tab:cifar}
 \small\setlength{\tabcolsep}{1.4pt}
 \input{tables/cifar-display}
-\tabnotes{$^\dagger$ Lowest observed FID among four screened generation seeds (67, 59, 57, 19). In NFE order, winning seeds are 59/67/59/67 for XT and 59/67/67/67 for VT. The independent means use seeds 2237 and 2621 with frozen geometric schedules on the same per-budget checkpoints. Both the seeds and schedules can differ from search. Local FID uses 50k samples and training-set statistics. Panel C uses $3\times10^{-6}$ and $\beta\in\{0,0.1\}$. Panels D and E use $10^{-5}$, $\beta=0.5$, $P=25\%$.}
+\tabnotes{$^\dagger$ Lowest observed FID among four screened generation seeds (67, 59, 57, 19). In NFE order, winning seeds are 59/67/59/67 for XT and 59/67/67/67 for VT. The independent means use seeds 2237 and 2621 with frozen geometric schedules on the same per-budget checkpoints. Both the seeds and schedules can differ from search. Local FID uses 50k samples and training-set statistics. Panel C uses $3\times10^{-6}$ and $\beta=0.1$. Panels D and E use $10^{-5}$, $\beta=0.5$, $P=25\%$.}
 \end{table}

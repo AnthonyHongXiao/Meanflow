@@ -1,7 +1,7 @@
 \clearpage
 \section{One and two calls during post-training}
 \label{app:diagnostic}
-The comparison here tracks the same training run over time. The M rows of Tables~\ref{tab:paired-im} and~\ref{tab:paired-ci} ask a different question by changing the loss at a fixed training budget. We use ZhuYu MeanFlow checkpoints with the shared-boundary objective, $P=50\%$ and $\beta=0.1$. These runs differ from the released two-head iMF models.
+We follow ZhuYu MeanFlow checkpoints trained with the shared-boundary objective, $P=50\%$ and $\beta=0.1$. These runs differ from native two-head iMF. Figure~\ref{fig:beta} asks a separate question by varying the penalty at a fixed update count.
 
 \begin{figure}[!htb]
 \centering
@@ -10,7 +10,7 @@ The comparison here tracks the same training run over time. The M rows of Tables
 \label{fig:split}
 \end{figure}
 
-\textbf{The training window matters.} On XL/2 from 9k to 24k, one-call FID rose by 0.981 and two-call FID fell by 0.476. All three models showed this split from 24k to 30k, then improved at both budgets from 30k to 36k (Table~\ref{tab:windows}). On L/2, both scores also improved from 51k to 87k at the same midpoint. A division by model size misses these reversals.
+\textbf{The training window matters.} On XL/2 from 9k to 24k, one-call FID rose by 0.981 and two-call FID fell by 0.476. All three models showed this split from 24k to 30k, then improved at both budgets from 30k to 36k (Table~\ref{tab:windows}). The L/2 run ultimately reaches both minima at 120k (Figure~\ref{fig:l2-long}). Model size alone cannot explain these reversals.
 
 \begin{table}[!htb]
 \caption{\textbf{FID changes within runs.} Later minus earlier FID for one and two calls. We hold $h$ at $0.36$, $0.297585$ and $0.68$ for B/2, L/2 and XL/2, respectively. Checkpoints within each run share a training history.}
@@ -23,6 +23,8 @@ Updates&\multicolumn{2}{c}{B/2}&\multicolumn{2}{c}{L/2}&\multicolumn{2}{c}{XL/2}
 \bottomrule
 \end{tabular*}
 \end{table}
+
+\textbf{A matched comparison on B/2.} We can also vary $\beta$ at fixed $P=50\%$ and $h=0.36$ on the shared-boundary objective. At 24k updates, adding XT changes FID by $-0.02872$ at one call and $+0.00344$ at two. The latter change was negative at 6k, 12k and 18k. This comparison concerns the shared-boundary loss on SiT. The native two-head iMF experiment in Table~\ref{tab:transfer} uses a different initialization and objective.
 
 \textbf{What changed in the outputs?} In a separate XL/2 diagnostic on 8,192 samples (seeds 800127 and 800128), the one-call FID increase comprised $+0.3518$ from the squared feature-mean distance and $+0.6035$ from the covariance term. At two calls these contributions were $-0.2203$ and $-0.2570$. Thus both feature statistics moved in opposite directions across budgets. This locates the change in the measured distributions without assigning it to a particular training mechanism.
 

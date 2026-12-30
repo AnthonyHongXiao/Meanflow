@@ -1,0 +1,45 @@
+{
+  "step": 48000,
+  "arm": "snap_xt_p50",
+  "source": "f112e13e238ff708c6846697f0dcde56e56efd666100dbd273266330593fb36d",
+  "nfe": 2,
+  "selected": {
+    "grid": [
+      1,
+      0.593122,
+      0
+    ],
+    "samples": 50000,
+    "seed_start": 0,
+    "fid": 2.30315301659806,
+    "seconds": 563.6597698240075
+  },
+  "ema_sha256": "36d647cf1d366e8e1db922eee6e3402600a77973576a25a1d2554b819e394007",
+  "prior_42": {
+    "grid": [
+      1,
+      0.593122,
+      0
+    ],
+    "samples": 50000,
+    "seed_start": 0,
+    "fid": 2.3101000573620354,
+    "seconds": 557.1135401441716
+  },
+  "adaptive_48": {
+    "grid": [
+      1,
+      0.5,
+      0
+    ],
+    "samples": 50000,
+    "seed_start": 0,
+    "fid": 2.359372249736168,
+    "seconds": 559.5749516789801
+  },
+  "step_delta_fixed_h": -0.006947040763975565,
+  "grid_delta_at_48": 0.05621923313810839,
+  "protocol": "Fixed-midpoint follow-up after the adaptive 48K evaluation. Keep the adaptive result separately.",
+  "evaluated_on_gpu": 2,
+  "original_evaluation_gpu": 1
+}

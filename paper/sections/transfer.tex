@@ -1,0 +1,41 @@
+\clearpage
+\section{Longer training and transfer to other objectives}
+\label{app:transfer}
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=.99\linewidth]{l2_trajectory.pdf}
+\caption{\textbf{ZhuYu SiT-L/2 from release to 120k updates.} We plot the release (black dot and dashed line) and 41 \imf{} checkpoints at $P=50\%$. Each score uses 50,176 images and seed 0. For two calls, the release uses $h=0.20$. We select later midpoints on 8,192 separate images.}
+\label{fig:l2-long}
+\end{figure}
+
+\textbf{When does the one-step score recover?} The first 30k updates take one-step FID from 3.92 to 4.14. It first falls below the release at 108k. From 30k to 120k, with the same two-step midpoint at both endpoints, FID falls by 0.265 at one call and 0.167 at two. Both scores reach their minima after adding 23.98 epochs to the 140-epoch release. One-step FID of 3.87 remains above the 3.84 reported for the 240-epoch MeanFlow L/2 \citep{geng2025meanflow}.
+
+\textbf{How a change of midpoint reverses the comparison.} For Snap XL/2 at $P=50\%$, the 42k screen chose $h=0.593122$ and the 48k screen chose $0.5$. We re-evaluated the same 48k EMA at the earlier midpoint. Let $F(k,h)$ denote two-call FID at $k$ thousand updates and midpoint $h$. With $h_0=0.593122$, the observed change separates exactly into
+\begin{equation}
+\underbrace{F(48,0.5)-F(42,h_0)}_{+0.04927}
+=\underbrace{F(48,h_0)-F(42,h_0)}_{-0.00695}
++\underbrace{F(48,0.5)-F(48,h_0)}_{+0.05622}.
+\label{eq:snap-grid}
+\end{equation}
+At fixed $h_0$, FID falls from 2.31 to 2.30. The new grid scores 2.35. The 8,192-image screen ranked these grids in the opposite order at 48k. All three full evaluations use 50,000 images starting at seed 0. We keep the screened result in Tables~\ref{tab:paired-im} and~\ref{tab:image} and report the retrospective check separately.
+
+\begin{table}[!htb]
+\centering
+\caption{\textbf{First epoch on native ImageNet-256 models.} FID at NFE 1 / 2. We add XT ($\beta=0.1$) at learning rate $3\times10^{-6}$. Changes use untruncated scores relative to the corresponding release.}
+\label{tab:transfer}
+\small
+\begin{tabular*}{.99\linewidth}{@{\extracolsep{\fill}}lrrcccc@{}}
+\toprule
+Model & Batch & Updates & Release FID & Epoch 1 FID & $\Delta$FID (1) & $\Delta$FID (2)\\
+\midrule
+\tabinput tables/transfer.tex
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\textbf{Native iMF.} We restore both heads, EMA, AdamW state and update count. XT acts on the average-velocity head. Each B/2 run sees 1,281,024 examples with $P=50\%$ and training seed 42. Batch 256 makes four times as many updates as batch 1,024. At decay $0.9999$ per update, the coefficient of the initial EMA falls to $0.9999^{5004}\simeq0.61$ versus $0.9999^{1251}\simeq0.88$.
+
+We use JAX Inception, 50,000 samples and seed 99. B/2 uses guidance 8 on $[0.40,0.65]$ at both budgets, with $h=0.5$ for two calls. Our native XL/2 release scores 1.70 / 1.52 with the guidance in Appendix~\ref{app:setup}. Figure~\ref{fig:opening} quotes the published 1.72 / 1.54. We have no native XL/2 post-training score yet.
+
+\textbf{Native IMM.} We start from the \texttt{s\_a1} EMA with fresh AdamW state. We retain the four-sample Laplace-kernel MMD loss and apply XT to the preconditioned map. One jump from $0.994$ to zero at guidance $1.25$ takes two calls. Both evaluations use 50,000 samples, seed 0 and the same ADM statistics.

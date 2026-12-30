@@ -50,5 +50,5 @@
 \samplerow{$\beta=0.1$}{2}{cifar-beta-n2}
 \end{sampleblock}
 \medskip
-\noindent\textbf{Reading the comparisons.} A and C vary the auxiliary loss at a fixed training budget. B tracks one run across time (Figure~\ref{fig:split}). Each two-call row uses one checkpoint for both calls.
+\noindent\textbf{Reading the comparisons.} A and C match training budgets. B tracks one run (Figure~\ref{fig:split}). C retains the scores but lacks the epoch-eight XT weights. Filling it requires a recovered checkpoint or a new paired run.
 \endgroup

@@ -1,6 +1,6 @@
-# β-Flow · ICML 2027 内部稿 v12
+# β-Flow · ICML 2027 内部稿 v13
 
-用 TeX Live 运行下列命令。论文和独立样图页都可离线编译，图表已随附。正文 6 页，加参考文献及附录共 21 页。未投稿。作者和历史实验元数据在源码中，整包不适合匿名投稿。
+用 TeX Live 运行下列命令。论文和独立样图页都可离线编译，图表已随附。正文 6 页，加参考文献及附录共 22 页。未投稿。作者和历史实验元数据在源码中，整包不适合匿名投稿。
 
 ```sh
 latexmk -pdf -interaction=nonstopmode -halt-on-error main.tex
@@ -8,35 +8,42 @@ latexmk -pdf -interaction=nonstopmode -halt-on-error gallery.tex
 latexmk -pdf -interaction=nonstopmode -halt-on-error paired-tables.tex
 ```
 
-论文题为 β-Flow for MeanFlow Post-Training with Two-Step Targets。附录 C 给出单步和两步 FID 可以反向变化的例子。附录 H 用一页说明训练阶段、特征统计和 Jacobian energy 的实测结果。现有证据不能确定唯一原因。
+论文题为 β-Flow for MeanFlow Post-Training with Two-Step Targets。附录 C 给出单步和两步 FID 可以反向变化的例子。附录 H 用一页说明训练阶段、特征统计和 Jacobian energy 的实测结果。附录 I 展示 L/2 到 120k 的曲线、Snap XL/2 用同一 EMA 更换中点的复测，以及原生 iMF 和 IMM 的首轮结果。
 
 ## 复核
 
 ```sh
 python3 analysis/display_tables.py
+python3 analysis/beta_effect.py
 python3 analysis/b2_curves.py
+python3 analysis/l2_trajectory.py
 python3 analysis/pairs.py --check
 python3 analysis/check.py
 python3 analysis/check_opening.py
 ```
 
-需要 NumPy、Pillow 和 Matplotlib。重新绘制图 5 时，Matplotlib 使用 TeX Live 的 Times 字体和 Computer Modern 数学字体。两张主表的 Method 列使用原方法名 MeanFlow、iMF、IMM 和 CTM。表 1 按 NFE 1 / 2 排列，表 2 按 NFE 1 / 2 / 4 / 6 排列。表 2 对未测或未报告的档位用短横线占位。配对实验左列为相同初始化下仅用原损失续训，右列为加入 XT 一致性项的续训。除 CIFAR-10 消融表外，绝对 FID 向零截断至小数点后两位，差值与排名在截断前计算。data/paired.csv 同时提供配对实验各 NFE 的原始分数和显示分数。M 为等预算原损失续训实测，W 为公开权重复测，R 为论文报告，+ Bellman 数值均为本组后训练实测。Pending 表示待测，N/A 表示本次没有相应规格的权重。
+需要 NumPy、Pillow 和 Matplotlib。重新绘制图 3、5 和 7 需要 TeX Live 的 Times 字体和 Computer Modern 数学字体。除 CIFAR-10 消融表外，绝对 FID 向零截断至小数点后两位。差值与排名在截断前计算。
 
-- 第 6 页的表 1 和表 2 分别列 ImageNet-256 和 CIFAR-10。附录 E 的表 5 和表 6 保留文献、不同训练预算及筛选最低值对照。脚本核验其中 68 个本地数值。
+- 第 6 页两张主表只有两列分数。Starting point FID 是本组对发布权重在零步时的实测，Post-training FID 是以该权重为起点后训练所得的 EMA 实测。表 1 的 14 行按 NFE 1 / 2 排列，表 2 的 3 行按 NFE 1 / 2 / 4 / 6 排列。表 2 第一行的起点未测 NFE 4、6，保留短横线。data/paired.csv 的 start 和 post 成对存放原始分数、显示分数、样本数、评测种子和来源。
+- 第 5 页图 3 展示在相同起点、更新次数和采样网格上 β=0.1 相对 β=0 的 FID 变化。P=0 到 24k，P=75% 到 72k。NFE 1 和 2 共 32 组，负值表示正则带来改善。CIFAR-10 的短训对照原始数值保留在 data/cifar_matched.csv。
+- 附录 E 的表 5 和表 6 保留文献、不同训练预算及筛选最低值对照。脚本核验其中 70 个本地数值。
 - 第 18 页的图 5 连接 0、6、12、24、48 和 72k 六个实测点。黑点来自 data/starts.csv，对应 [ZhuYu 发布权重的 50k 实测](https://github.com/AnthonyHongXiao/Meanflow/blob/abc67ee/reproduction/results/imagenet-b2-posttraining/release-seed-0.json)。两步评测的第一段从 h=0.40 变为 h=0.36，变化同时包含采样路径与训练的影响。四条 MF 曲线的 48 个检查点均已核对四步和六步数据，灰色共享边界曲线只有一步和两步评测。
 - 表 8 直接读取 data/cifar.csv 中 22 组实验前 10 轮的 220 条记录，按完整精度选择每档最低 FID，显示第 10 轮和最低值时向零截断至小数点后六位。
-- 原生 iMF 对照从作者提供的 ImageNet full 权重开始。论文报告值作为已收敛参考，这是工作假设。主计划只续训 +β 分支，保留双头、EMA、Adam 和原损失。native_imf 目录包含独立补丁、检查脚本及恢复记录。截至本次实验记录，原生 B/2 已开始续训，暂无终点评测。共享边界实验单独标记。
+- 第 22 页图 7 给出 ZhuYu SiT-L/2 共享边界续训的 42 个观测点。在 108k 时一步 FID 首次低于起点，120k 达到 3.87 / 3.23。起点和终点的两步中点不同。公式 (45) 将 Snap XL/2 的两步 FID 变化按训练和采样网格拆开。表 1 保留按既定规则选出的网格，附录单独给出事后固定网格复测。
+- 第 22 页表 12 对比原生双头 iMF B/2 的两种批量和 IMM 的首轮结果。批量 256 和 1024 的 iMF 各处理 1,281,024 个样本，分别更新 5,004 和 1,251 次。原生 iMF 保留双头、EMA、AdamW 和原损失，IMM 从发布 EMA 初始化，使用新优化器。两者都缺同预算 β=0 对照。native_imf 目录包含独立补丁、检查脚本及恢复记录。
 - 图 1 为 8 列样图中的前 4 列，Figure 1 的 iMF 行使用作者推理权重。附录 G 的 120 个图位属于另外三套对照。此前的 hinge 在附录 F.2。
 
-记录来自 [MeanFlow 固定版本](https://github.com/AnthonyHongXiao/Meanflow/tree/6fdb7ac7fe98161751576d220a8d606a82e465ad/reproduction)。本版增加了[后训练记录](https://github.com/AnthonyHongXiao/Meanflow/tree/8b2822f51a39ee76a331f066ba9e91ec276ec543/reproduction/results/posttrain-t12-01)。data/b2_nfe2_screen.csv 记录筛选与独立复测，data/cifar_matched.csv 记录配对路径和 EMA 摘要，data/imagenet_late.csv 补充 L/2 及 Snap XL/2。编稿时未重新计算 FID。
+记录来自 [MeanFlow 固定版本](https://github.com/AnthonyHongXiao/Meanflow/tree/6fdb7ac7fe98161751576d220a8d606a82e465ad/reproduction)。本版增加了[后训练记录](https://github.com/AnthonyHongXiao/Meanflow/tree/4c03a5b238445e4f7d2a43a1c29aff3611c5f9ab/reproduction/results/posttrain-t12-01)。data/b2_nfe2_screen.csv 记录筛选与独立复测，data/cifar_matched.csv 记录配对路径和 EMA 摘要，data/imagenet_late.csv 补充 L/2 及 Snap XL/2。data/l2_120k.csv 和 data/snap_48k.csv 保存两条曲线的逐点数值，data/posttrain 保存了两组 Snap 48k 的正式评测与复测、原生 iMF 和 IMM 的评测记录。编稿时没有重跑训练或重新计算 FID。
 
-表 2 的两组 CIFAR-10 无条件生成基线均按 NFE 1 / 2 / 4 / 6 排列。[Zhou 等人 Table 1](https://arxiv.org/pdf/2503.07565#page=7) 报告的 IMM 为 3.20 / 1.98 / - / -，[Kim 等人 Table 1](https://arxiv.org/pdf/2310.02279#page=8) 报告的 CTM 为 1.98 / 1.87 / - / -。data/paired.csv 将两组基线标记为 published。两者的 + Bellman 对照均尚未测量。
+附录表 6 的两组 CIFAR-10 无条件生成基线均按 NFE 1 / 2 / 4 / 6 排列。[Zhou 等人 Table 1](https://arxiv.org/pdf/2503.07565#page=7) 报告的 IMM 为 3.20 / 1.98 / - / -，[Kim 等人 Table 1](https://arxiv.org/pdf/2310.02279#page=8) 报告的 CTM 为 1.98 / 1.87 / - / -。两者目前只有引用值，未列入主表。
 
 ## 主表的结果来源与执行计划
 
-B/2 第 200,160 步使用已完成的 P=0、β=0.1 轨迹，等预算 β=0 续训暂停，终点仍待回传。XL/2 的 W 行使用已测发布模型，训练轮数和采样路径见附录。iMF 取原文 Table 3，ImageNet IMM 取原文 Table 2 的 w=1.25。使用 CFG 的一步对应两次网络计算。已测数值与新排程分开记录。[训练端任务单](https://github.com/AnthonyHongXiao/Meanflow/blob/9a52eb57df7b3e7355c895fce2b7565c2dbb38e8/reproduction/POSTTRAIN-T12-01.md) 规定各项任务和验收口径。native_imf 中的双臂示例仅供额外对照时参考。
+B/2 第 200,160 步使用已完成的 P=0、β=0.1 轨迹，等预算 β=0 续训暂停，终点仍待回传。XL/2 没有同预算纯 MF 续训。原生 iMF B/2 已有首轮，原生 iMF XL/2 只有起点，放在附录 I。表 1 将以 ZhuYu MF 为起点、共享边界的 iMF_sb 与原生双头 iMF 分列。ImageNet IMM 的起点为本组实测 s_a1，w=1.25。使用 CFG 的一步对应两次网络计算。已测数值与新排程分开记录。[训练端任务单](https://github.com/AnthonyHongXiao/Meanflow/blob/9a52eb57df7b3e7355c895fce2b7565c2dbb38e8/reproduction/POSTTRAIN-T12-01.md) 规定各项任务和验收口径。native_imf 中的双臂示例仅供额外对照时参考。
 
 ## 样图与权重
+
+[存储核查](https://github.com/AnthonyHongXiao/Meanflow/blob/4c03a5b238445e4f7d2a43a1c29aff3611c5f9ab/reproduction/results/reconnect-20261229/storage.md)记录了保留的 CIFAR-10 长训第 9 轮和 ZhuYu B/2 第 200,160 步 EMA。CIFAR-10 短训第 6,248 步的分数仍有原始记录，XT 权重已清理。附录 G 的 C 组样图需要恢复对应权重或重新配对训练。第 9 轮长训权重不能代替这组短训。
 
 每个方法的样图、噪声哈希和文件哈希在 figures/opening。尚缺 snap-xl-mf-bellman-20261223 的 snap_xt_p0 第 6000 步 EMA，不能拿其他模型替换。拿到正确权重后，先核对来源与摘要，导出纯权重 state_dict，按 export_opening.py 的 --ema 和 --ema-sha256 参数使用。输出只接受匹配的模型键名。填图后须更新图注和附录中缺图说明。
 

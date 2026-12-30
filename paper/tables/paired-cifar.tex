@@ -1,10 +1,9 @@
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lllcc@{}}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llccccc@{}}
 \toprule
-\textbf{Dataset} & \textbf{Method} & \textbf{Backbone} & \textbf{Original training loss} & \textbf{+ Bellman}\\
+\textbf{Method} & \textbf{Backbone} & $P$ & $\beta$ & \textbf{Seed} & \textbf{Starting point FID} & \textbf{Post-training FID}\\
 \midrule
-CIFAR-10 & MeanFlow\,\pairmeta{0\%, 8 ep.} & SongUNet & \origmark{M}\fourfid{2.75}{2.07}{2.02}{2.00} & \fourfid{2.75}{2.07}{2.03}{2.00} \\
-\pairsep
- & \href{https://github.com/lumalabs/imm/blob/main/configs/cifar10.yaml}{IMM} & SongUNet & \origmark{R}\fourfid{3.20}{1.98}{-}{-} & \fourfid{-}{-}{-}{-} \\
- & \href{https://arxiv.org/abs/2310.02279}{CTM} & U-Net & \origmark{R}\fourfid{1.98}{1.87}{-}{-} & \fourfid{-}{-}{-}{-} \\
+MeanFlow (XT) & SongUNet & 0\% & 0.1 & 67 & \fourfid{2.77}{2.10}{-}{-} & \fourfid{2.75}{2.07}{2.03}{2.00} \\
+MeanFlow (XT) & SongUNet & 25\% & 0.5 & 0 & \fourfid{2.80}{2.49}{2.44}{2.46} & \fourfid{2.79}{2.44}{2.35}{2.38} \\
+MeanFlow (VT) & SongUNet & 25\% & 0.5 & 0 & \fourfid{2.80}{2.49}{2.44}{2.46} & \fourfid{2.79}{2.45}{2.35}{2.37} \\
 \bottomrule
 \end{tabular*}

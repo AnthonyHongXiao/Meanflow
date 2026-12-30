@@ -17,9 +17,9 @@
 \color{ink}
 {\sffamily\bfseries\color{teal}$\boldsymbol{\beta}$-FLOW \hfill POST-TRAINING \quad / \quad FID $\downarrow$}\par
 \vspace{12pt}
-{\fontsize{22}{25}\selectfont\bfseries What changes when we add the Bellman loss?}\par
+{\fontsize{22}{25}\selectfont\bfseries Starting and post-training FID}\par
 \vspace{9pt}
-The left column distinguishes matched continuations (M), release evaluations (W) and published scores (R). We measured all scores in the right column after adding the composition penalty ($\beta=0.1$). Lower FID is better.\par
+Both columns are our measurements. Starting FID uses the released checkpoint. Post-training FID uses the resulting EMA. ImageNet runs use XT and $\beta=0.1$. CIFAR-10 runs add eight epochs. Lower is better.\par
 \parttitle{01}{ImageNet-256\hfill{\small NFE 1 / NFE 2}}
 {\small\input{tables/paired-imagenet}\par}
 \medskip{\small\imnotes\par}
@@ -28,7 +28,5 @@ The left column distinguishes matched continuations (M), release evaluations (W)
 \medskip{\small\cinotes\par}
 \vfill
 {\color{teal}\hrule height .7pt}\medskip
-{\small\textbf{How to read the tables.} Parentheses give diagonal probability $P$ and added updates or epochs. Only M rows match the starting weights, budget and sampling schedule. Our post-training runs use a learning rate of $3\times10^{-6}$ and 50,000 samples, or 50,176 for ZhuYu XL/2.\par
-\medskip
-\textit{Pending} marks an outstanding run. A dash marks an unavailable score. These two tables truncate FID after two decimals. Identical displayed values can differ at full precision.}\par
+{\small\textbf{Reading these comparisons.} The change includes additional training and may include a change of sampling grid. Figure 3 in the manuscript measures the effect of the penalty at equal budgets on B/2. All absolute scores truncate FID after two decimals.}\par
 \end{document}

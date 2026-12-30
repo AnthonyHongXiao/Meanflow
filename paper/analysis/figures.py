@@ -89,22 +89,8 @@ aa[1].text(.45,2.35,r'$u^2 + (u-1)^2$',ha='center',c=blue)
 aa[1].text(1.44,1.52,r'$u^2$',c=gray)
 aa[1].annotate(r'$u^\star$',xy=(.5,.5),xytext=(.5,1.3),ha='center',color=blue,arrowprops={'arrowstyle':'->','color':blue,'lw':.8})
 save(fig,'hinge')
-# Diagonal ratio and penalty have different effects.
-b2={(int(r['step'])//1000,int(r['nfe']),float(r['beta'])):float(r['fid']) for r in read('b2_72k') if float(r['p'])==.75 and float(r['lr'])==3e-6}
-steps=np.arange(6,73,6)
-def diff(n):return np.array([b2[k,n,.1]-b2[k,n,0] for k in steps])
-assert [int((diff(n)<0).sum()) for n in [1,2,4,6]]==[4,1,0,0]
-fig,aa=plt.subplots(1,2,figsize=(7.04,1.88),gridspec_kw={'wspace':.25})
-for ax,n in zip(aa,[1,2]):
-    delta=diff(n)
-    ax.set_title(f'({chr(96+n)})  NFE = {n}     /     {(delta<0).sum()} of 12 lower',loc='left')
-    ax.bar(steps,delta,width=4.1,color=[teal if v<0 else red for v in delta])
-    ax.axhline(0,color=navy,lw=.85)
-    ax.set_xticks(steps,steps,fontsize=7.5)
-    ax.set_xlabel('Post-training updates (thousands)')
-    ax.set_ylabel(r'$\Delta$FID' if n==1 else '')
-    print('delta',n,delta)
-save(fig,'weight')
+from beta_effect import beta_effect
+b2, steps = beta_effect()
 grid=[18,24,30,36,42,48]
 with (root/'tables/windows.tex').open('w') as f:
     for i,j in zip(grid,grid[1:]):
