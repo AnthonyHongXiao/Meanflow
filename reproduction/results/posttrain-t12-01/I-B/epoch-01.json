@@ -3,7 +3,7 @@
   "source": "iMF-B-2-full.zip",
   "source_sha256": "c7c3f966385f6f9b6b2ffff767459d25cbc4188129e8a606e2d0a145ffff1e68",
   "ema_sha256_basis": "Ordered parameter key paths and contiguous EMA tensor bytes, not a file digest.",
-  "scope": "First epoch milestone only. Epoch 40 is the planned endpoint.",
+  "scope": "First epoch milestone only. The endpoint was subsequently shortened from 40 to 10 additional epochs.",
   "training": {
     "updates": 1251,
     "beta": 0.1,

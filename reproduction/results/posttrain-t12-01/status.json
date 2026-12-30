@@ -3,7 +3,7 @@
   "accepted_commit": "e371d76eb725400de484c16f32ff1e26ce3adebf",
   "received_utc": "2026-12-29T06:12:13Z",
   "paper_version": "5a4f742",
-  "updated_utc": "2026-12-30T04:33:32Z",
+  "updated_utc": "2026-12-30T04:53:52Z",
   "status": "running",
   "host": "181",
   "priority": "Native iMF-B/2 and iMF-XL/2 on 181 stop after 10 additional epochs including completed updates. Both Snap arms, CTM and IMM keep the 40-epoch budget. The separate 112 blue diagnostic is complete.",
@@ -235,8 +235,8 @@
       "source": "iMF-B-2-full.zip",
       "source_sha256": "c7c3f966385f6f9b6b2ffff767459d25cbc4188129e8a606e2d0a145ffff1e68",
       "resume_step": 800640,
-      "step": 807789,
-      "added": 7149,
+      "step": 807922,
+      "added": 7282,
       "target": 813150,
       "last_saved": 807759,
       "effective_batch": 1024,
@@ -245,22 +245,22 @@
       "lr": 3e-06,
       "p_equal": 0.5,
       "beta": 0.1,
-      "as_of_utc": "2026-12-30T04:33:32Z",
+      "as_of_utc": "2026-12-30T04:53:52Z",
       "metrics": {
-        "loss": 2.000051498413086,
-        "loss_native": 1.9999948740005493,
-        "loss_xt": 0.000565500755328685,
-        "std": 1.0016069412231445,
-        "grad": 0.2998279631137848,
-        "delta": 2.1457672119140625e-06
+        "loss": 2.0000643730163574,
+        "loss_native": 1.9999949932098389,
+        "loss_xt": 0.0006939158774912357,
+        "std": 1.0021169185638428,
+        "grad": 0.34219783544540405,
+        "delta": 2.086162567138672e-06
       },
-      "recent_sec_per_update": 9.21142,
-      "eta_if_current_rate_utc": "2026-12-30T18:16:26Z",
+      "recent_sec_per_update": 9.25098,
+      "eta_if_current_rate_utc": "2026-12-30T18:19:57Z",
       "note": "Resumed from full step 801962 after the epoch 1 EMA evaluation. The fixed local two-step grid uses h=0.5 and the one-step guidance on both sides. The one-step starting reference is published. Epoch 10 is the endpoint.",
       "updates_planned": 12510,
       "epochs_added_target": 10,
-      "progress_percent": 57.1463,
-      "eta_basis": "Mean of 200 recent update intervals excluding the planned 10-epoch budget handoff. Excludes future evaluation pauses.",
+      "progress_percent": 58.2094,
+      "eta_basis": "Mean of 161 recent training intervals after compilation. Excludes future evaluation and checkpoint pauses.",
       "cfg_beta": 1,
       "ema_decay": 0.9999,
       "seed": 42,
@@ -406,7 +406,17 @@
         200160
       ],
       "eta_next_eval_start_utc": "2027-01-02T16:14:42Z",
-      "evaluation": "Snap-XL-p0/fid-0048000.json"
+      "evaluation": "Snap-XL-p0/fid-0048000.json",
+      "replay_42k": {
+        "status": "paused",
+        "reason": "GPU 2 reassigned to joint iMF-XL/2 training on 0 and 2",
+        "initial_step": 38841,
+        "saved_step": 39122,
+        "reference_rows_checked": 30,
+        "nonidentical_fields": 0,
+        "reference_rows_total": 321,
+        "as_of_utc": "2026-12-30T04:53:52Z"
+      }
     },
     "Snap-XL-p50": {
       "status": "running",
@@ -704,27 +714,28 @@
     },
     "I-XL": {
       "status": "running",
-      "note": "Full official two-head model, EMA, Adam and counters restored. No post-training FID yet.",
+      "note": "Restored both heads, EMA, optimizer and step. Both GPUs train one model with a single averaged gradient per 1,024 images. No post-training FID yet.",
       "host": "181",
       "gpus": [
-        0
+        0,
+        2
       ],
-      "step": 1001850,
-      "added": 1050,
+      "step": 1001868,
+      "added": 1068,
       "target": 1013310,
       "updates_planned": 12510,
       "epochs_added_target": 10,
-      "last_saved": 1001849,
+      "last_saved": 1001864,
       "effective_batch": 1024,
       "microbatch": 8,
-      "accumulation": 128,
+      "accumulation": 64,
       "lr": 3e-06,
       "beta": 0.1,
-      "as_of_utc": "2026-12-30T04:33:32Z",
-      "recent_sec_per_update": 65.00664,
-      "progress_percent": 8.3933,
-      "eta_if_current_rate_utc": "2027-01-07T19:29:39Z",
-      "eta_basis": "Mean of 200 recent update intervals excluding the planned 10-epoch budget handoff. Excludes future evaluation pauses.",
+      "as_of_utc": "2026-12-30T04:53:52Z",
+      "recent_sec_per_update": 31.96392,
+      "progress_percent": 8.5372,
+      "eta_if_current_rate_utc": "2027-01-03T10:29:19Z",
+      "eta_basis": "Mean of 3 recent training intervals after compilation. Excludes future evaluation and checkpoint pauses.",
       "model": "iMF-XL/2",
       "source": "iMF-XL-2-full.zip",
       "cfg_beta": 2,
@@ -738,20 +749,25 @@
         10
       ],
       "metrics": {
-        "loss": 2.0000665187835693,
+        "loss": 2.000051975250244,
         "loss_native": 1.9999945163726807,
-        "loss_xt": 0.0007186756702139974,
-        "std": 0.9994168877601624,
-        "grad": 0.27489569783210754,
-        "delta": 2.3245811462402344e-06
+        "loss_xt": 0.0005760695785284042,
+        "std": 0.9919571280479431,
+        "grad": 0.26860132813453674,
+        "delta": 1.9073486328125e-06
       },
       "source_sha256": "595e50394581cc8ebaaf3b1e81b1836d978a4edaea644a531817ab003e01ccb5",
-      "figure1": "Native XL/2 only. Pair class and initial Gaussian noise at 1 and 2 NFE. Pending measured scores.",
+      "figure1": "Native XL/2 only. Pair class and initial Gaussian noise at 1 and 2 NFE. Official EMA scored, post-training scores pending.",
       "evaluation_in_progress": {
         "phase": "waiting_for_ema",
-        "gpu": 2,
-        "time": 1798603606.1523328,
-        "controller": 1557721,
+        "gpus": [
+          0,
+          2
+        ],
+        "nfe_to_gpu": {
+          "1": 0,
+          "2": 2
+        },
         "step": 1002051,
         "pending": [
           [
@@ -763,7 +779,7 @@
             2
           ]
         ],
-        "observed_utc": "2026-12-30T04:33:32Z",
+        "observed_utc": "2026-12-30T04:53:52Z",
         "wait_for_epoch1_step": 1002051
       },
       "budget_handoff": {
@@ -775,7 +791,21 @@
         1.7016142852348821,
         1.5289597481637998
       ],
-      "release_evaluation": "I-XL/epoch-00.json"
+      "release_evaluation": "I-XL/epoch-00.json",
+      "per_device_batch": 512,
+      "world_size": 2,
+      "global_microbatches": 128,
+      "dual_gpu_handoff": {
+        "saved_step": 1001864,
+        "first_verified_update": 1001865,
+        "previous_gpus": [
+          0
+        ],
+        "previous_accumulation": 128,
+        "previous_sec_per_step": 63.74136,
+        "verified": true,
+        "probe": "Matching step, gradient norms within tolerance and identical sampled output-head parameters on the two replicas."
+      }
     },
     "CTM-64": {
       "status": "running",
