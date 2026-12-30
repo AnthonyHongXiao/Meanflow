@@ -1,6 +1,6 @@
 # ARVR-SPFlow: Bellman objectives for MeanFlow
 
-> **181 最新顺序。先用 GPU 0、3 执行 [B2-NFE2-PRE01](reproduction/B2-NFE2-PRE01.md)，再开始新增后训练。** 其余四卡照常运行。筛选和复核完成后，0 接 B40，3 接 C-MF 和后续任务。按 [POSTTRAIN-T12-01](reproduction/POSTTRAIN-T12-01.md) 回传状态。
+> **最新任务 [RECONNECT-20261229](reproduction/RECONNECT-20261229.md)**。下次同步先认领。重连 112、181 后先查硬盘、系统内存和显存，保护断点后清理。仅在 181 排 [ZhuYu L/2、B/2 纯 iMF 对照](reproduction/RECONNECT-20261229.json)，β=0。保留现有作业，B40 继续暂停，PRE01 与 C-MF 不重复。下文旧排程如有冲突以本单为准。
 
 **β-Flow · ICML 2027 draft v12** · [Paper (PDF)](paper/main.pdf) · [LaTeX](paper/main.tex) · [Bibliography](paper/references.bib) · [Figures, tables and build instructions](paper/)
 

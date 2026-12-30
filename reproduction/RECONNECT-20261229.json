@@ -1,0 +1,94 @@
+{
+  "task": "RECONNECT-20261229",
+  "kind": "handoff_request",
+  "instructions": "RECONNECT-20261229.md",
+  "check_resources_on": [
+    "112",
+    "181"
+  ],
+  "status_output": "results/reconnect-20261229/status.json",
+  "training": {
+    "main": "iMF_shared_boundary_velocity",
+    "beta": 0,
+    "paired_beta": 0.1,
+    "diagonal_probability": 0.5,
+    "lr": 3e-06,
+    "lr_schedule": "constant",
+    "effective_batch": 256,
+    "training_seed": 137,
+    "training_recipes": "../paper/data/training_recipes.csv",
+    "resume_requires_verified_full_beta_zero_history": true
+  },
+  "evaluation": {
+    "use_ema": true,
+    "seed": 0,
+    "nfe": [
+      1,
+      2
+    ],
+    "delta": "fid_beta_0.1 - fid_beta_0",
+    "paired_output": "results/reconnect-20261229/paired.csv"
+  },
+  "jobs": [
+    {
+      "id": "L-SB-0",
+      "priority": 1,
+      "host": "181",
+      "backbone": "ZhuYu SiT-L/2",
+      "release_epochs": 140,
+      "source_sha256": "3707da0abd6e747d450c4931f010e1cf58d3a38c7f15e2034c2451d8915ad828",
+      "control_arm": "l_imf_xt_w0_p50",
+      "paired_arm": "l_imf_xt_w1_p50",
+      "target_posttrain_steps": 120000,
+      "eval_steps": [
+        24000,
+        51000,
+        96000,
+        120000
+      ],
+      "nfe2_h": 0.297585,
+      "samples_per_nfe": 50176,
+      "cfg": {
+        "omega": 0.2,
+        "kappa": 0.92,
+        "t_min": 0.0,
+        "t_max": 0.8
+      },
+      "reference_fid2_column": "fid2"
+    },
+    {
+      "id": "B-SB-0",
+      "priority": 2,
+      "host": "181",
+      "backbone": "ZhuYu SiT-B/2",
+      "release_epochs": 240,
+      "source_sha256": "11b0004b66f0b52b71a2631eb9a6e3d79bcde5a9fc6ed7b56b4f9dc4df63f302",
+      "control_arm": "b_imf_xt_w0_p50",
+      "paired_arm": "b_imf_xt_w1_p50",
+      "target_posttrain_steps": 200160,
+      "eval_steps": [
+        24000,
+        72000,
+        144000,
+        200160
+      ],
+      "nfe2_h": 0.36,
+      "samples_per_nfe": 50000,
+      "cfg": {
+        "omega": 1.0,
+        "kappa": 0.5,
+        "t_min": 0.0,
+        "t_max": 1.0
+      },
+      "resume_candidate": "imagenet-b2-beta-four-20261223/b_imf_xt_w0_p50",
+      "resume_candidate_step": 24000,
+      "existing_measured_steps": [
+        6000,
+        12000,
+        18000,
+        24000
+      ],
+      "reference_fid2_column": "fixed_h036_fid2"
+    }
+  ]
+}
