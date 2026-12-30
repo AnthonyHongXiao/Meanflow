@@ -3,10 +3,10 @@
   "accepted_commit": "e371d76eb725400de484c16f32ff1e26ce3adebf",
   "received_utc": "2026-12-29T06:12:13Z",
   "paper_version": "5a4f742",
-  "updated_utc": "2026-12-30T03:13:37Z",
+  "updated_utc": "2026-12-30T03:40:28Z",
   "status": "running",
   "host": "181",
-  "priority": "Six concurrent 40-epoch continuations on 181, plus the separate 112 blue diagnostic",
+  "priority": "Six concurrent 40-epoch continuations on 181. The separate 112 blue diagnostic is complete.",
   "jobs": {
     "B2-NFE2-PRE01": {
       "status": "completed",
@@ -136,14 +136,12 @@
       "interpretation": "The exploratory minimum did not generalize to either new generation seed. Only one training seed was tested. The B40 endpoint is unchanged."
     },
     "L-iMF-shared-boundary": {
-      "status": "running",
+      "status": "completed",
       "host": "112",
       "gpus": [
         6,
         7
       ],
-      "driver_pid": 1750355,
-      "pid": 2439319,
       "arm": "l_imf_xt_w1_p50",
       "scope": "ZhuYu MF initialization, shared boundary. Diagnostic only. No native iMF table entries.",
       "previous_181": {
@@ -170,19 +168,15 @@
       "eval_interval": 3000,
       "samples": 50176,
       "metrics": {
-        "loss": 1.0001047849655151,
-        "bellman_loss": 0.0010996225755661726,
-        "jvp_norm": 4.4270524978637695,
-        "grad_norm": 0.9466220140457153,
-        "sec_per_update": 1.7492788225412368,
-        "step": 119900
+        "loss": 1.0000842809677124,
+        "bellman_loss": 0.0008922239067032933,
+        "jvp_norm": 3.949110507965088,
+        "grad_norm": 1.0914952754974365,
+        "sec_per_update": 1.7502504901960492,
+        "step": 120000
       },
-      "eta": "Dual-GPU observed speed with ~765 s per remaining evaluation.",
       "note": "One blue run on GPUs 6 and 7. Planned stop after update 86669, then full model, EMA, Adam and rank 0 RNG restored. New rank 1 has its own seed. Global batch and index order unchanged, individual random draws may differ. Both RNG states verified in the first dual checkpoint.",
-      "as_of_utc": "2026-12-30T03:13:37Z",
-      "next_eval": 120000,
-      "eta_next_eval_start_utc": "2026-12-30T03:16:32Z",
-      "eta_training_hours_remaining": 0.05,
+      "as_of_utc": "2026-12-30T03:30:53Z",
       "single_gpu_112": {
         "gpus": [
           7
@@ -197,21 +191,39 @@
         "sec_per_update": 3.4286590075857166
       },
       "world_size": 2,
-      "worker_pids": {
-        "6": 2439342,
-        "7": 2439343
-      },
       "started_dual_utc": "2026-12-29T08:22:15Z",
-      "step": 119900,
-      "latest_scored": 117000,
+      "step": 120000,
+      "latest_scored": 120000,
       "fid": [
-        3.8878139706474144,
-        3.2476040326272937
+        3.877620487350157,
+        3.2301033855065953
       ],
       "h": 0.297585,
-      "evaluation": "L-shared-boundary/step-0117000.json",
-      "eta_finish_utc": "2026-12-30T03:29:17Z",
-      "parameterization": "velocity"
+      "evaluation": "L-shared-boundary/step-0120000.json",
+      "parameterization": "velocity",
+      "last_saved": 120000,
+      "checkpoint_sha256": "69fccb5f8d3303a62d6d9f9032e18243b741bf6d5a72127467dfe589d0051df4",
+      "curve": "L-shared-boundary/L2-120k.png",
+      "series": "L-shared-boundary/L2-120k.csv",
+      "release": {
+        "verified_utc": "2026-12-30T03:30:53Z",
+        "gpus": [
+          6,
+          7
+        ],
+        "controller": "complete",
+        "queued": 0,
+        "compute_pids": [],
+        "gpu_util_pct": [
+          0,
+          0
+        ],
+        "memory_used_mib": [
+          14,
+          14
+        ],
+        "note": "Released after scoring. No further GPU use on 112."
+      }
     },
     "native-iMF": {
       "status": "running",
@@ -223,8 +235,8 @@
       "source": "iMF-B-2-full.zip",
       "source_sha256": "c7c3f966385f6f9b6b2ffff767459d25cbc4188129e8a606e2d0a145ffff1e68",
       "resume_step": 800640,
-      "step": 807270,
-      "added": 6630,
+      "step": 807447,
+      "added": 6807,
       "target": 850680,
       "last_saved": 806508,
       "effective_batch": 1024,
@@ -233,22 +245,22 @@
       "lr": 3e-06,
       "p_equal": 0.5,
       "beta": 0.1,
-      "as_of_utc": "2026-12-30T03:13:09Z",
+      "as_of_utc": "2026-12-30T03:40:28Z",
       "metrics": {
-        "loss": 2.000082492828369,
-        "loss_native": 1.9999948740005493,
-        "loss_xt": 0.0008755946764722466,
-        "std": 1.0074565410614014,
-        "grad": 0.5333523750305176,
-        "delta": 2.224216586910188e-06
+        "loss": 2.000053882598877,
+        "loss_native": 1.9999949932098389,
+        "loss_xt": 0.0005864982376806438,
+        "std": 1.0048854351043701,
+        "grad": 0.32468369603157043,
+        "delta": 2.0265579223632812e-06
       },
-      "recent_sec_per_update": 9.1434,
-      "eta_if_current_rate_utc": "2027-01-03T17:28:29Z",
+      "recent_sec_per_update": 9.16403,
+      "eta_if_current_rate_utc": "2027-01-03T17:43:36Z",
       "note": "Resumed from full step 801962 after the epoch 1 EMA evaluation. The fixed local two-step grid uses h=0.5 and the one-step guidance on both sides. The one-step starting reference is published. No epoch 40 score yet.",
       "updates_planned": 50040,
       "epochs_added_target": 40,
-      "progress_percent": 13.2494,
-      "eta_basis": "Elapsed time across recent logged updates, before future evaluation or data stalls.",
+      "progress_percent": 13.6031,
+      "eta_basis": "Recent 96 logged intervals, excluding future evaluation pauses. IMM includes concurrent scoring. Snap P0 uses pre-evaluation rates until the new segment stabilizes.",
       "cfg_beta": 1,
       "ema_decay": 0.9999,
       "seed": 42,
@@ -280,26 +292,26 @@
       }
     },
     "Snap-XL-p0": {
-      "status": "evaluating",
+      "status": "running",
       "gpus": [
         4
       ],
-      "latest_scored": 36000,
+      "latest_scored": 48000,
       "fid": [
-        4.128790513448905,
-        2.4146487781665655
+        5.327580797709459,
+        2.4513884247274405
       ],
-      "h": 0.423232,
-      "step": 48000,
+      "h": 0.593122,
+      "step": 48010,
       "target": 200160,
       "last_saved": 48000,
-      "next_eval": 48000,
-      "as_of_utc": "2026-12-30T03:08:34Z",
-      "sec_per_update": 6.332674485794269,
-      "loss": 0.9882480502128601,
-      "grad_norm": 1.092049241065979,
-      "bellman_loss": 0.0017785431118682027,
-      "eta_basis": "Median of recent training seconds per update, excluding FID time.",
+      "next_eval": 96000,
+      "as_of_utc": "2026-12-30T03:40:28Z",
+      "sec_per_update": 6.317709099346151,
+      "loss": 0.9891694784164429,
+      "grad_norm": 0.9709194898605347,
+      "bellman_loss": 0.0012341629480943084,
+      "eta_basis": "Recent 96 logged intervals, excluding future evaluation pauses. IMM includes concurrent scoring. Snap P0 uses pre-evaluation rates until the new segment stabilizes.",
       "trajectory": [
         {
           "step": 6000,
@@ -365,36 +377,24 @@
         6
       ],
       "single_gpu_from_checkpoint": 38841,
-      "note": "Continued existing +40 single-GPU trajectory and restored RNG, Adam and EMA. Clip 1 retained. Fewer evaluations.",
+      "note": "48K formal evaluations complete. The controller resumed training toward 96K on GPU 4.",
       "host": "181",
-      "added": 48000,
+      "added": 48010,
       "updates_planned": 200160,
       "epochs_added_target": 40,
       "lr": 3e-06,
       "beta": 0.1,
-      "recent_sec_per_update": 6.3378,
-      "progress_percent": 23.9808,
-      "eta_if_current_rate_utc": "2027-01-10T07:05:53Z",
+      "recent_sec_per_update": 6.33372,
+      "progress_percent": 23.9858,
+      "eta_if_current_rate_utc": "2027-01-10T07:21:43Z",
       "p_equal": 0.0,
       "remaining_eval_targets": [
-        48000,
         96000,
         150000,
         200160
       ],
-      "evaluation_in_progress": {
-        "gpu": 4,
-        "pid": 1552550,
-        "step": 48000,
-        "grid": [
-          1,
-          0
-        ],
-        "logged": 25600,
-        "samples_target": 50000,
-        "formal_completed": [],
-        "as_of_utc": "2026-12-30T03:13:19Z"
-      }
+      "eta_next_eval_start_utc": "2027-01-02T16:06:23Z",
+      "evaluation": "Snap-XL-p0/fid-0048000.json"
     },
     "Snap-XL-p50": {
       "status": "running",
@@ -407,16 +407,16 @@
         2.359372249736168
       ],
       "h": 0.5,
-      "step": 58230,
+      "step": 58550,
       "target": 200160,
       "last_saved": 55044,
       "next_eval": 96000,
-      "as_of_utc": "2026-12-30T03:12:42Z",
-      "sec_per_update": 5.0730663304915655,
-      "loss": 0.9818438291549683,
-      "grad_norm": 0.7950324416160583,
-      "bellman_loss": 0.0004846717929467559,
-      "eta_basis": "Median of recent training seconds per update, excluding FID time.",
+      "as_of_utc": "2026-12-30T03:40:28Z",
+      "sec_per_update": 5.075205394090153,
+      "loss": 0.9816891551017761,
+      "grad_norm": 1.1388905048370361,
+      "bellman_loss": 0.0010569884907454252,
+      "eta_basis": "Recent 96 logged intervals, excluding future evaluation pauses. IMM includes concurrent scoring. Snap P0 uses pre-evaluation rates until the new segment stabilizes.",
       "trajectory": [
         {
           "step": 6000,
@@ -502,21 +502,21 @@
       "single_gpu_from_checkpoint": 47197,
       "note": "Continued existing +40 single-GPU trajectory and restored RNG, Adam and EMA. Clip 1 retained. Fewer evaluations.",
       "host": "181",
-      "added": 58230,
+      "added": 58550,
       "updates_planned": 200160,
       "epochs_added_target": 40,
       "lr": 3e-06,
       "beta": 0.1,
-      "recent_sec_per_update": 5.075,
-      "progress_percent": 29.0917,
-      "eta_if_current_rate_utc": "2027-01-07T11:18:13Z",
+      "recent_sec_per_update": 5.07847,
+      "progress_percent": 29.2516,
+      "eta_if_current_rate_utc": "2027-01-07T11:26:31Z",
       "p_equal": 0.5,
       "remaining_eval_targets": [
         96000,
         150000,
         200160
       ],
-      "eta_next_eval_start_utc": "2027-01-01T08:27:59Z",
+      "eta_next_eval_start_utc": "2027-01-01T08:30:17Z",
       "evaluation": "Snap-XL-p50/fid-0048000.json"
     },
     "B40": {
@@ -619,8 +619,8 @@
       "gpus": [
         5
       ],
-      "step": 459,
-      "added": 459,
+      "step": 468,
+      "added": 468,
       "target": 12480,
       "updates_planned": 12480,
       "epochs_added_target": 40,
@@ -630,11 +630,11 @@
       "accumulation": 128,
       "lr": 3e-06,
       "beta": 0.1,
-      "as_of_utc": "2026-12-30T03:12:59Z",
-      "recent_sec_per_update": 131.6868,
-      "progress_percent": 3.6779,
-      "eta_if_current_rate_utc": "2027-01-17T10:56:42Z",
-      "eta_basis": "Elapsed time across recent logged updates, before future evaluation or data stalls.",
+      "as_of_utc": "2026-12-30T03:40:28Z",
+      "recent_sec_per_update": 130.12993,
+      "progress_percent": 3.75,
+      "eta_if_current_rate_utc": "2027-01-17T05:52:29Z",
+      "eta_basis": "Recent 96 logged intervals, excluding future evaluation pauses. IMM includes concurrent scoring. Snap P0 uses pre-evaluation rates until the new segment stabilizes.",
       "source": "imagenet256_s_a1.pkl",
       "source_sha256": "7b4e8291e7cdd469d1e49914696c84e66e07d38f18dd7ffd3e424d8b5f742e7b",
       "seed": 0,
@@ -646,13 +646,13 @@
       ],
       "loss": "Native IMM MMD + 0.1 state Bellman",
       "metrics": {
-        "loss": 0.006974319700384512,
-        "mmd": 0.006942347157746553,
-        "bellman": 0.0003197254263795912,
-        "active": 0.900390625,
-        "grad": 0.0006288436707109213,
-        "delta": 2.682209014892578e-06,
-        "std": 0.49932608008384705
+        "loss": 0.007229110202752053,
+        "mmd": 0.007201565895229578,
+        "bellman": 0.0002754430752247572,
+        "active": 0.8935546875,
+        "grad": 0.0005283306236378849,
+        "delta": 3.0994415283203125e-06,
+        "std": 0.49856460094451904
       },
       "evaluation_preflight": {
         "cpu_only": true,
@@ -676,9 +676,9 @@
       "evaluation_in_progress": {
         "gpu": 5,
         "pid": 1552674,
-        "latents_logged": 16032,
-        "decoded_files": 0,
-        "as_of_utc": "2026-12-30T03:13:19Z",
+        "latents_logged": 50000,
+        "decoded_files": 48110,
+        "as_of_utc": "2026-12-30T03:40:25Z",
         "epoch": 1,
         "step": 312,
         "ema_sha256": "a6156487bbf95b5e3583146d9e0cd0d34628083c009178bca33ed95a29012d5b",
@@ -697,8 +697,8 @@
       "gpus": [
         0
       ],
-      "step": 1001780,
-      "added": 980,
+      "step": 1001806,
+      "added": 1006,
       "target": 1050840,
       "updates_planned": 50040,
       "epochs_added_target": 40,
@@ -708,11 +708,11 @@
       "accumulation": 128,
       "lr": 3e-06,
       "beta": 0.1,
-      "as_of_utc": "2026-12-30T03:12:32Z",
-      "recent_sec_per_update": 64.2936,
-      "progress_percent": 1.9584,
-      "eta_if_current_rate_utc": "2027-02-04T15:23:58Z",
-      "eta_basis": "Elapsed time across recent logged updates, before future evaluation or data stalls.",
+      "as_of_utc": "2026-12-30T03:40:28Z",
+      "recent_sec_per_update": 64.31177,
+      "progress_percent": 2.0104,
+      "eta_if_current_rate_utc": "2027-02-04T15:38:11Z",
+      "eta_basis": "Recent 96 logged intervals, excluding future evaluation pauses. IMM includes concurrent scoring. Snap P0 uses pre-evaluation rates until the new segment stabilizes.",
       "model": "iMF-XL/2",
       "source": "iMF-XL-2-full.zip",
       "cfg_beta": 2,
@@ -728,25 +728,72 @@
         40
       ],
       "metrics": {
-        "loss": 2.000054359436035,
+        "loss": 2.0000739097595215,
         "loss_native": 1.9999945163726807,
-        "loss_xt": 0.0005957827670499682,
-        "std": 0.9976576566696167,
-        "grad": 0.2966068387031555,
-        "delta": 2.0563602447509766e-06
+        "loss_xt": 0.0007917664479464293,
+        "std": 0.9848062992095947,
+        "grad": 0.2683497369289398,
+        "delta": 2.115964889526367e-06
       },
       "source_sha256": "595e50394581cc8ebaaf3b1e81b1836d978a4edaea644a531817ab003e01ccb5",
-      "figure1": "Native XL/2 only. Pair class and initial Gaussian noise at 1 and 2 NFE. Pending measured scores."
+      "figure1": "Native XL/2 only. Pair class and initial Gaussian noise at 1 and 2 NFE. Pending measured scores.",
+      "evaluation_in_progress": {
+        "phase": "evaluating",
+        "gpu": 2,
+        "time": 1798601871.3681192,
+        "controller": 1557721,
+        "epoch": 0,
+        "nfe": 1,
+        "child": 1557727,
+        "pending": [
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            2
+          ]
+        ],
+        "observed_utc": "2026-12-30T03:40:25Z",
+        "manifest": {
+          "model": "iMF-XL/2",
+          "ema_sha256": "d4dde967d5d5dc31ac90cc9e2b9d474b16054c4c163bd12db834c82eef21f8d2",
+          "step": 1000800,
+          "epoch": 0,
+          "seed": 99,
+          "batch": 80,
+          "nfe": 1,
+          "omega": 8,
+          "interval": [
+            0.42,
+            0.62
+          ],
+          "grid": [
+            1,
+            0
+          ],
+          "samples": 50000,
+          "reference": "imagenet_256_fid_stats.npz",
+          "evaluator": "official JAX Inception, 2048 pooled features"
+        },
+        "samples_scored": 8320,
+        "wait_for_epoch1_step": 1002051
+      }
     },
     "CTM-64": {
       "status": "running",
-      "note": "ImageNet-64 only. EDM teacher frozen, student initialized from released EMA. Optimizers and projected D reset. Counts alternate student and discriminator batches. Timing uses the latest two alternating batches.",
+      "note": "ImageNet-64 only. EDM teacher frozen, student initialized from released EMA. Optimizers and projected D reset. Counts alternate student and discriminator batches. Timing averages both update types. Timing averages both update types.",
       "host": "181",
       "gpus": [
         6
       ],
-      "step": 352,
-      "added": 352,
+      "step": 362,
+      "added": 362,
       "target": 25000,
       "updates_planned": 25000,
       "epochs_added_target": 40,
@@ -756,45 +803,45 @@
       "accumulation": 256,
       "lr": 3e-06,
       "beta": 0.1,
-      "as_of_utc": "2026-12-30T03:09:24Z",
-      "recent_sec_per_update": 211.2269,
-      "progress_percent": 1.408,
-      "eta_if_current_rate_utc": "2027-02-28T09:25:16Z",
-      "eta_basis": "Mean of the latest alternating pair. The random solver length affects this estimate.",
+      "as_of_utc": "2026-12-30T03:40:28Z",
+      "recent_sec_per_update": 172.88288,
+      "progress_percent": 1.448,
+      "eta_if_current_rate_utc": "2027-02-17T10:51:56Z",
+      "eta_basis": "Recent 96 logged intervals, excluding future evaluation pauses. IMM includes concurrent scoring. Snap P0 uses pre-evaluation rates until the new segment stabilizes.",
       "model": "class-conditional ADM U-Net",
       "source_sha256": "bc59b13b9dfe3ac525fb9f9cb0c69c70580c03fe0158b8786d4a573f7c2a0ba7",
       "teacher_sha256": "03c807efb076293389708365bc66e96689b75e1b6169e7fb5d4fb6a7100555ba",
       "seed": 42,
       "discriminator_lr": 0.002,
-      "student_updates": 176,
+      "student_updates": 181,
       "loss": "CTM consistency + DSM + projected GAN + 0.1 state Bellman on student only",
       "latest": {
         "student": {
-          "step": 351,
-          "loss": 0.2932799458503723,
-          "ctm": 0.16954074800014496,
-          "dsm": 0.10681626945734024,
-          "gan": 0.016771534457802773,
-          "bellman": 0.001513493712991476,
+          "step": 361,
+          "loss": 0.24731098115444183,
+          "ctm": 0.13731969892978668,
+          "dsm": 0.10056336224079132,
+          "gan": 0.009303889237344265,
+          "bellman": 0.0012397050159052014,
           "active": 1,
-          "grad": 0.07966625690460205,
-          "delta": 1.6391277313232422e-06,
-          "seconds": 379.25128531455994
+          "grad": 0.05325445532798767,
+          "delta": 1.8030405044555664e-06,
+          "seconds": 330.9553072452545
         },
         "discriminator": {
-          "step": 352,
-          "loss": 2.00696063041687,
+          "step": 362,
+          "loss": 1.9779331684112549,
           "ctm": 0,
           "dsm": 0,
-          "gan": 2.00696063041687,
+          "gan": 1.9779331684112549,
           "bellman": 0,
           "active": 0,
-          "grad": 0.8352588415145874,
-          "delta": 0.0028889079112559557,
-          "seconds": 43.202534914016724
+          "grad": 0.20485353469848633,
+          "delta": 0.0015716329216957092,
+          "seconds": 41.821105003356934
         }
       },
-      "discriminator_updates": 176,
+      "discriminator_updates": 181,
       "recovery": {
         "interrupted_after": 17,
         "restored_step": 2,
@@ -813,7 +860,7 @@
       }
     }
   },
-  "next": "Track all six arms and the separate 112 trajectory. Sync lightweight data hourly. Keep B40 and all cancelled tasks off. Native iMF-XL is the Figure 1 candidate, pending evaluation.",
+  "next": "Track the six arms on 181. Keep B40, the two new control requests and cancelled tasks off. No GPU jobs on 112. Native iMF-XL is the Figure 1 candidate, pending evaluation.",
   "setup": "six-arms.md",
   "native_imf_eval_preflight": {
     "stage": "CPU preflight passed for both official EMA checkpoints and sampling grids. A synthetic latent passed through ft-MSE, official resize and 2048-dimensional JAX Inception. The local B/2 two-step protocol also passed preflight for both EMA checkpoints.",
@@ -884,5 +931,6 @@
       "status": "Verified against source.",
       "boundary_test": "CPU read test passed at batches 56 and 57. The overlap of 512 images matched by ID, label and pixels up to horizontal flip. The live CTM process has the verified LMDB open and has completed batch 57."
     }
-  }
+  },
+  "reconnect_20261229": "../reconnect-20261229/status.json"
 }

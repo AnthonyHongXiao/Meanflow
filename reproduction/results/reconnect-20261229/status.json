@@ -1,0 +1,43 @@
+{
+  "task": "RECONNECT-20261229",
+  "accepted_commit": "68639055460d95b890343f21786ea2dc16aee618",
+  "received_utc": "2026-12-30T03:14:51Z",
+  "scope": "Storage cleanup and checkpoint protection only. Both additional control runs excluded by user.",
+  "hosts": {
+    "112": {
+      "verified_utc": "2026-12-30T03:34:52Z",
+      "status": "verified",
+      "png_cache_files": 7603648,
+      "duplicate_transfers": 5,
+      "training": "120K and 117K verified. GPUs 6 and 7 released, no more tasks."
+    },
+    "181": {
+      "verified_utc": "2026-12-30T03:35:18Z",
+      "status": "verified",
+      "png_cache_files": 7381824,
+      "closed_intermediate_checkpoints": 72,
+      "recovery": "Two existing native iMF checkpoints per arm restored on CPU. Initial PyTorch recovery snapshots verified. Second distinct checkpoint pending next save per arm."
+    }
+  },
+  "release_ema_sha256": {
+    "cifar10_mf_beta_6248": "4faa3ec40b666cae85ba0a867158e22efed1a5038d934d0c996ad767749aa15e",
+    "zhuyu_b_mf_beta_200160": "467285259db2a005816c785902c4cb94a4e94f3ceb95a4f0df10d3127e926bda"
+  },
+  "jobs": {
+    "L-SB-0": {
+      "status": "not_requested",
+      "submitted": false
+    },
+    "B-SB-0": {
+      "status": "not_requested",
+      "submitted": false,
+      "saved_step": 24000,
+      "checkpoint_sha256": "830b3ad7ebab5a9be011ad01754785014687f5a2a322284fdd168b065592f982"
+    }
+  },
+  "cleanup": {
+    "removed_allocated_bytes": 1477246251008,
+    "detail": "storage.md",
+    "notes": "Only allowlisted confirmed batches. Uncertain references and linked files remain protected."
+  }
+}
