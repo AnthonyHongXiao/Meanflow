@@ -3,7 +3,7 @@
   "accepted_commit": "e371d76eb725400de484c16f32ff1e26ce3adebf",
   "received_utc": "2026-12-29T06:12:13Z",
   "paper_version": "5a4f742",
-  "updated_utc": "2026-12-30T06:06:52Z",
+  "updated_utc": "2026-12-30T06:12:22Z",
   "status": "running",
   "host": "181",
   "priority": "Both native iMF models restarted from official full checkpoints for 10 post-training epochs at batch 256. The former batch 1024 runs are stopped and retained for comparison only. No switch back. Evaluate the two models separately for an optional extension to 20 epochs. Both Snap arms continue for 40 epochs. ImageNet IMM and CTM each stop after a cumulative 6,000 optimizer steps.",
@@ -235,8 +235,8 @@
       "source": "iMF-B-2-full.zip",
       "source_sha256": "c7c3f966385f6f9b6b2ffff767459d25cbc4188129e8a606e2d0a145ffff1e68",
       "resume_step": 800640,
-      "step": 802110,
-      "added": 1470,
+      "step": 802250,
+      "added": 1610,
       "target": 850680,
       "last_saved": 800640,
       "effective_batch": 256,
@@ -245,21 +245,21 @@
       "lr": 3e-06,
       "p_equal": 0.5,
       "beta": 0.1,
-      "as_of_utc": "2026-12-30T06:06:51Z",
+      "as_of_utc": "2026-12-30T06:12:19Z",
       "metrics": {
-        "loss": 2.0000765323638916,
-        "loss_native": 1.9999948740005493,
-        "loss_xt": 0.0008173380047082901,
-        "std": 0.998999834060669,
-        "grad": 0.7091487646102905,
+        "loss": 2.0000252723693848,
+        "loss_native": 1.9999947547912598,
+        "loss_xt": 0.00030709730344824493,
+        "std": 1.0061951875686646,
+        "grad": 0.4623940885066986,
         "delta": 2.205371856689453e-06
       },
-      "recent_sec_per_update": 2.34778,
-      "eta_if_current_rate_utc": "2026-12-31T13:47:23Z",
+      "recent_sec_per_update": 2.34372,
+      "eta_if_current_rate_utc": "2026-12-31T13:44:06Z",
       "note": "Independent post-training run from the official full state with both heads, Adam and EMA. No batch-1024 updates or post-training FIDs carried over.",
       "updates_planned": 50040,
       "epochs_added_target": 10,
-      "progress_percent": 2.938,
+      "progress_percent": 3.217,
       "eta_basis": "Recent wall time per step measured in the current run. Excludes future evaluation and queue time.",
       "cfg_beta": 1,
       "ema_decay": 0.9999,
@@ -304,7 +304,7 @@
       "world_size": 1,
       "per_device_batch": 256,
       "global_microbatches": 8,
-      "eta_next_eval_start_utc": "2026-12-30T08:25:08Z",
+      "eta_next_eval_start_utc": "2026-12-30T08:24:54Z",
       "evaluation_in_progress": {
         "phase": "waiting_for_ema",
         "step": 805644,
@@ -338,15 +338,15 @@
         2.4513884247274405
       ],
       "h": 0.593122,
-      "step": 49390,
+      "step": 49440,
       "target": 200160,
       "last_saved": 48000,
       "next_eval": 96000,
-      "as_of_utc": "2026-12-30T06:06:37Z",
-      "sec_per_update": 6.354670214909129,
-      "loss": 0.99090576171875,
-      "grad_norm": 1.1501529216766357,
-      "bellman_loss": 0.0019049200927838683,
+      "as_of_utc": "2026-12-30T06:11:55Z",
+      "sec_per_update": 6.3555306639056655,
+      "loss": 0.9916574954986572,
+      "grad_norm": 1.117557406425476,
+      "bellman_loss": 0.0029377522878348827,
       "eta_basis": "Recent wall time per step measured in the current run. Excludes future evaluation and queue time.",
       "trajectory": [
         {
@@ -424,21 +424,21 @@
       "single_gpu_from_checkpoint": 38841,
       "note": "48K formal evaluations complete. The controller resumed training toward 96K on GPU 4.",
       "host": "181",
-      "added": 49390,
+      "added": 49440,
       "updates_planned": 200160,
       "epochs_added_target": 40,
       "lr": 3e-06,
       "beta": 0.1,
-      "recent_sec_per_update": 6.36067,
-      "progress_percent": 24.675,
-      "eta_if_current_rate_utc": "2027-01-10T08:29:55Z",
+      "recent_sec_per_update": 6.3608,
+      "progress_percent": 24.7,
+      "eta_if_current_rate_utc": "2027-01-10T08:30:14Z",
       "p_equal": 0.0,
       "remaining_eval_targets": [
         96000,
         150000,
         200160
       ],
-      "eta_next_eval_start_utc": "2027-01-02T16:27:48Z",
+      "eta_next_eval_start_utc": "2027-01-02T16:27:53Z",
       "evaluation": "Snap-XL-p0/fid-0048000.json",
       "replay_42k": {
         "status": "paused",
@@ -462,15 +462,15 @@
         2.359372249736168
       ],
       "h": 0.5,
-      "step": 60290,
+      "step": 60350,
       "target": 200160,
       "last_saved": 60048,
       "next_eval": 96000,
-      "as_of_utc": "2026-12-30T06:06:30Z",
-      "sec_per_update": 5.050973892002366,
-      "loss": 0.9813540577888489,
-      "grad_norm": 0.7635458111763,
-      "bellman_loss": 0.000856758386362344,
+      "as_of_utc": "2026-12-30T06:11:33Z",
+      "sec_per_update": 5.039083146792836,
+      "loss": 0.9821832776069641,
+      "grad_norm": 1.075701355934143,
+      "bellman_loss": 0.0007262382423505187,
       "eta_basis": "Recent wall time per step measured in the current run. Excludes future evaluation and queue time.",
       "trajectory": [
         {
@@ -557,21 +557,21 @@
       "single_gpu_from_checkpoint": 47197,
       "note": "Continued existing +40 single-GPU trajectory and restored RNG, Adam and EMA. Clip 1 retained. Fewer evaluations.",
       "host": "181",
-      "added": 60290,
+      "added": 60350,
       "updates_planned": 200160,
       "epochs_added_target": 40,
       "lr": 3e-06,
       "beta": 0.1,
-      "recent_sec_per_update": 5.05997,
-      "progress_percent": 30.121,
-      "eta_if_current_rate_utc": "2027-01-07T10:42:08Z",
+      "recent_sec_per_update": 5.05898,
+      "progress_percent": 30.151,
+      "eta_if_current_rate_utc": "2027-01-07T10:39:49Z",
       "p_equal": 0.5,
       "remaining_eval_targets": [
         96000,
         150000,
         200160
       ],
-      "eta_next_eval_start_utc": "2027-01-01T08:18:02Z",
+      "eta_next_eval_start_utc": "2027-01-01T08:17:26Z",
       "evaluation": "Snap-XL-p50/fid-0048000.json"
     },
     "B40": {
@@ -732,8 +732,8 @@
       "gpus": [
         5
       ],
-      "step": 538,
-      "added": 538,
+      "step": 540,
+      "added": 540,
       "target": 6000,
       "updates_planned": 6000,
       "last_saved": 523,
@@ -742,23 +742,23 @@
       "accumulation": 128,
       "lr": 3e-06,
       "beta": 0.1,
-      "as_of_utc": "2026-12-30T06:06:32Z",
-      "recent_sec_per_update": 124.43606,
-      "progress_percent": 8.967,
-      "eta_if_current_rate_utc": "2027-01-07T02:54:21Z",
+      "as_of_utc": "2026-12-30T06:10:41Z",
+      "recent_sec_per_update": 124.44798,
+      "progress_percent": 9.0,
+      "eta_if_current_rate_utc": "2027-01-07T02:55:27Z",
       "eta_basis": "Mean of the last 30 recorded step durations. Excludes future evaluation and queue time.",
       "source": "imagenet256_s_a1.pkl",
       "source_sha256": "7b4e8291e7cdd469d1e49914696c84e66e07d38f18dd7ffd3e424d8b5f742e7b",
       "seed": 0,
       "loss": "Native IMM MMD + 0.1 state Bellman",
       "metrics": {
-        "loss": 0.0068736853601876645,
-        "mmd": 0.006843231152743101,
-        "bellman": 0.0003045420744456351,
-        "active": 0.9072265625,
-        "grad": 0.000577982806134969,
-        "delta": 2.9280781745910645e-06,
-        "std": 0.49852249026298523
+        "loss": 0.007620459256577306,
+        "mmd": 0.007591321133077145,
+        "bellman": 0.00029138123500160873,
+        "active": 0.8955078125,
+        "grad": 0.0006018464919179678,
+        "delta": 2.6747584342956543e-06,
+        "std": 0.4999535083770752
       },
       "evaluation_preflight": {
         "cpu_only": true,
@@ -800,7 +800,7 @@
       "steps_per_epoch": 312,
       "continued_from_step": 523,
       "next_eval": 1500,
-      "eta_next_eval_start_utc": "2026-12-31T15:21:39Z"
+      "eta_next_eval_start_utc": "2026-12-31T15:21:51Z"
     },
     "IN-CTM": {
       "status": "unavailable",
@@ -814,8 +814,8 @@
         0,
         2
       ],
-      "step": 1001207,
-      "added": 407,
+      "step": 1001247,
+      "added": 447,
       "target": 1050840,
       "updates_planned": 50040,
       "epochs_added_target": 10,
@@ -825,10 +825,10 @@
       "accumulation": 16,
       "lr": 3e-06,
       "beta": 0.1,
-      "as_of_utc": "2026-12-30T06:06:45Z",
-      "recent_sec_per_update": 8.28448,
-      "progress_percent": 0.813,
-      "eta_if_current_rate_utc": "2027-01-04T00:19:49Z",
+      "as_of_utc": "2026-12-30T06:12:16Z",
+      "recent_sec_per_update": 8.28015,
+      "progress_percent": 0.893,
+      "eta_if_current_rate_utc": "2027-01-04T00:16:14Z",
       "eta_basis": "Recent wall time per step measured in the current run. Excludes future evaluation and queue time.",
       "model": "iMF-XL/2",
       "source": "iMF-XL-2-full.zip",
@@ -844,12 +844,12 @@
         10
       ],
       "metrics": {
-        "loss": 2.000016689300537,
-        "loss_native": 1.9999940395355225,
-        "loss_xt": 0.00022631377214565873,
-        "std": 0.9800134897232056,
-        "grad": 0.49514585733413696,
-        "delta": 2.205371856689453e-06,
+        "loss": 2.0000686645507812,
+        "loss_native": 1.9999945163726807,
+        "loss_xt": 0.000742119736969471,
+        "std": 1.006401777267456,
+        "grad": 0.6257150173187256,
+        "delta": 1.8775463104248047e-06,
         "replica_probe_equal": true
       },
       "source_sha256": "595e50394581cc8ebaaf3b1e81b1836d978a4edaea644a531817ab003e01ccb5",
@@ -904,7 +904,7 @@
           "probe": "Matching step, gradient norms within tolerance and identical sampled output-head parameters on the two replicas."
         }
       },
-      "eta_next_eval_start_utc": "2026-12-30T16:41:29Z",
+      "eta_next_eval_start_utc": "2026-12-30T16:41:09Z",
       "steps_per_epoch": 5004,
       "extension_target_if_qualified": 1100880
     },
@@ -915,8 +915,8 @@
       "gpus": [
         6
       ],
-      "step": 412,
-      "added": 412,
+      "step": 414,
+      "added": 414,
       "target": 6000,
       "updates_planned": 6000,
       "last_saved": 401,
@@ -925,45 +925,45 @@
       "accumulation": 256,
       "lr": 3e-06,
       "beta": 0.1,
-      "as_of_utc": "2026-12-30T06:03:29Z",
-      "recent_sec_per_update": 172.37451,
-      "progress_percent": 6.867,
-      "eta_if_current_rate_utc": "2027-01-10T09:37:17Z",
+      "as_of_utc": "2026-12-30T06:10:07Z",
+      "recent_sec_per_update": 172.89872,
+      "progress_percent": 6.9,
+      "eta_if_current_rate_utc": "2027-01-10T10:26:59Z",
       "eta_basis": "Mean of 96 recorded step durations, alternating student and discriminator. Excludes future evaluation and queue time.",
       "model": "class-conditional ADM U-Net",
       "source_sha256": "bc59b13b9dfe3ac525fb9f9cb0c69c70580c03fe0158b8786d4a573f7c2a0ba7",
       "teacher_sha256": "03c807efb076293389708365bc66e96689b75e1b6169e7fb5d4fb6a7100555ba",
       "seed": 42,
       "discriminator_lr": 0.002,
-      "student_updates": 206,
+      "student_updates": 207,
       "loss": "CTM consistency + DSM + projected GAN + 0.1 state Bellman on student only",
       "latest": {
         "student": {
-          "step": 411,
-          "loss": 0.1283569633960724,
-          "ctm": 0.05687945336103439,
-          "dsm": 0.05816305801272392,
-          "gan": 0.01324877142906189,
-          "bellman": 0.0006568349781446159,
+          "step": 413,
+          "loss": 0.256690114736557,
+          "ctm": 0.15234766900539398,
+          "dsm": 0.1006796583533287,
+          "gan": 0.0035289342049509287,
+          "bellman": 0.0013400459429249167,
           "active": 1,
-          "grad": 0.029371030628681183,
-          "delta": 1.6391277313232422e-06,
-          "seconds": 218.8148078918457
+          "grad": 0.05026564747095108,
+          "delta": 1.7231213860213757e-06,
+          "seconds": 357.3884189128876
         },
         "discriminator": {
-          "step": 412,
-          "loss": 1.9789540767669678,
+          "step": 414,
+          "loss": 1.9777615070343018,
           "ctm": 0,
           "dsm": 0,
-          "gan": 1.9789540767669678,
+          "gan": 1.9777615070343018,
           "bellman": 0,
           "active": 0,
-          "grad": 0.2807336151599884,
-          "delta": 0.0023008324205875397,
-          "seconds": 41.534526348114014
+          "grad": 0.2830837666988373,
+          "delta": 0.002923569642007351,
+          "seconds": 40.992719650268555
         }
       },
-      "discriminator_updates": 206,
+      "discriminator_updates": 207,
       "recovery": {
         "interrupted_after": 17,
         "restored_step": 2,
@@ -995,7 +995,7 @@
         1,
         2
       ],
-      "eta_next_eval_start_utc": "2027-01-01T10:09:12Z"
+      "eta_next_eval_start_utc": "2027-01-01T10:19:35Z"
     }
   },
   "next": "Run both GPU queues after the respective native iMF endpoint, scoring and extension decision. GPU 3 handles CIFAR IMM, CIFAR CTM and then B-SB-0 to 72K. GPUs 0 and 2 handle L-SB-0 to 120K together. Hold the independent Snap replay until the queues release a suitable GPU. Keep B40 paused. No GPU jobs on 112. Native iMF-XL is the Figure 1 candidate pending evaluation.",
@@ -1054,7 +1054,7 @@
     "inception_download_sha256": "4e030efa5bccac3222d975f658d1884f9e00fab24f2812082884539220b90d77"
   },
   "data_readiness": {
-    "as_of_utc": "2026-12-30T04:58:02Z",
+    "as_of_utc": "2026-12-30T06:12:22Z",
     "mse": {
       "bytes": 89258639360,
       "verified": true,
@@ -1091,7 +1091,41 @@
       "L-SB-0"
     ],
     "phase": "waiting_for_imf",
-    "as_of_utc": "2026-12-30T06:06:52Z",
+    "as_of_utc": "2026-12-30T06:12:22Z",
     "gate": "Each queue requires its native iMF arm to finish evaluation and any approved extension. Verify physical UUID, free GPUs and locks."
+  },
+  "storage_snapshot": {
+    "112": {
+      "data": {
+        "free_bytes": 775497871360,
+        "free_inodes": 247515253,
+        "used_pct": 79.73
+      },
+      "home": {
+        "free_bytes": 312549228544,
+        "free_inodes": 54985674,
+        "used_pct": 64.64
+      },
+      "mem_available_mib": 913488,
+      "snap_protected_links": 1,
+      "as_of_utc": "2026-12-30T06:12:02Z"
+    },
+    "181": {
+      "data": {
+        "free_bytes": 769754628096,
+        "free_inodes": 292259336,
+        "used_pct": 91.83
+      },
+      "scratch": {
+        "free_bytes": 1153310601216,
+        "free_inodes": 249503425,
+        "used_pct": 70.15,
+        "checkpoint_reserve_gib": 64,
+        "reserve_basis": "Planning allowance for one new full state per arm plus EMA exports. No space is preallocated."
+      },
+      "mem_available_mib": 965874,
+      "snap_protected_links": 5,
+      "as_of_utc": "2026-12-30T06:11:59Z"
+    }
   }
 }
