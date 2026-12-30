@@ -1,17 +1,19 @@
 \clearpage
-\section{Published scores and longer continuations}
+\section{Published scores and checkpoint selection}
 \label{app:referencescores}
-Tables~\ref{tab:paired-im} and~\ref{tab:paired-ci} trace each release through post-training. Here we add published results and longer runs. Training budgets, guidance and time grids can differ. The shared-boundary runs start from MeanFlow weights. Figure~\ref{fig:beta} holds the post-training budget fixed to test the contribution of XT.
+Tables~\ref{tab:paired-im} and~\ref{tab:paired-ci} trace each release through post-training. Here we compare selected checkpoints with published results. Training budgets, guidance and time grids can differ. The shared-boundary runs start from MeanFlow weights. Figure~\ref{fig:beta} holds the post-training budget fixed to test the contribution of XT.
 \begin{table}[!htb]
 \centering
-\caption{\textbf{Class-conditional ImageNet-256.} Each local row evaluates one checkpoint at both budgets. Release rows give our measurements. Published results use the authors' protocols. $h$ is the two-step midpoint. We give $h$ to three decimals where needed. A dash means unlisted or inapplicable.}
+\caption{\textbf{Class-conditional ImageNet-256.} For each post-training run shown, we select the lowest two-call FID among the original evaluations and report both FIDs from that checkpoint. We measure the releases ourselves. Published scores follow the cited protocols. $h$ is the two-step midpoint. A dash means unlisted or inapplicable.}
 \label{tab:image}
 \small\setlength{\tabcolsep}{1.4pt}
 \input{tables/imagenet-display}
-\tabnotes{Our continuations use XT, $\beta=0.1$, learning rate $3\times10^{-6}$ and a batch of 256. An added epoch is 5,004 updates. Counts are 50,000 samples for B/2 and Snap, 50,176 for ZhuYu L/2 and XL/2. Appendix~\ref{app:setup} gives the evaluation protocol. Snap XL/2+ adds 60 epochs at batch 1,024. $\alpha$-Flow XL/2 uses consistency sampling. Published iMF uses 50 images per class with tuned guidance. Panel C separates published iMF results from the shared-boundary loss used in \imf{}.}
+\tabnotes{Our continuations use XT, $\beta=0.1$, learning rate $3\times10^{-6}$ and a batch of 256. We round added epochs to the nearest integer (5,004 updates per epoch). The \emph{Updates} column gives the exact number of post-training steps. Counts are 50,000 samples for B/2 and Snap, 50,176 for ZhuYu L/2 and XL/2. Appendix~\ref{app:setup} gives the evaluation protocol. Snap XL/2+ adds 60 epochs at batch 1,024. $\alpha$-Flow XL/2 uses consistency sampling. Published iMF uses 50 images per class with tuned guidance. Panel C separates published iMF results from the shared-boundary loss used in \imf{}.}
 \end{table}
 
-\textbf{Later checkpoints.} At $h=0.297585$, L/2 improves by 0.190 FID at one call and 0.099 at two from 51k to 120k. Snap rows use screened grids. Appendix~\ref{app:transfer} also scores the 48k checkpoint on the 42k grid.
+\textbf{Selection protocol.} We use the full-precision scores at $h=0.36$ for B/2 and $h=0.20$ for L/2 \mf{}. Other runs use the midpoint selected for each checkpoint on a separate set of images. We exclude retrospective grid changes (Appendix~\ref{app:transfer}). Longer runs offer more opportunities for selection.
+
+\textbf{L/2.} The first evaluation of \mf{} at 3,000 updates, less than one epoch, gave the lowest FID in that run. The last evaluation was at 18k, before training stopped at update 19,535 following high gradient norms. For \imf{}, the final evaluation at 120k was also the best at both budgets.
 \clearpage
 \subsection{CIFAR-10 across four sampling budgets}
 Panel C follows the short MeanFlow run. Panel D uses a separate evaluation protocol with fixed grids. We select the minima in panel E at full precision before truncating the displayed FIDs.

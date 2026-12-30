@@ -7,6 +7,8 @@ ImageNet-256,MeanFlow,SiT-B/2,75,XT,0.1,72000,0,start,6.095015,5.17502,,,6.09,5.
 ImageNet-256,MeanFlow,SiT-B/2,75,XT,0.1,72000,0,post,5.998532856256929,4.989257705458101,,,5.99,4.98,,,0.36,50000,b2_72k.csv,lr3e-6_w0p1_official_state
 ImageNet-256,MeanFlow,SiT-B/2,0,XT,0.1,200160,0,start,6.095015,5.17502,,,6.09,5.17,,,0.4,50000,starts.csv,B
 ImageNet-256,MeanFlow,SiT-B/2,0,XT,0.1,200160,0,post,5.795541371791046,4.825103293274765,,,5.79,4.82,,,0.36,50000,imagenet.csv,imagenet-xt-ten-20261221/b_xt_p0_to280
+ImageNet-256,MeanFlow,SiT-L/2,50,XT,0.1,3000,0,start,3.9231000015295194,3.730466510378392,,,3.92,3.73,,,0.2,50176,l2_mf.csv,l_source
+ImageNet-256,MeanFlow,SiT-L/2,50,XT,0.1,3000,0,post,3.8760397666037534,3.9044060747816616,,,3.87,3.90,,,0.2,50176,l2_mf.csv,l_xt_official_r50_w0p1
 ImageNet-256,MeanFlow,SiT-XL/2,0,XT,0.1,6000,0,start,3.374662572003899,3.3770396964220026,,,3.37,3.37,,,0.25,50176,starts.csv,XL
 ImageNet-256,MeanFlow,SiT-XL/2,0,XT,0.1,6000,0,post,3.3003344541418187,3.288096916466145,,,3.30,3.28,,,0.2,50176,imagenet.csv,imagenet-xt-ten-20261221/xl_xt_w1_p0
 ImageNet-256,MeanFlow,DiT-XL/2,0,XT,0.1,6000,0,start,3.600257384427721,2.584896546729283,,,3.60,2.58,,,0.5,50000,starts.csv,Snap

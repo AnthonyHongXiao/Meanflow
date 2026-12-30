@@ -13,7 +13,20 @@ def read(key):
 def one(rows):
     out,=rows
     return out
+def mf_l2(step):
+    """The fixed-grid L/2 study has its own matched zero-step measurement."""
+    x,y=sorted((r for r in read('l2_mf') if r['step']==str(step)),key=lambda r:int(r['nfe']))
+    assert [x['nfe'],y['nfe']]==['1','2']
+    assert [json.loads(r['grid']) for r in (x,y)]==[[1.,0.],[1.,.2,0.]]
+    arm='l_xt_official_r50_w0p1' if step else 'l_source'
+    for r in (x,y):
+        assert r['arm']==arm and r['size']=='L' and r['route']=='fixed'
+        assert r['samples']=='50176' and r['eval_seed']=='0'
+    return x['fid'],y['fid'],'0.2',x['samples'],'l2_mf.csv',arm
+
 def image(size,base,p,step,b):
+    if (size,base,p,D(b))==('L','MF',50,D('0.1')):
+        return mf_l2(step)
     if p==75:
         rows=[one([r for r in read('b2_72k') if r['step']==str(step) and D(r['lr'])==D('3e-6')
                     and D(r['beta'])==D(b) and D(r['p'])==D('.75') and r['nfe']==str(n)]) for n in (1,2)]
@@ -159,7 +172,7 @@ def generate():
         r'\textbf{Method} & \textbf{Backbone} & $P$ & \textbf{Updates} & $h_{\rm start}\to h_{\rm post}$ & \textbf{Starting point FID} & \textbf{Post-training FID}\\',r'\midrule']
     for source,kind,p,step in [
             ('B','MF',0,24000),('B','MF',75,24000),('B','MF',75,72000),('B','MF',0,200160),
-            ('XL','MF',0,6000),('Snap','MF',0,6000),('Snap','MF',0,48000),
+            ('L','MF',50,3000),('XL','MF',0,6000),('Snap','MF',0,6000),('Snap','MF',0,48000),
             ('Snap','MF',50,12000),('Snap','MF',50,48000),
             ('B','iMF',50,120000),('L','iMF',50,120000),('XL','iMF',50,120000),
             ('B/2','iMF',50,5004),('DiT-XL/2','IMM',None,312)]:
@@ -177,7 +190,10 @@ def generate():
             net={'B':'SiT-B/2','L':'SiT-L/2','XL':'SiT-XL/2','Snap':'DiT-XL/2'}[source]
             method='MeanFlow' if kind=='MF' else 'iMF_sb'
             label='MeanFlow' if kind=='MF' else r'iMF$_{\rm sb}$'
-            if (source,kind,p,step) in [('XL','MF',0,6000),('Snap','MF',0,6000),('B','iMF',50,120000)]:
+            if (source,kind)==('L','MF'):
+                start=mf_l2(0)
+                label+=r'$^\dagger$'
+            if (source,kind,p,step) in [('L','MF',50,3000),('XL','MF',0,6000),('Snap','MF',0,6000),('B','iMF',50,120000)]:
                 im.append(r'\pairsep')
         assert end and int(start[3])==int(end[3])
         row=['ImageNet-256',method,net,p,'XT','0.1',step,99 if native and kind=='iMF' else 0]

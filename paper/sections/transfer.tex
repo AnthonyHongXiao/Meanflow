@@ -9,7 +9,7 @@
 \label{fig:l2-long}
 \end{figure}
 
-\textbf{When does the one-step score recover?} The first 30k updates take one-step FID from 3.92 to 4.14. It first falls below the release at 108k. From 30k to 120k, with the same two-step midpoint at both endpoints, FID falls by 0.265 at one call and 0.167 at two. Both scores reach their minima after adding 23.98 epochs to the 140-epoch release. One-step FID of 3.87 remains above the 3.84 reported for the 240-epoch MeanFlow L/2 \citep{geng2025meanflow}.
+\textbf{When does the one-step score recover?} The first 30k updates take one-step FID from 3.92 to 4.14. It first falls below the release at 108k. From 30k to 120k, with the same two-step midpoint at both endpoints, FID falls by 0.265 at one call and 0.167 at two. Both scores reach their minima at 120k updates, about 24 epochs beyond the 140-epoch release. One-step FID of 3.87 remains above the 3.84 reported for the 240-epoch MeanFlow L/2 \citep{geng2025meanflow}.
 
 \textbf{How a change of midpoint reverses the comparison.} For Snap XL/2 at $P=50\%$, the 42k screen chose $h=0.593122$ and the 48k screen chose $0.5$. We re-evaluated the same 48k EMA at the earlier midpoint. Let $F(k,h)$ denote two-call FID at $k$ thousand updates and midpoint $h$. With $h_0=0.593122$, the observed change separates exactly into
 \begin{equation}
@@ -18,7 +18,7 @@
 +\underbrace{F(48,0.5)-F(48,h_0)}_{+0.05622}.
 \label{eq:snap-grid}
 \end{equation}
-At fixed $h_0$, FID falls from 2.31 to 2.30. The new grid scores 2.35. The 8,192-image screen ranked these grids in the opposite order at 48k. All three full evaluations use 50,000 images starting at seed 0. We keep the screened result in Tables~\ref{tab:paired-im} and~\ref{tab:image} and report the retrospective check separately.
+At fixed $h_0$, FID falls from 2.31 to 2.30. The new grid scores 2.35. The 8,192-image screen ranked these grids in the opposite order at 48k. All three full evaluations use 50,000 images starting at seed 0. Table~\ref{tab:paired-im} reports the 48k screen. Table~\ref{tab:image} selects 42k by two-call FID across the original evaluations. We exclude the retrospective check from selection.
 
 \begin{table}[!htb]
 \centering

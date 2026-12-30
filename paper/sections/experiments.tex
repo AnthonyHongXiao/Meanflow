@@ -39,7 +39,7 @@ At $P=0$, XT lowers one-step FID at 6k and 12k, then raises it at 18k and 24k. T
 
 On Snap XL/2 with $P=50\%$ and $h=0.5$, two-step FID falls from 2.58 to 2.35 over 48k updates while one-step FID rises from 3.60 to 5.27. With $P=0$, both scores improve over the release at 6k (Figure~\ref{fig:opening}), but one-step FID reaches 5.32 at 48k. The two-step grid changes in this run.
 
-\textbf{Training phase.} On ZhuYu L/2 with the shared-boundary loss, one-step FID rises to 4.14 at 30k and first beats the release at 108k. Both scores reach their minima at 120k (3.87 and 3.23). The early divergence need not persist (Figure~\ref{fig:l2-long}). Appendix~\ref{app:diagnostic} compares three model sizes.
+\textbf{L/2.} With \mf{}, both FIDs are lowest at 3k updates (\fidpair{3.87}{3.90}) and rise to \fidpair{4.77}{4.79} at 18k. With \imf{}, one-step FID first beats the release at 108k. Both scores reach their minima at 120k (\fidpair{3.87}{3.23}, Figure~\ref{fig:l2-long}). The runs differ in duration and sampling grid.
 
 \newpage
 \textbf{CIFAR-10.} At fixed schedules, eight epochs of XT post-training lower FID relative to the release by 0.008, 0.045, 0.088 and 0.077 at 1, 2, 4 and 6 calls (Table~\ref{tab:cifar}D). The lowest screened XT score at six calls is 1.98. Two new generation seeds with a frozen, nearly identical grid yield a mean of 2.05. Panel E reports the search and re-evaluation separately.
