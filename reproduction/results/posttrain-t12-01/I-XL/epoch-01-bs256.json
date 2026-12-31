@@ -1,0 +1,147 @@
+{
+  "model": "iMF-XL/2",
+  "source": "iMF-XL-2-full.zip",
+  "source_sha256": "595e50394581cc8ebaaf3b1e81b1836d978a4edaea644a531817ab003e01ccb5",
+  "ema_sha256_basis": "SHA-256 of ordered parameter key paths and contiguous EMA tensors.",
+  "scope": "ImageNet-256, NFE 1 and 2. First epoch of batch-256 post-training. Sampling batch 80.",
+  "training": {
+    "updates": 5004,
+    "beta": 0.1,
+    "p_equal": 0.5,
+    "lr": 3e-06,
+    "effective_batch": 256,
+    "seed": 42,
+    "world_size": 2,
+    "microbatch": 8,
+    "accumulation": 16,
+    "cfg_beta": 2
+  },
+  "paired_first_batch": "All four batches verified with 80 images, classes 0 through 79 and seed 99. Paired samples retained separately.",
+  "review": {
+    "model": "XL",
+    "epoch": 1,
+    "batch": 256,
+    "seed": 99,
+    "policy": {
+      "priority": 0,
+      "improvement": 0.02,
+      "training_batch": 256,
+      "comparison_only": true,
+      "limit_epochs": 20
+    },
+    "fid": [
+      1.7568967968369975,
+      1.5597998943043194
+    ],
+    "release_fid": [
+      1.7016142852348821,
+      1.5289597481637998
+    ],
+    "delta_vs_release": [
+      0.05528251160211539,
+      0.030840146140519664
+    ],
+    "action": "continue",
+    "finished": 1798650349.545038
+  },
+  "scores": {
+    "release": [
+      {
+        "model": "iMF-XL/2",
+        "ema_sha256": "d4dde967d5d5dc31ac90cc9e2b9d474b16054c4c163bd12db834c82eef21f8d2",
+        "step": 1000800,
+        "epoch": 0,
+        "seed": 99,
+        "batch": 80,
+        "nfe": 1,
+        "omega": 8.0,
+        "interval": [
+          0.42,
+          0.62
+        ],
+        "grid": [
+          1.0,
+          0.0
+        ],
+        "samples": 50000,
+        "reference": "imagenet_256_fid_stats.npz",
+        "evaluator": "official JAX Inception, 2048 pooled features",
+        "fid": 1.7016142852348821,
+        "seconds": 683.3583796024323
+      },
+      {
+        "model": "iMF-XL/2",
+        "ema_sha256": "d4dde967d5d5dc31ac90cc9e2b9d474b16054c4c163bd12db834c82eef21f8d2",
+        "step": 1000800,
+        "epoch": 0,
+        "seed": 99,
+        "batch": 80,
+        "nfe": 2,
+        "omega": 4.0,
+        "interval": [
+          0.36,
+          0.64
+        ],
+        "grid": [
+          1.0,
+          0.5,
+          0.0
+        ],
+        "samples": 50000,
+        "reference": "imagenet_256_fid_stats.npz",
+        "evaluator": "official JAX Inception, 2048 pooled features",
+        "fid": 1.5289597481637998,
+        "seconds": 1020.37668800354
+      }
+    ],
+    "batch256": [
+      {
+        "model": "iMF-XL/2",
+        "ema_sha256": "122d649531cce7fac16bb338e0d9c76cbd008db4200b58495e445e9845419cb6",
+        "step": 1005804,
+        "epoch": 1,
+        "seed": 99,
+        "batch": 80,
+        "nfe": 1,
+        "omega": 8.0,
+        "interval": [
+          0.42,
+          0.62
+        ],
+        "grid": [
+          1.0,
+          0.0
+        ],
+        "samples": 50000,
+        "reference": "imagenet_256_fid_stats.npz",
+        "evaluator": "official JAX Inception, 2048 pooled features",
+        "fid": 1.7568967968369975,
+        "seconds": 685.3789730072021
+      },
+      {
+        "model": "iMF-XL/2",
+        "ema_sha256": "122d649531cce7fac16bb338e0d9c76cbd008db4200b58495e445e9845419cb6",
+        "step": 1005804,
+        "epoch": 1,
+        "seed": 99,
+        "batch": 80,
+        "nfe": 2,
+        "omega": 4.0,
+        "interval": [
+          0.36,
+          0.64
+        ],
+        "grid": [
+          1.0,
+          0.5,
+          0.0
+        ],
+        "samples": 50000,
+        "reference": "imagenet_256_fid_stats.npz",
+        "evaluator": "official JAX Inception, 2048 pooled features",
+        "fid": 1.5597998943043194,
+        "seconds": 1009.0306680202484
+      }
+    ]
+  }
+}
