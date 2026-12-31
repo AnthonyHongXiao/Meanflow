@@ -1,0 +1,26 @@
+{
+  "cfg_scale": 1.25,
+  "checkpoint_sha256": "c403e9849933a02611c0a6098f7f26c6d6f8a7f6180eee31bd1d1a52728b9548",
+  "decode_batch": 64,
+  "delta": 0.026483955776996027,
+  "epoch": 4.8076923076923075,
+  "eval_seed": 0,
+  "fid": 7.305399011642692,
+  "generated_samples": 50000,
+  "grid": [
+    0.994,
+    0.0
+  ],
+  "inception_score_mean": 138.14969756737702,
+  "model": "IMM DiT-XL/2",
+  "nfe": 2,
+  "reference_sha256": "374aa549982adbfd595eaecc8a014eea6566156f8b227fc2d9052c0482bb4a2f",
+  "release_fid": 7.278915055865696,
+  "sample_batch": 32,
+  "source": "7b4e8291e7cdd469d1e49914696c84e66e07d38f18dd7ffd3e424d8b5f742e7b",
+  "step": 1500,
+  "step_count": 1,
+  "temb": "identity",
+  "time": 1798756683.7845113,
+  "vae": "ft-EMA"
+}
