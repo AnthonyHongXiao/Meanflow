@@ -5,7 +5,7 @@
 \begin{figure}[!htb]
 \centering
 \includegraphics[width=.99\linewidth]{l2_trajectory.pdf}
-\caption{\textbf{ZhuYu SiT-L/2 from release to 120k updates.} We plot the release (black dot and dashed line) and 41 \imf{} checkpoints at $P=50\%$. Each score uses 50,176 images and seed 0. For two calls, the release uses $h=0.20$. We select later midpoints on 8,192 separate images.}
+\caption{\textbf{One-step FID first beats the L/2 release at 108k.} We plot the release (black dot and dashed line) and 41 \imf{} checkpoints at $P=50\%$. Each score uses 50,176 images and seed 0. For two calls, the release uses $h=0.20$. We select later midpoints on 8,192 separate images.}
 \label{fig:l2-long}
 \end{figure}
 
@@ -18,11 +18,11 @@
 +\underbrace{F(48,0.5)-F(48,h_0)}_{+0.05622}.
 \label{eq:snap-grid}
 \end{equation}
-At fixed $h_0$, FID falls from 2.31 to 2.30. The new grid scores 2.35. The 8,192-image screen ranked these grids in the opposite order at 48k. All three full evaluations use 50,000 images starting at seed 0. Table~\ref{tab:paired-im} reports the 48k screen. Table~\ref{tab:image} selects 42k by two-call FID across the original evaluations. We exclude the retrospective check from selection.
+At fixed $h_0$, FID falls from 2.31 to 2.30. The new grid scores 2.35. The 8,192-image screen ranked these grids in the opposite order at 48k. All three full evaluations use 50,000 images starting at seed 0. Table~\ref{tab:ablate-time} gives the 48k result on the grid chosen by the screen. Tables~\ref{tab:paired-im} and~\ref{tab:image} select 42k using the original evaluations. The retrospective 48k check is excluded from selection.
 
 \begin{table}[!htb]
 \centering
-\caption{\textbf{First epoch on native ImageNet-256 models.} FID at NFE 1 / 2. We add XT ($\beta=0.1$) at learning rate $3\times10^{-6}$. Changes use untruncated scores relative to the corresponding release.}
+\caption{\textbf{One epoch lowers two-step FID for native iMF B/2 at both batch sizes.} FID at NFE 1 / 2. We add XT ($\beta=0.1$) at learning rate $3\times10^{-6}$. Changes use untruncated scores relative to the corresponding release.}
 \label{tab:transfer}
 \small
 \begin{tabular*}{.99\linewidth}{@{\extracolsep{\fill}}lrrcccc@{}}
@@ -36,6 +36,6 @@ Model & Batch & Updates & Release FID & Epoch 1 FID & $\Delta$FID (1) & $\Delta$
 
 \textbf{Native iMF.} We restore both heads, EMA, AdamW state and update count. XT acts on the average-velocity head. Each B/2 run sees 1,281,024 examples with $P=50\%$ and training seed 42. Batch 256 makes four times as many updates as batch 1,024. At decay $0.9999$ per update, the coefficient of the initial EMA falls to $0.9999^{5004}\simeq0.61$ versus $0.9999^{1251}\simeq0.88$.
 
-We use JAX Inception, 50,000 samples and seed 99. B/2 uses guidance 8 on $[0.40,0.65]$ at both budgets, with $h=0.5$ for two calls. Our native XL/2 release scores 1.70 / 1.52 with the guidance in Appendix~\ref{app:setup}. Figure~\ref{fig:opening} quotes the published 1.72 / 1.54. We have no native XL/2 post-training score yet.
+We use JAX Inception, 50,000 samples and seed 99. B/2 uses guidance 8 on $[0.40,0.65]$ at both budgets, with $h=0.5$ for two calls. Our native XL/2 release scores 1.70 / 1.52 with the guidance in Appendix~\ref{app:setup}. The published scores for this model are 1.72 / 1.54 (Table~\ref{tab:image}C). \pending{Longer B/2 and XL/2 continuations are pending.}
 
-\textbf{Native IMM.} We start from the \texttt{s\_a1} EMA with fresh AdamW state. We retain the four-sample Laplace-kernel MMD loss and apply XT to the preconditioned map. One jump from $0.994$ to zero at guidance $1.25$ takes two calls. Both evaluations use 50,000 samples, seed 0 and the same ADM statistics.
+\textbf{Native IMM.} We start from the \texttt{s\_a1} EMA with fresh AdamW state. We retain the four-sample Laplace-kernel MMD loss and apply XT to the preconditioned map. One jump from $0.994$ to zero at guidance $1.25$ takes two calls. Both evaluations use 50,000 samples, seed 0 and the same ADM statistics. \pending{The 6k IMM evaluation and a separate ImageNet-64 CTM experiment are pending.}

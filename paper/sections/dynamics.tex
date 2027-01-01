@@ -1,0 +1,41 @@
+\section{Repeated composition updates}
+\label{app:dynamics}
+We analyze a continuous-time population model of detached training, following the distinction between a stop-gradient update and the derivative of its forward value \citep{shen,nath2026stability}. Each velocity output can move independently. We use conditional expectations at each query, with unit weight per query, no guidance, no masking on positive spans and no adaptive scaling. Training time $\lambda$ is in units of the main loss. It has no prescribed conversion to epochs.
+
+\textbf{Dynamics.} The two half-squared losses on velocities give
+\begin{equation}
+ \partial_\lambda u=-(u+\tau D_vu-v)-b_\tau(u-\E_sP_s),
+ \qquad b_\tau=\begin{cases}\beta&\text{VT},\\ \beta\tau^2&\text{XT}.\end{cases}
+\end{equation}
+Here the main loss is on velocity in both cases. Since $D_v F=v-u-\tau D_v u$ and $\tau(u-\E_sP_s)=\mathcal TF-F$, multiplying by $-\tau$ gives \eqref{eq:transport-training} with $\beta$ replaced by $b_\tau$. Changing the tangent to $b$ gives $\partial_\lambda F+\tau D_bF=\tau(b-v)+b_\tau(\mathcal TF-F)$. The extra forcing term prevents a direct transfer of the bound to iMF with a biased boundary.
+
+\textbf{Proof of \eqref{eq:rate}.} Assume the true field is globally $L$-Lipschitz in space with trajectories on $[0,1]$, $p\ge1$, $\beta\ge0$, and a smooth solution with locally bounded $M_\lambda$ as in the main text. Put $E=F-\Phi$ and $m_\lambda=e^{-L\tau}\tau^{-p}\norm{E}$. The true map obeys $D_v\Phi=0$ and $\mathcal T\Phi=\Phi$. Along the characteristic ending at span $\tau$ and time $\lambda$, keep $r$ fixed and set
+$\tau_\sigma=\tau e^{\sigma-\lambda}$, $t_\sigma=r+\tau_\sigma$ and $\dot z_\sigma=\tau_\sigma v(z_\sigma,t_\sigma)$.
+Proposition~\ref{prop:order} and the triangle inequality imply
+\begin{equation}
+ D^+m_\sigma\le -(p+L\tau_\sigma+b_{\tau_\sigma})m_\sigma+
+ b_{\tau_\sigma}q_p M_\sigma .
+\end{equation}
+Here $D^+$ denotes the upper right derivative, which also handles zero error. Set $U_\sigma=e^{p\sigma}M_\sigma$. For VT we integrate along each characteristic and then take a supremum to get
+$e^{\beta\lambda}U_\lambda\le M_0+\beta q_p\int_0^\lambda e^{\beta\sigma}U_\sigma\,d\sigma$.
+Gronwall's inequality proves \eqref{eq:rate}. Normalizing both losses by $1+\beta$ divides the exponent by the same factor.
+
+For XT let $U^*=\sup_{0\le\sigma\le\lambda}U_\sigma$. The integrating factor gives $U^*\le\max(M_0,q_p U^*)$ and thus $U^*\le M_0$ for $p>1$. Substituting this bound back into the integral gives a fixed-span estimate
+\begin{equation}
+ m_\lambda(z,t,r)\le M_0e^{-p\lambda}
+ \left[q_p+(1-q_p)\exp\!\left\{-\tfrac12\beta\tau^2(1-e^{-2\lambda})\right\}\right].
+\end{equation}
+The extra factor tends to one as $\tau\downarrow0$. This estimate gives no faster uniform rate for XT. For either penalty $p>1$ requires the correct diagonal velocity in the smooth setting. A merely approximate boundary can leave an order-one velocity bias.
+
+\textbf{Exact example.} Let data and noise be independent standard Gaussians and $\ell_t^2=(1-t)^2+t^2$. The true map is $\ell_r z/\ell_t$. Consider $F_{t,r}(z)=\ell_r[z/\ell_t+f(\tau,\lambda)]$. In these coordinates the two jumps add their translation errors, so the mean composition has translation $2\int_0^1 f(x\tau,\lambda)\,dx$. For $f(\tau,0)=a_p\tau^p$ the VT equation thus has the exact solution
+\begin{equation}
+ f(\tau,\lambda)=a_p\tau^p\exp[-(p+\beta(1-q_p))\lambda].
+\end{equation}
+For $p=1$ composition leaves the displacement unchanged relative to pure MF. For $p>1$ the extra damping is strict when $a_p\ne0$ and $\lambda,\beta>0$. This single-mode result does not order sums of errors with different directions.
+
+\textbf{State main loss with XT.} When both half-squared losses act on states, the velocity update acquires a factor $\tau^2$ relative to velocity MF with VT. In the same family,
+\begin{equation}
+ \partial_\lambda f+\tau^3\partial_\tau f
+ =\beta\tau^2\left[2\int_0^1 f(x\tau,\lambda)\,dx-f(\tau,\lambda)\right].
+\end{equation}
+At $\beta=0$, initial error $a_p\tau^p$ evolves to $a_p(\tau^{-2}+2\lambda)^{-p/2}$ by characteristics. The relative reduction now depends on $\lambda\tau^2$. Even this simple change of parameterization precludes applying the VT exponent to the state-loss runs.

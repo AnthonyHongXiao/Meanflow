@@ -1,8 +1,9 @@
 """Render all absolute FIDs with decimal truncation. Do not rescale signed changes or midpoints."""
 import re,csv
+from io import StringIO
 from decimal import Decimal, ROUND_DOWN
 from pathlib import Path
-from pairs import ROOT,trunc,generate
+from pairs import ROOT,trunc,generate,transfer_records,read
 
 def render(key,columns):
     result=[]
@@ -36,6 +37,70 @@ def render(key,columns):
                 row=row.replace('iMF &',r'iMF$_{\rm sb}$ &')
         result.append(row)
     return '\n'.join(result)+'\n'
+def gain_cells():
+    """Filter only continuation scores in the external comparison (Table 7)."""
+    rows = list(csv.DictReader(StringIO(generate()['data/paired.csv'])))
+    output = {}
+    for a,b in zip(rows[::2],rows[1::2]):
+        if a['dataset']!='ImageNet-256' or a['method'] not in ('MeanFlow','iMF_sb'):
+            continue
+        assert (a['side'],b['side'])==('start','post')
+        source='Snap' if a['backbone'].startswith('DiT-') else 'ZhuYu'
+        model=a['backbone'].split('-',1)[1]
+        method=r'\mf{}' if a['method']=='MeanFlow' else r'\imf{}'
+        identity=(method,model,source+' + ours',a['added_updates'],a['p_percent'])
+        assert identity not in output
+        values=[]
+        for key in ('fid1','fid2'):
+            assert a[key] and b[key]
+            values.append('('+trunc(b[key])+')' if Decimal(b[key])<Decimal(a[key]) else r'$\circ$')
+        output[identity]=values
+    return output
+
+def provenance(key,content):
+    """Align literature and local FIDs only for the corresponding public release."""
+    result=[]
+    if key=='imagenet':
+        rel=transfer_records()
+        gains=gain_cells()
+        z=next(x for x in read('starts') if x['id']=='Snap')
+        snap=(z['fid1'],z['fid2'])
+    def local(v):
+        return '('+trunc(v)+')'
+    def join_scores(before,values):
+        return [(b+' ' if b!='---' else '')+local(v) for b,v in zip(before,values)]
+    for line in content.splitlines():
+        if key=='imagenet':
+            line=line.replace('published ablations and full models','published models and release evaluations')
+        if ' & ' in line and line.endswith(r'\\'):
+            cells=line[:-2].strip().split(' & ')
+            if key=='imagenet':
+                method,model,src=cells[:3]
+                if src.startswith('Reprod.') and model=='XL/2':
+                    assert cells[-2:]==['3.47','2.46']
+                    snap_published=cells[-2:]
+                    continue
+                if src=='Snap release':
+                    assert cells[-2:]==list(map(trunc,snap))
+                    cells[2]=r'Snap~\citep{zhang2026alphaflow}'
+                    cells[-2:]=join_scores(snap_published,snap)
+                elif method=='iMF' and src.startswith('Main,') and model in ('B/2','XL/2'):
+                    rec=rel['iMF',model]['release']
+                    cells[-3]='0.50'
+                    cells[-2:]=join_scores(cells[-2:],rec[:2])
+                elif ' + ours' in src:
+                    identity=(method,model,src,cells[4].replace(',',''),cells[5].replace(r'\%',''))
+                    cells[-2:]=gains.pop(identity)
+                elif src=='ZhuYu release':
+                    cells[-2:]=[local(x) for x in cells[-2:]]
+            elif key=='cifar' and (cells[1]=='Released EMA' or cells[0].startswith(r'\mf{}')):
+                cells[-4:]=[re.sub(r'^(\d+\.\d\d)',r'(\1)',v) for v in cells[-4:]]
+            line=' & '.join(cells)+r' \\'
+        result.append(line)
+    if key=='imagenet':
+        assert not gains
+    return '\n'.join(result)+'\n'
+
 def cifar_grid():
     """The CIFAR ablation table alone displays six decimals, read from the original unrounded runs."""
     with (ROOT / 'data/cifar.csv').open() as f:
@@ -84,10 +149,13 @@ def fixed():
     (ROOT/'tables/je_fixed-display.tex').write_text('\n'.join(rows)+'\n')
 
 if __name__=='__main__':
+    from cifar_ablation import run as cifar_short
+    cifar_short(False)
     fixed()
     for k,cols in {'imagenet':[-2,-1],'cifar':[-4,-3,-2,-1],'b2_beta':[2,3,5,6],
         'b2_sampler':[2,3],'batches':[2,3,4,6],'heldout':[5,6]}.items():
         data=render(k,cols)
+        if k in ('cifar','imagenet'): data=provenance(k,data)
         if k.startswith('cifar'): assert 'imf' not in data.lower()
         (ROOT/'tables'/f'{k}-display.tex').write_text(data)
     (ROOT/'tables/cifar_grid-display.tex').write_text(cifar_grid())

@@ -1,12 +1,17 @@
 \begin{abstract}
-$\beta$-Flow regularizes MeanFlow during post-training. Two shorter jumps through a random time give a detached target for one direct jump, at no extra sampling cost. We derive when mixing this target with the differential target reduces squared error. On ImageNet-256 L/2, one-step FID initially rises as two-step FID falls. Both reach their lowest observed values after 120k updates with the shared-boundary objective. On B/2 with 75\% diagonal queries, the penalty lowers one-step FID from 6.01 to 5.99 and raises two-step FID from 4.96 to 4.98 at equal budgets of 72k updates. On CIFAR-10 after eight epochs, differences stay below 0.0002 FID at four sampling budgets.
+A MeanFlow model can reach different endpoints in one jump and in two. \bflo{} keeps the MeanFlow objective and uses the two-step estimate to correct the direct jump during post-training. We show how composition damps higher-order errors in an idealized training model. On two flows with known endpoints, we test when a partial correction helps even if copying the teacher hurts. We ablate learning rates, penalty weights and samplers on CIFAR-10 and ImageNet-256.
+\input{sections/abstract-results}
 \end{abstract}
 
 \section{Introduction}
-MeanFlow learns average velocity through a differential identity \citep{geng2025meanflow}. An exact flow also obeys a finite-interval identity. A direct jump and two jumps through any intermediate time reach the same endpoint. A learned map can violate this identity even with a small training loss.
+Flow matching (FM) is widely used for image generation. On ImageNet, \citet{lipman2023flow} report better likelihoods and sample quality than the diffusion baselines they evaluate. In high-resolution text-to-image synthesis, \citet{esser2024scaling} find that rectified flow outperforms several established diffusion formulations.
 
-We propose $\beta$-Flow to exploit this second identity. We keep the differential objective and add a penalty of strength $\beta$ that pulls the direct prediction toward the detached composition of two shorter predictions. All three calls share weights.
+Sampling with FM typically requires many network calls to integrate an instantaneous velocity field. MeanFlow \citep{geng2025meanflow} learns the average velocity over an interval. A single call can then predict the displacement from noise to data.
 
-The benefit depends on the errors the two routes share. Short jumps may correct a poor direct prediction or compound errors through a misplaced intermediate state. In AlphaFlow, the fraction of instantaneous queries affects the trade-off across inference budgets \citep[Table~2]{zhang2026alphaflow}. In improved MeanFlow (iMF), the best guidance scale depends on the budget \citep[Figure~4]{geng2026improved}.
+A network that can jump across any interval gives us a second estimate of the same endpoint. We can split the interval and compose two shorter jumps \citep{frans2025shortcut,psd,guo2025splitmeanflow}. An exact flow gives the same answer either way. A learned map may be more accurate on short intervals, yet its first jump may also take its second jump off course. How much should we trust the two-step estimate?
 
-We derive when the second target reduces prediction error and distinguish a better target from a better parameter update. We test the penalty by matching training budgets on ImageNet B/2 and CIFAR-10. Comparisons with a pretrained release also include the effect of extra updates.
+\bflo{} keeps the differential MeanFlow target on each example and uses the two shorter jumps as a detached auxiliary target. We sample a new split during training. The two extra calls disappear at inference.
+
+\textbf{What can composition correct?} Errors that accumulate in proportion to interval length can survive every split. Higher-order errors can shrink under composition. We derive a contraction bound in a continuous training model and test the direction of the correction on a nonlinear flow whose exact endpoints we can compute.
+
+\textbf{What changes in image generation?} We compare post-trained models with their releases, isolate the effect of $\beta$ at matched update counts and sampling times, and vary sampling paths at fixed weights. These comparisons separate the choice of training objective from the choice of sampler.

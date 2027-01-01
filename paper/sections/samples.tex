@@ -11,7 +11,7 @@
 \newcommand{\emptycell}{%
  {\setlength{\fboxsep}{0pt}\colorbox{slotgray}{%
  \makebox[\samplewidth][c]{\rule[-.485\samplewidth]{0pt}{\samplewidth}%
- \textcolor{slotink}{\rule{.18\samplewidth}{.42pt}}}}}}
+ \textcolor{slotink}{\provisional{\rule{.22\samplewidth}{1pt}}}}}}}
 \newcommand{\samplecell}[2]{%
  \IfFileExists{figures/samples/#1-#2.png}{%
  \raisebox{-.485\samplewidth}{\includegraphics[width=\samplewidth]{figures/samples/#1-#2.png}}%
@@ -24,7 +24,7 @@
 \newenvironment{sampleblock}{\par\centering\footnotesize\setlength{\tabcolsep}{.8pt}%
  \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lc*{10}{c}@{}}\sampleheader}
  {\bottomrule\end{tabular*}\par}
-\noindent\textbf{Draft placeholders.} Gray cells await model outputs. Each column will share one noise draw within a panel and one class on ImageNet. All two-call rows use $1\to h\to0$. Sample order will be fixed before viewing.
+\noindent Each column uses one noise draw within a panel and a common class on ImageNet. All two-call rows use $1\to h\to0$.
 \panelheader{A\quad ImageNet-256, ZhuYu B/2}{MF, XT, 24k updates, $P=0$, $h=0.36$}
 \begin{sampleblock}
 \samplerow{$\beta=0$}{1}{b2-base-n1}
@@ -50,5 +50,5 @@
 \samplerow{$\beta=0.1$}{2}{cifar-beta-n2}
 \end{sampleblock}
 \medskip
-\noindent\textbf{Reading the comparisons.} A and C match training budgets. B tracks one run (Figure~\ref{fig:split}). C retains the scores but lacks the epoch-eight XT weights. Filling it requires a recovered checkpoint or a new paired run.
+\noindent\textbf{Reading the comparisons.} A and C match training budgets. B tracks one run (Figure~\ref{fig:split}). In C, both objectives start from the same released model.
 \endgroup

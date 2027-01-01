@@ -2,5 +2,7 @@
 \newcommand{\fidcell}[1]{\makebox[2.16em][c]{#1}}
 \newcommand{\fourfid}[4]{\mbox{\fidcell{#1}/\fidcell{#2}/\fidcell{#3}/\fidcell{#4}}}
 \newcommand{\pairsep}{\specialrule{0.22pt}{2.3pt}{2.3pt}}
-\newcommand{\imnotes}{SiT starts from ZhuYu MeanFlow, including the shared-boundary variant iMF$_{\rm sb}$. MeanFlow on DiT starts from Snap. Native iMF and IMM start from their own releases. $h$ is the two-call midpoint. A guided IMM step uses two calls. $^\dagger$ The 3k checkpoint minimizes both FIDs across six evaluations of this L/2 run.}
-\newcommand{\cinotes}{All rows use the Gsunshine v1 release, batch 64 and 50,000 samples per score. At evaluation seed 67, $(h,\sigma_{\rm init})$ changes from $(0.283,1.014)$ to $(0.32,1.01)$ for two calls. At seed 0 we hold each grid fixed within a row. Dashes indicate missing scores.}
+\newcommand{\nfehead}[1]{\makebox[23pt][c]{\footnotesize NFE~#1}}
+\newcommand{\missfid}{\textcolor[gray]{.55}{--}}
+\newcommand{\imnotes}{Bold marks lower FID than the starting point at the same NFE. Dashes mark missing or inapplicable entries. We evaluate ZhuYu SiT, Snap DiT and IMM from their respective releases. $h_0$ and $h_1$ are the two-call midpoints. $^\dagger$The first of six L/2 evaluations gives both minima in this run.}
+\newcommand{\cinotes}{All rows start from Gsunshine v1 and use batch 64 and 50,000 samples per FID. Seed denotes the generation seed. At seed 67, $(h,\sigma_{\rm init})$ changes from $(0.283,1.014)$ to $(0.32,1.01)$ at two calls. Bold and dashes follow Table~\ref{tab:paired-im}.}

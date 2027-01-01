@@ -1,0 +1,16 @@
+\begin{table}[t]
+\centering
+\caption{\textbf{Does composition help on CIFAR-10?} We count pairs with lower FID at $\beta=0.1$ than at $\beta=0$. Mean $\Delta$ is the average of $10^3(\FID_{0.1}-\FID_0)$ across all six pairs. The last column requires both scores to improve.}
+\label{tab:ci-summary}
+\small\setlength{\tabcolsep}{1.4pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcrcrc@{}}
+\toprule
+&\multicolumn{2}{c}{NFE 1}&\multicolumn{2}{c}{NFE 2}&Both\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(l){6-6}
+Epoch&Lower&Mean $\Delta$&Lower&Mean $\Delta$&Lower\\
+\midrule
+\tabinput tables/cifar_summary.tex
+\bottomrule
+\end{tabular*}
+\tabnotes{One training seed, batch 64 and 50,000 samples per FID. Both epochs use $h=0.32$ and initial scale 1.01 for two calls. Negative changes favor composition.}
+\end{table}

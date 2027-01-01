@@ -1,65 +1,56 @@
-\documentclass[tikz,border=2pt]{standalone}
-\usepackage{amsmath}
+\documentclass[tikz,border=1.2pt]{standalone}
+\usepackage{amsmath,helvet}
+\renewcommand{\familydefault}{\sfdefault}
 \usetikzlibrary{arrows.meta,calc}
-\definecolor{ink}{HTML}{172D43}
-\definecolor{direct}{HTML}{B34222}
-\definecolor{base}{HTML}{2552A2}
-\definecolor{teacher}{HTML}{00745F}
-\definecolor{mix}{HTML}{603D91}
-\definecolor{muted}{HTML}{566477}
-\definecolor{divider}{HTML}{CDD6DA}
+\definecolor{ink}{HTML}{162F46}
+\definecolor{gold}{HTML}{AD530B}
+\definecolor{green}{HTML}{05695E}
+\definecolor{muted}{HTML}{53667A}
+\definecolor{line}{HTML}{C1CED6}
 \begin{document}
-\begin{tikzpicture}[font=\small, line cap=round, line join=round, text=ink,
-  patharrow/.style={-{Stealth[length=5.1pt,width=4.1pt]},line width=1.28pt,shorten >=1.3pt},
-  gap/.style={muted,densely dashed,line width=.83pt},
-  labelstyle/.style={font=\sffamily\bfseries\fontsize{9}{11}\selectfont,anchor=west,inner sep=0pt}]
-\draw[divider,line width=.48pt] (5.65,-.10)--(5.65,3.40) (11.46,-.10)--(11.46,3.40);
-\foreach \offset/\lab/\heading in {0/a/Differential target,5.81/b/Random two-step target,11.62/c/Combined supervision}{
- \begin{scope}[shift={(\offset,0)}]
- \node[labelstyle] at (.09,3.22) {(\lab)\hspace{5pt}\heading};
- \coordinate (Z) at (.49,1.12);
- \coordinate (S) at (4.02,.39);
- \coordinate (Q) at (2.90,2.43);
- \coordinate (T) at (4.80,1.44);
- \coordinate (P) at (2.06,2.48);
- \coordinate (M) at ($(Q)!.40!(T)$);
- \draw[patharrow,direct] (Z)--(S) node[pos=.5,below=2.5pt,text=direct] {$-\tau u$};
- \fill[direct] (S)circle(1.65pt) node[below=2pt,text=direct] {$S$};
- \fill[ink] (Z)circle(1.8pt) node[left=1pt] {$z_t$};
+\begin{tikzpicture}[font=\sffamily\fontsize{9.4}{11}\selectfont,line cap=round,line join=round,
+  vec/.style={-{Stealth[length=5.5pt,width=4.8pt]},shorten >=1.15pt,line width=1.4pt},
+  gap/.style={muted,dashed,line width=.85pt},
+  tit/.style={font=\sffamily\bfseries\fontsize{9.8}{11}\selectfont,inner sep=0pt,anchor=west},
+  sub/.style={font=\sffamily\fontsize{8.8}{10}\selectfont,anchor=west,inner sep=0pt}]
+\draw[line,line width=.45pt] (5.52,-.04)--(5.52,3.85) (11.32,-.04)--(11.32,3.85);
+\foreach \off/\l/\t in {0/a/Direct prediction,5.8/b/Two shorter jumps,11.6/c/One training target}{
+ \begin{scope}[shift={(\off,0)}]
+ \node[tit] at (0,3.69) {(\l)\hspace{5pt}\t};
+ \coordinate (Z) at (.48,1.35);
+ \coordinate (Q) at (3.25,2.84);
+ \coordinate (S) at (4.20,.80);
+ \coordinate (T) at (4.75,2.03);
+ \coordinate (I) at (1.86,2.77);
+ \coordinate (M) at ($(Q)!.41!(T)$);
+ \draw[ink,vec] (Z)--(S);
+ \ifnum\pdfstrcmp{\l}{a}=0
+   \draw[gold,vec] (Z)--(Q) node[pos=.54,above left=-1pt] {$-\tau Q_a$};
+   \draw[gap] (Q)--(S);
+   \node[ink] at (2.18,.73) {$-\tau u$};
+   \fill[gold] (Q)circle(1.72pt) node[right=1pt] {$Y_Q$};
+   \node[sub] at (.05,.07) {MeanFlow gives \textcolor{gold}{$Y_Q$} from a derivative.};
+ \fi
+ \ifnum\pdfstrcmp{\l}{b}=0
+   \draw[green,vec] (Z)--(I) node[pos=.52,above left=-1pt] {$F_{t,s}$};
+   \draw[green,vec] (I)--(T) node[pos=.57,above=1.2pt] {$F_{s,r}$};
+   \draw[gap] (S)--(T);
+   \fill[green] (I)circle(1.75pt) node[above=1pt] {$z_s$};
+   \fill[green] (T)circle(1.75pt) node[right=0pt] {$T_s$};
+   \node[sub] at (.05,.07) {Detach both jumps to obtain \textcolor{green}{$T_s$}.};
+ \fi
+ \ifnum\pdfstrcmp{\l}{c}=0
+   \draw[muted,line width=.9pt] (Q)--(T);
+   \draw[ink,vec,line width=1pt,densely dashed] (S)--(M);
+   \fill[gold] (Q)circle(1.8pt) node[above left=-1.6pt] {$Y_Q$};
+   \fill[green] (T)circle(1.8pt) node[right=.05pt] {$T_s$};
+   \fill[ink] (M)circle(2.12pt) node[above right=.2pt] {$Y_\rho$};
+   \node[ink] at (2.04,1.88) {update $S$};
+   \node[sub] at (.05,.07) {$Y_\rho=(1-\rho)\,\textcolor{gold}{Y_Q}+\rho\,\textcolor{green}{T_s}$};
+ \fi
+ \fill[ink] (S)circle(1.68pt) node[right=2pt] {$S$};
+ \fill[ink] (Z)circle(1.68pt) node[left=.2pt] {$z_t$};
  \end{scope}
 }
-\begin{scope}
- \coordinate (Z) at (.49,1.12); \coordinate (S) at (4.02,.39);
- \coordinate (Q) at (2.90,2.43);
- \draw[patharrow,base] (Z)--(Q) node[midway,below right=-.2pt,text=base] {$-\tau Q_a$};
- \draw[-{Stealth[length=4.4pt]},muted,line width=1pt] (Z)--(.86,2.41) node[above=0pt,text=muted] {$-a$};
- \draw[gap] (Q)--(S) node[pos=.50,right=1pt,text=muted] {$S-Y_Q$};
- \fill[base] (Q)circle(1.85pt) node[above right=-1pt,text=base] {$Y_Q$};
- \fill[ink] (Z)circle(1.8pt);
-\end{scope}
-\begin{scope}[shift={(5.81,0)}]
- \coordinate (Z) at (.49,1.12); \coordinate (S) at (4.02,.39);
- \coordinate (T) at (4.80,1.44); \coordinate (P) at (2.06,2.48);
- \draw[patharrow,teacher] (Z)--(P) node[pos=.51,above left=-.7pt,text=teacher] {$F_{t,s}$};
- \draw[patharrow,teacher] (P)--(T) node[pos=.58,above=2pt,text=teacher] {$F_{s,r}$};
- \fill[teacher] (P)circle(1.8pt) node[above=0pt,text=teacher] {$z_s$};
- \draw[gap] (T)--(S) node[pos=.72,right=2.7pt,text=muted] {$S-T_s$};
- \fill[teacher] (T)circle(1.85pt) node[above right=-1pt,text=teacher] {$T_s$};
- \fill[ink] (Z)circle(1.8pt);
-\end{scope}
-\begin{scope}[shift={(11.62,0)}]
- \coordinate (Z) at (.49,1.12); \coordinate (S) at (4.02,.39);
- \coordinate (Q) at (2.90,2.43); \coordinate (T) at (4.80,1.44);
- \coordinate (M) at ($(Q)!.40!(T)$);
- \draw[muted,line width=.9pt] (Q)--(T);
- \draw[patharrow,mix] (Z)--(M);
- \draw[-{Stealth[length=4.5pt]},densely dashed,line width=.97pt,mix,shorten >=2pt] (S)--(M);
- \fill[base] (Q)circle(1.85pt) node[above left=-1pt,text=base] {$Y_Q$};
- \fill[teacher] (T)circle(1.85pt) node[above right=-1pt,text=teacher] {$T_s$};
- \fill[mix] (M)circle(2pt) node[above right=0pt,text=mix] {$Y_\rho$};
- \node[text=mix,anchor=west,inner sep=0pt] at (.26,2.12) {$\rho=\dfrac{B}{A+B}$};
- \fill[ink] (Z)circle(1.8pt);
- \fill[direct] (S)circle(1.65pt);
-\end{scope}
 \end{tikzpicture}
 \end{document}

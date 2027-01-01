@@ -1,22 +1,19 @@
 \section{What the sampler optimizes}
 \label{app:schedule}
 \subsection{A fixed-budget Bellman recursion}
-The composition identity has a precise connection to a Bellman recursion \citep{bellman1952dynamic}. Fix the dynamics, terminal observable $f$, and no running cost. Its value $V_t(z)=f(\Phi_{t,r}(z))$ obeys $V_t=V_s\circ\Phi_{t,s}$. Taking $f$ to be the coordinate functions recovers the flow identity. This is evaluation under fixed dynamics. There is no control minimization in \eqref{eq:xt}. In contrast, a planner with $k$ steps left on a time grid can minimize an additive cost via the recurrence
+For fixed dynamics and a terminal observable $f$, $V_t(z)=f(\Phi_{t,r}(z))$ solves $\partial_t V_t+v^\top\nabla V_t=0$ with $V_r=f$ and obeys $V_t=V_s\circ\Phi_{t,s}$. Coordinate observables recover composition. There is no minimization in \eqref{eq:xt}. A sampler with $k$ jumps left can instead minimize additive costs on a time grid \citep{bellman1952dynamic},
 \begin{equation}
-V_k(t)=\min_{r<t}\{W(t,r)+V_{k-1}(r)\}.
-\label{eq:dp}
+ V_k(t)=\min_{r<t}\{W(t,r)+V_{k-1}(r)\},\qquad
+ V_0(0)=0,\quad V_0(t>0)=V_{k>0}(0)=+\infty .
+ \label{eq:dp}
 \end{equation}
-BOSS and fixed-budget variants of CoTj use this kind of graph objective.
-
-Let times be vertices of a descending directed acyclic graph. Keep one edge $t\to r$ for each allowed jump $r<t$. With $V_0(0)=0$, $V_0(t>0)=+\infty$ and $V_{k>0}(0)=+\infty$, \eqref{eq:dp} returns the minimum additive cost among paths of exactly $K$ edges from 1 to 0. To see this, condition on the first edge. Since its cost is fixed, replacing any subsequent path by a cheaper path with the same remaining budget improves the full path. This proves optimality by induction. A dense grid of $N$ vertices requires $O(KN^2)$ arithmetic after cost estimation. The key assumption is that a future cost depends only on the current vertex and remaining budget.
-
-\textbf{Continuous interpretation of the training identity.} For a differentiable deterministic flow, $V_t(z)=f(\Phi_{t,r}(z))$ solves $\partial_t V_t+v(z,t)^\top\nabla V_t=0$ with $V_r=f$. This is the backward transport equation along fixed characteristics. Bellman optimal control would additionally specify admissible actions, dynamics under each action and an optimized cost. Regularizing flow composition neither selects a path by binary search nor asserts that its endpoints solve a control problem.
+Conditioning on the first edge yields the remaining subproblem. For $N$ vertices and costs independent of the preceding path, the recurrence finds the cheapest $K$-jump schedule in $O(KN^2)$ time.
 
 \textbf{BOSS.} In descending time, the Euler version of Bellman Optimal Stepsize Straightening \citep{boss} estimates the squared deviation of a single jump from a fine reference trajectory. If $Y$ denotes a fine numerical solution of the same model, its edge cost takes the form
 \begin{equation}
  W_{\rm B}(t,r)=\E\norm{Y_r-[Y_t-(t-r)v_\theta(Y_t,t)]}^2 .
 \end{equation}
-This calibrates local integration errors along a simulated trajectory. BOSS further trains the field to perform well on the selected intervals. A native MeanFlow map would replace the bracket with $F_{t,r}(Y_t)$.
+BOSS further trains on the selected intervals. For MeanFlow the bracket becomes $F_{t,r}(Y_t)$.
 
 \textbf{CoTj.} Chain-of-Trajectories \citep{chen2026cotj} builds a time-dependent reconstruction profile on canonical noisy inputs and allows conditioning and adaptive lengths. We consider a fixed-budget, population-averaged version for linear interpolation. For $Z_t^\star=(1-t)X+t\epsilon$ the endpoint adaptation uses
 \begin{equation}
@@ -24,56 +21,26 @@ This calibrates local integration errors along a simulated trajectory. BOSS furt
  C(t)=\E\norm{\widehat X_0-X}^2,\qquad
  W_{\rm C}(t,r)=\left(\frac{t-r}{t}\right)^2 C(t),\qquad t>0 .
 \end{equation}
-A fixed source credit $-C(1)$ leaves the selected path unchanged. This cost avoids evaluating the network on every edge. The exact paired jump error is $(t-r)^2\E\norm{u_\theta(Z_t^\star,r,t)-(\epsilon-X)}^2$. The endpoint formula reproduces it for a destination-independent velocity. A MeanFlow output generally depends on $r$, so the scaling can fail even with a perfect model.
+Subtracting $C(1)$ once leaves the optimizer unchanged. The true paired error is $(t-r)^2\E\norm{u_\theta(Z_t^\star,r,t)-(\epsilon-X)}^2$. The scaling in $W_{\rm C}$ is exact for a destination-independent velocity but can fail for a MeanFlow map.
 
-\textbf{A diagnostic for the starting cost.} Take $\sigma=1$ in \eqref{eq:gauss} and use the exact flow without bias. Every schedule maps noise to a sample with the correct law. Yet $\Phi_{1,0}(\epsilon)=\epsilon$ is independent of the paired training image and $C(1)=2d$. For $r=3/4$, the paired jump error is $d[(\sqrt{10}/4-3/4)^2+1/16]\simeq0.06415d$, while $W_{\rm C}=0.125d$. A large $C(1)$ can reflect unresolved pairing rather than poor generation. Giving it a large coefficient favors an early short jump, which need not improve the generated law.
+\textbf{A large starting cost can arise under exact transport.} Set $\sigma=1$ in \eqref{eq:gauss}. Every exact schedule gives the correct law, yet $\Phi_{1,0}(\epsilon)=\epsilon$ is independent of $X$ and $C(1)=2d$. At $r=3/4$ the paired error is $d[(\sqrt{10}/4-3/4)^2+1/16]\simeq0.06415d$, while $W_{\rm C}=0.125d$. The large source cost favors short first jumps even here.
 
-\textbf{Marginal costs.} An alternative scores the one-jump pushforward $(F_{t,r})_\#q_t$ against the reference marginal $q_r$, with $q_t=\mathcal L(Z_t^\star)$. Our sliced version projects both samples onto a common collection of directions, sorts each projection, and takes the root mean squared difference of corresponding order statistics. It ignores the artificial pairing of images with initial noises. The full $W_2$ metric has a useful interpretation. If $F_i$ is $L_i$-Lipschitz, $\nu_i$ the actual input law to step $i$ and $q_i$ the desired law, then
+\textbf{Marginal costs.} We compare $(F_{t,r})_\#q_t$ with $q_r$, where $q_t=\mathcal L(Z_t^\star)$. Our sliced cost is the root mean squared difference of sorted projections along common directions. For the full $W_2$ metric, an $L_i$-Lipschitz map $F_i$ with input law $\nu_i$ satisfies
 \begin{equation}
  W_2((F_i)_\#\nu_i,q_{i+1})
  \le L_i W_2(\nu_i,q_i)+W_2((F_i)_\#q_i,q_{i+1}).
 \end{equation}
-The inequality follows from a coupling of the inputs and the triangle inequality. It propagates earlier errors by downstream Lipschitz factors. A finite set of sliced distances is a proxy and does not automatically supply this upper bound. Neither latent-space sliced matching nor paired reconstruction is identical to FID, which compares Gaussian feature moments.
+This follows by coupling and the triangle inequality. A finite set of projections need not bound the full distance.
 
 \subsection{Why optimizing the edges can miss the best path}
 Given maps $F_i$ and a reference trajectory $y_i$, let $\delta_i=F_i(y_i)-y_{i+1}$ and let $P_i$ be the downstream Jacobian product from $i+1$ to the output. For a fixed finite horizon and bounded second derivatives, first-order propagation of small local errors gives endpoint error $\sum_iP_i\delta_i+O(\max_i\norm{\delta_i}^2)$ when the initial states coincide. Squaring the linear term produces
 \begin{equation}
  \sum_i\E\norm{P_i\delta_i}^2+2\sum_{i<j}\E\ip{P_i\delta_i}{P_j\delta_j}.
 \end{equation}
-The products depend on later edges and the cross terms retain the history. For a simple obstruction, take scalar accumulated errors $+1$ and $-1$ reaching the same time with one edge left. If available corrections are $+1$ and $-1$, the best continuation reverses between histories. A time-only dynamic program cannot make both choices. One can augment its state or optimize a bound, but the original pathwise cancellation is lost unless the extra information is retained.
+The products depend on later jumps and the cross terms retain history. If errors $+1$ and $-1$ reach the same node with corrections $\pm1$ available, each needs a different correction. Exact cancellation requires more state than time alone.
 
-For two calls, an additive proxy gives $J(h)=W(1,h)+W(h,0)$. In the endpoint example, $J(h)=C(1)(1-h)^2+C(h)$. An interior optimum solves $C'(h)=2C(1)(1-h)$. If $C''(h)>-2C(1)$ throughout and the derivative changes sign, this solution is unique. For $C(h)=ah^2$ with $a>0$, the result is $h=C(1)/(a+C(1))$. This is optimal for the assumed cost model. It provides no universal closed-form minimizer of FID.
+With two calls, $J(h)=W(1,h)+W(h,0)=C(1)(1-h)^2+C(h)$ for the endpoint cost. An interior optimum satisfies $C'(h)=2C(1)(1-h)$. It is unique if $C''>-2C(1)$ throughout and $J'$ changes sign. A quadratic surrogate $C(h)=ah^2$ for interior $h$ gives $h=C(1)/(a+C(1))$ for $a>0$. This optimizes the surrogate without guaranteeing minimal FID.
 
 \clearpage
-\subsection{What the measurements support}
-\textbf{Geometric rollout.} In the six-call CIFAR-10 routine, base times are $(1,h,hq,hq^2,hq^3,hq^4,0)$, with $h\in\{0.26,0.32,0.38\}$, $q\in\{0.45,0.55,0.65\}$ and initial standard deviation 1.014. The routine refines the best two candidates by perturbing the head, ratio, scale or individual times. It uses 4,096 samples on seed 1319 to screen and 16,384 on seed 1601 to rerank three finalists. The resulting grid need not be exactly geometric. Calibration generates full trajectories. Its cost is separate from the NFE per image after selection.
 
-\begin{table}[ht]
-\centering
-\caption{\textbf{CIFAR-10, six calls.} Mean FID over seeds 2237 and 2621 with 50,000 generated images per seed. Each row keeps a single checkpoint. The uniform arm starts at unit standard deviation, the refined arm at 1.014.}
-\label{tab:sampling}
-\begin{tabular}{lrrrr}
-\toprule
-Auxiliary & Epoch & Uniform & Previous tuned grid & Refined geometric grid\\\midrule
-XT & 9 & 4.71 & 2.05 & 2.05\\
-VT & 8 & 4.75 & 2.05 & 2.05\\\bottomrule
-\end{tabular}
-\end{table}
-Both tuned paths give the same displayed scores. At full precision the refined grid helps XT slightly and hurts VT slightly. This is a joint test of times and initial noise. No direct BOSS versus CoTj ranking follows from these rows.
-
-\begin{table}[ht]
-\centering
-\caption{\textbf{B/2, two calls.} Fixed $h=0.36$ versus per-checkpoint calibration. Means cover the same 16 checkpoints per row from 114k to 200,160 updates. Columns at right count lower, tied and higher FIDs after calibration.}
-\label{tab:heads}
-\begin{tabular}{lrrrrrrr}
-\toprule
-Main & $P$ (\%) & Fixed & Selected & Change & Lower & Tied & Higher\\\midrule
-\tabinput tables/b2_sampler-display.tex
-\bottomrule
-\end{tabular}
-\end{table}
-For each B/2 checkpoint, the search used seed 19 and 8,192 images per candidate, followed by seed 0 and 50,000 images. Ties reuse the fixed grid. The sign of the mean change depends on the main loss. Time selection can be consequential when the initial grid is poor and barely measurable once a good fixed grid is available.
-
-\textbf{Can midpoint selection reverse the loss comparison?} At 72k on B/2 with $P=75\%$, we compared $\beta=0.1$ with $\beta=0$ at nine midpoints and three generation seeds, plus two seeds at $h=0.42$ (50k samples per score). The penalty won 2 of 29 pairs, both on the same seed. On the three seeds common to all nine midpoints, the mean FID favored the original loss at every midpoint. The most favorable difference was $-0.00441$ at $h=0.44$. Freezing that midpoint and changing only the generation seed gave $+0.02314$ and $+0.02981$ on seeds 41001 and 41002. These checks assess sampling variability for one pair of trained models.
-
-\textbf{Why a selected minimum needs a second evaluation.} Write $\widehat F_i$ for the estimated FID of candidate $i$. Regardless of dependence, $\E[\min_i\widehat F_i]\le\min_i\E[\widehat F_i]$ by pointwise comparison with each candidate. Selecting seeds can therefore create an advantage without changing the generator. For an independently re-evaluated selected candidate $I$, the conditional expectation of the new score is its own protocol mean, provided the full protocol is fixed before generating the new samples. Changing the grid during re-evaluation changes that estimand. This is why Table~\ref{tab:cifar}E lists both sets and why a comparison of minima cannot replace paired loss ablations.
+\input{sections/sampler-ablation}

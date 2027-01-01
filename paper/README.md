@@ -1,58 +1,101 @@
-# β-Flow · ICML 2027 内部稿 v14
+# β-Flow for MeanFlow Post-Training with Two-Step Targets
 
-用 TeX Live 运行下列命令。论文和独立样图页都可离线编译，图表已随附。正文 6 页，加参考文献及附录共 22 页。未投稿。作者和历史实验元数据在源码中，整包不适合匿名投稿。
+Internal ICML 2027 draft v23. This source bundle includes author identifiers, provenance records and model-specific scripts. Keep it separate from anonymous submission materials. No manuscript has been submitted.
+
+## Build and verify
+
+Run the commands in the extracted source directory. TeX Live, latexmk, BibTeX and the included ICML style are sufficient for the PDF. The analysis checks use Python 3, NumPy and Pillow. Plot regeneration also uses Matplotlib and LaTeX fonts, including Helvetica.
 
 ```sh
 latexmk -pdf -interaction=nonstopmode -halt-on-error main.tex
-latexmk -pdf -interaction=nonstopmode -halt-on-error gallery.tex
-latexmk -pdf -interaction=nonstopmode -halt-on-error paired-tables.tex
+python3 analysis/pairs.py --check
+python3 analysis/cifar_ablation.py --check
+python3 analysis/check.py
+python3 analysis/check_opening.py
+python3 analysis/check_headlines.py
+python3 analysis/sampler_ablation.py --check
 ```
 
-论文题为 β-Flow for MeanFlow Post-Training with Two-Step Targets。附录 C 给出单步和两步 FID 可以反向变化的例子。附录 H 用一页说明训练阶段、特征统计和 Jacobian energy 的实测结果。附录 I 展示 L/2 到 120k 的曲线、Snap XL/2 用同一 EMA 更换中点的复测，以及原生 iMF 和 IMM 的首轮结果。
+The output has 8 main pages and 28 pages total. The PDF includes its own images. The checks above use archived measurements. The optional synthetic experiment below trains small models on CPU. No image metrics are reconstructed from generated features.
 
-## 复核
+## Known-flow diagnostic in Section 4 and Appendix K
+
+The raw measurements in analysis/condition are distinct from the image evaluations. Verify all archived aggregate counts, model-wise changes, coverage, intervals, held-out risks, and the LaTeX rows for Tables 19 and 20 with the following commands. NumPy and SciPy suffice.
+
+    python3 analysis/condition/summarize.py
+    python3 analysis/condition/report.py
+
+To regenerate Figure 3 from the data, run python3 analysis/condition/plot.py. The horizontal value is the break-even fraction estimated on the first set of 8,192 queries. Vertical offsets only separate points. The numbers used in Table 19 come from a different set of queries. The oracle fraction needs access to exact endpoints. It was never used in post-training image models.
+
+For a full CPU replay, work in a copy of analysis/condition. Use Python 3.11, PyTorch 2.4.0, scipy and numpy. The following scripts recreate the CSV files. Numerical tolerances may vary across hardware. See protocol.md for the initial frozen-output test and followup.md and calibration.md for the two extensions. The latter were designed after inspecting the first set of models. All three scripts repeat the first 64 MF initializations as needed. Replayed initializations count only once. The calibration test adds 32 training seeds for a second mixture. The two post-training arms resume the original 64 checkpoints with matched Adam states and streams.
+
+    python3 test_condition.py
+    python3 summarize.py --write
+    python3 followup.py
+    python3 calibrate.py
+    python3 report.py --write
+    python3 plot.py
+
+To regenerate exact numeric values, rerun the two checks above and compare the new CSV files with the originals. If measurements change, reconcile any inline numbers with those CSV files before compiling. The configuration and measured risk in the first experiment apply to an independently adjustable output. The follow-up evaluates shared network parameters without EMA.
+
+## Figure 1
+
+The four rows show MeanFlow, iMF, α-Flow and β-Flow in that order. The last row still shows the interim 6k FIDs. One and two calls occupy opposite sides of the same row. The first four of eight fixed draws appear in the paper. The image files and manifests for the three available methods are in figures/opening. The gray scores with a dagger are external reference values. The plots and primary tables use full-precision data before display truncation.
+
+To reproduce the interim row, use the Snap MeanFlow XL/2 continuation snap-xl-mf-bellman-20261223/snap_xt_p0, XT, P=0, β=0.1, 6,000 updates. Verify the original EMA and its provenance before rendering. The selected midpoint is 0.297585. When the final run is selected, update the scores, midpoint, checkpoint metadata, captions, sample exports and matching checks together. See analysis/export_opening.py for required model dependencies, --ema and --ema-sha256. Use the verified state dictionary. Generate all 16 images and beta.json, then run analysis/check_opening.py before compiling. The eight gray cells reserve space for the missing β-Flow samples. Verified images replace the cells automatically. Ensure the pending note disappears. Inspect the matching labels, Gaussian hashes and images. The gallery.tex file is an internal proof sheet.
+
+Supplementary sample panels are kept as a template in sections/samples.tex with a prespecified manifest in figures/samples. They are disabled in the PDF. Define IncludePairedGallery only after verifying all 120 outputs and the associated checkpoints.
+
+## Figures and tables
+
+Figure 2 gives the training construction. Figure 3 on page 5 plots the direction diagnostic. Page 6 places Figure 4 (the six B/2 trajectories) above Figure 5 (matched differences). The absolute curves show selected points from the release through 72k. The control at P=0 ends at 24k. Matched bars use every available pair at 6k intervals. In both panels a negative difference favors the regularized run. The vertical scales differ.
+
+Tables 1 and 2 on page 7 compare reevaluated releases with their continuations at 1, 2, 4 and 6 calls. Boldface marks lower FID within a row at the same NFE. Dashes mark missing or inapplicable entries. Tables 7 and 8 separate published results from local evaluations in parentheses. The reference for the Snap model is the reproduction by Zhang et al. The Gsunshine and original MeanFlow CIFAR-10 models are separate entries. Table 9 gives the training recipe.
+
+Table 7 filters the seven post-training rows only. It uses the same EMA as Table 1 at both budgets. Compare each full-precision FID against the reevaluated release before truncating. A circle means the measured FID did not improve. Dashes indicate unavailable or inapplicable values. Table 1 and data/paired.csv preserve every paired value. The two evaluation points of the short ZhuYu XL/2 MF run are in data/imagenet.csv. The stop at update 15,967 is recorded under xl-xt-15967 in the archived experiment summary at commit 3ffb863a4230537570f407c2c05a808c736f26fe.
+
+Table 3 on page 8 reports win counts and signed mean changes for CIFAR-10 in units of 0.001 FID. Tables 10–13 give the paired scores, final scores, minima and counts over time. Tables 14 and 15 cover batch size and held-out evaluation. Absolute FIDs in the short ablations use six decimals. Table 6 uses four decimal places. Other absolute scores use two. Absolute scores are truncated toward zero.
+
+The four- and six-call ImageNet scores are in data/imagenet_nfe46.csv. Sources are the archived reproduction/results files at 3ffb863a4230537570f407c2c05a808c736f26fe and the local data/b2_72k.csv. The three SiT releases and five eligible continuations supply 16 distinct measurements. The B/2 release and post-training grids differ. Repeated release values belong to a single evaluation at each budget.
+
+## Selection and matched controls
+
+Table 1 uses one EMA per reported configuration, selected by the lowest original two-call FID. The retrospective Snap check at 48k is separate. Figure 1 uses the 6k Snap example. Table 1 uses 36k for the same P=0 configuration. The B/2 MF row uses P=0 and 200,160 updates. Table 16 contains additional lengths and B/2 interval comparisons. Table 17 covers the training windows and Table 18 the native transfer runs. Figure 8 follows the long B/2 and L/2 continuations. Neither has a control for its full length.
+
+Tables 3 and 10–13 use data/cifar.csv, restricted to 22 MF runs at batch size 64 through ten epochs. Table 3 compares six distinct pure MF controls with β=0.1 at epochs eight and ten. At P=25% each learning rate shares a single control counted once with VT. The two-call comparisons require identical midpoints and initial noise scales. Only epochs 8–10 share the final two-call grid across all 22 runs. These are retrospective comparisons with one training seed. The anonymous metrics bundle includes a separate verifier for all 220 observations.
+
+## Regenerating figures and tables
+
+From the root of this bundle, run the following commands and repeat the build and verification steps above. The released PDF and the generated tables and figures are included.
 
 ```sh
 python3 analysis/display_tables.py
-python3 analysis/beta_effect.py
+python3 analysis/figures.py
 python3 analysis/b2_curves.py
 python3 analysis/l2_trajectory.py
-python3 analysis/pairs.py --check
-python3 analysis/check.py
-python3 analysis/check_opening.py
+python3 analysis/review_figures.py
+python3 analysis/sampler_ablation.py
+pdflatex -no-shell-escape -halt-on-error -interaction=nonstopmode -output-directory=figures analysis/trajectory.tex
 ```
 
-需要 NumPy、Pillow 和 Matplotlib。重新绘制图 3、5 和 7 需要 TeX Live 的 Times 字体和 Computer Modern 数学字体。除 CIFAR-10 消融表外，绝对 FID 向零截断至小数点后两位。差值与排名在截断前计算。
+The trajectory source draws Figure 2. The B/2 script draws Figure 4. The review script produces Figures 5, 8 and 9. The remaining numerical figures use the analytical example, feature moments and L/2 trajectory. The table script also refreshes the detailed CIFAR-10 comparisons and the archived long-format display.
 
-- 第 6 页两张主表只有两列分数。Starting point FID 是本组对发布权重在零步时的实测，Post-training FID 是以该权重为起点后训练所得的 EMA 实测。表 1 的 15 行按 NFE 1 / 2 排列，表 2 的 3 行按 NFE 1 / 2 / 4 / 6 排列。表 2 第一行的起点未测 NFE 4、6，保留短横线。data/paired.csv 的 start 和 post 成对存放原始分数、显示分数、样本数、评测种子和来源。
-- 第 5 页图 3 展示在相同起点、更新次数和采样网格上 β=0.1 相对 β=0 的 FID 变化。P=0 到 24k，P=75% 到 72k。NFE 1 和 2 共 32 组，负值表示正则带来改善。CIFAR-10 的短训对照原始数值保留在 data/cifar_matched.csv。
-- 附录 E 的表 5 对每个纳入的后训配置只报告一行。按正式评测的完整精度 NFE 2 FID 选最低点，NFE 1 采用同一 EMA。B/2 用固定 h=0.36，普通 MF L/2 用 h=0.20，其他用各检查点原筛选网格。Snap 48K 在选定网格之外的事后复测单独放在附录 I。新增轮数按 5,004 次更新一轮取最近整数，Updates 保留准确步数。表 6 仍区分筛选与独立复测。
-- 第 18 页的图 5 连接 0、6、12、24、48 和 72k 六个实测点。黑点来自 data/starts.csv，对应 [ZhuYu 发布权重的 50k 实测](https://github.com/AnthonyHongXiao/Meanflow/blob/abc67ee/reproduction/results/imagenet-b2-posttraining/release-seed-0.json)。两步评测的第一段从 h=0.40 变为 h=0.36，变化同时包含采样路径与训练的影响。四条 MF 曲线的 48 个检查点均已核对四步和六步数据，灰色共享边界曲线只有一步和两步评测。
-- 表 8 直接读取 data/cifar.csv 中 22 组实验前 10 轮的 220 条记录，按完整精度选择每档最低 FID，显示第 10 轮和最低值时向零截断至小数点后六位。
-- 第 22 页图 7 给出 ZhuYu SiT-L/2 共享边界续训的 42 个观测点。在 108k 时一步 FID 首次低于起点，120k 达到 3.87 / 3.23。起点和终点的两步中点不同。公式 (45) 将 Snap XL/2 的两步 FID 变化按训练和采样网格拆开。表 1 保留按既定规则选出的网格，附录单独给出事后固定网格复测。
-- 第 22 页表 12 对比原生双头 iMF B/2 的两种批量和 IMM 的首轮结果。批量 256 和 1024 的 iMF 各处理 1,281,024 个样本，分别更新 5,004 和 1,251 次。原生 iMF 保留双头、EMA、AdamW 和原损失，IMM 从发布 EMA 初始化，使用新优化器。两者都缺同预算 β=0 对照。native_imf 目录包含独立补丁、检查脚本及恢复记录。
-- 图 1 为 8 列样图中的前 4 列，Figure 1 的 iMF 行使用作者推理权重。附录 G 的 120 个图位属于另外三套对照。此前的 hinge 在附录 F.2。
+## Sampler ablation
 
-v14 补入 ZhuYu L/2 在普通 MF 主损失下的 XT 记录。P=50%，学习率 3e-6，β=0.1。data/l2_mf.csv 逐行取自[原始固定路径记录](https://github.com/AnthonyHongXiao/Meanflow/blob/cee5d3817ec9f13aac13a97fea7d58dc78be1f11/reproduction/results/imagenet-curves/fid.csv#L302-L461)中的 l_source 和 l_xt_official_r50_w0p1，按 seed 0、50,176 张图、NFE 1 和 2 筛出 14 行。6 个后训测点的两档最低均在 3,000 步，最后一次评测在 18,000 步，训练在 19,535 步停止。共享边界版本另列 120,000 步。两者的中点和时长不同。核查 v13 盘点清单时请按固定版本的行号，并按实验标识匹配新版。
+The manuscript links Section 5.5 to the screening figure and the fixed-weight comparisons in Appendix E. Pages 17–18 contain Figure 7 and Tables 4–6. The numerical checks and plot generator are in analysis/sampler_ablation.py. It reads the packaged data and can run without a model. Use --check to compare the new tables with the data without writing files.
 
-记录来自 [MeanFlow 固定版本](https://github.com/AnthonyHongXiao/Meanflow/tree/6fdb7ac7fe98161751576d220a8d606a82e465ad/reproduction)。本版增加了[后训练记录](https://github.com/AnthonyHongXiao/Meanflow/tree/4c03a5b238445e4f7d2a43a1c29aff3611c5f9ab/reproduction/results/posttrain-t12-01)。data/b2_nfe2_screen.csv 记录筛选与独立复测，data/cifar_matched.csv 记录配对路径和 EMA 摘要，data/imagenet_late.csv 补充 L/2 及 Snap XL/2。data/l2_120k.csv 和 data/snap_48k.csv 保存两条曲线的逐点数值，data/posttrain 保存了两组 Snap 48k 的正式评测与复测、原生 iMF 和 IMM 的评测记录。编稿时没有重跑训练或重新计算 FID。
+The original archive is optional. For an independent extraction, pass the reproduction/results directory to analysis/extract_midpoint.py and analysis/extract_schedules.py. Both scripts write to data/. The latter reads B2-sampler-benchmark/verified-2-4-20261218.json and plans/frozen.json, cross-checks the 21 original two-call observations against data/b2_nfe2_screen.csv and includes six additional paired observations from the two local probes. No four-call scores were imputed for those probes. Table 5 uses data/imagenet.csv and data/imagenet_late.csv. Table 6 reads the two held-out seeds in data/sampling.json.
 
-附录表 6 的两组 CIFAR-10 无条件生成基线均按 NFE 1 / 2 / 4 / 6 排列。[Zhou 等人 Table 1](https://arxiv.org/pdf/2503.07565#page=7) 报告的 IMM 为 3.20 / 1.98 / - / -，[Kim 等人 Table 1](https://arxiv.org/pdf/2310.02279#page=8) 报告的 CTM 为 1.98 / 1.87 / - / -。两者目前只有引用值，未列入主表。
+## Two-call midpoint screen
 
-## 主表的结果来源与执行计划
+Run `python3 analysis/extract_midpoint.py PATH/TO/reproduction/results` on the archive at commit `3ffb863a4230537570f407c2c05a808c736f26fe`. This recreates `midpoint_screen.csv` in data/. The files read are `xt-ten/current.json` for B/2 and XL/2 and `progress/verified-windows.json` for L/2. The latter includes 24k. Its screen records agree exactly with the earlier snapshot at 6k, 12k and 18k. The relevant arms are `b_imf_xt_w1_p50`, `l_imf_xt_w1_p50` and `xl_imf_xt_w1_p50`. All use the shared-boundary surrogate on ZhuYu SiT, XT, P=0.50, learning rate 3e-6 and coefficient 0.1.
 
-B/2 第 200,160 步使用已完成的 P=0、β=0.1 轨迹，等预算 β=0 续训暂停，终点仍待回传。XL/2 没有同预算纯 MF 续训。原生 iMF B/2 已有首轮，原生 iMF XL/2 只有起点，放在附录 I。表 1 将以 ZhuYu MF 为起点、共享边界的 iMF_sb 与原生双头 iMF 分列。ImageNet IMM 的起点为本组实测 s_a1，w=1.25。使用 CFG 的一步对应两次网络计算。已测数值与新排程分开记录。[训练端任务单](https://github.com/AnthonyHongXiao/Meanflow/blob/9a52eb57df7b3e7355c895fce2b7565c2dbb38e8/reproduction/POSTTRAIN-T12-01.md) 规定各项任务和验收口径。native_imf 中的双臂示例仅供额外对照时参考。
+For each arm, read the NFE 2 screen records at 6k, 12k, 18k and 24k updates, then intersect candidate sets over all 12 model-checkpoint combinations. Six interior times remain (0.12, 0.20, 0.25, 0.35, 0.50, 0.68), yielding 72 rows. Each uses generation seed 19 with 8,192 samples. Preserve these as screening measurements separate from the 50,000- or 50,176-image evaluations. Step counts refer to additional updates.
 
-## 样图与权重
+For each model, let D(k,h) = FID(k,h) − FID(6k,h). Panel (a) shows D(24k,h). Panel (b) shows D(k,0.12) − D(k,0.50). A positive contrast indicates greater improvement at h=0.50 relative to h=0.12, irrespective of absolute ranking. These are descriptive contrasts from a single screening seed. Initial weights, guidance and pretraining duration vary across models.
 
-[存储核查](https://github.com/AnthonyHongXiao/Meanflow/blob/4c03a5b238445e4f7d2a43a1c29aff3611c5f9ab/reproduction/results/reconnect-20261229/storage.md)记录了保留的 CIFAR-10 长训第 9 轮和 ZhuYu B/2 第 200,160 步 EMA。CIFAR-10 短训第 6,248 步的分数仍有原始记录，XT 权重已清理。附录 G 的 C 组样图需要恢复对应权重或重新配对训练。第 9 轮长训权重不能代替这组短训。
+## Review copy
 
-每个方法的样图、噪声哈希和文件哈希在 figures/opening。尚缺 snap-xl-mf-bellman-20261223 的 snap_xt_p0 第 6000 步 EMA，不能拿其他模型替换。拿到正确权重后，先核对来源与摘要，导出纯权重 state_dict，按 export_opening.py 的 --ema 和 --ema-sha256 参数使用。输出只接受匹配的模型键名。填图后须更新图注和附录中缺图说明。
+The red layer in draftmarks.tex identifies provisional results and pending material. Defining CleanDraft hides editorial notes and removes color from provisional statements. It does not complete missing experiments. Check sections/abstract-results.tex when new evaluations arrive. The two-step XL/2 improvement combines post-training and a changed midpoint. The 18k Snap DiT-XL/2 result uses the release midpoint of 0.50. Neither measures the isolated effect of the penalty.
 
-本次采样使用 Python 3.11 和 PyTorch 2.4.0 CPU。复现实验须另备公开代码和权重，默认以项目 tmp 为根目录，也可用 --tmp 指定。安装对应仓库依赖后，每个方法单独运行 python3 analysis/export_opening.py MODEL。模型与 VAE 的摘要见脚本和 JSON。
-
-- mf 和 alpha 依赖 [Snap](https://github.com/snap-research/alphaflow/tree/b0fef77d8bf16ac4257080c55542b3f6205a8d82) 放在 repro-snap，[两份 XL/2 CFG 权重及 sd_vae_ft_ema.pt](https://huggingface.co/snap-research/alphaflow/tree/main) 放在 repro-snap-assets。遵循 scripts/evaluate.sh。α-Flow 两步使用 0.55 和额外噪声。
-- imf 依赖 [iMF PyTorch](https://github.com/Lyy-iiis/imeanflow/tree/04687983e821b3ad01f54f03dc44194a33c20c54) 放在 repro-imf，[XL/2](https://huggingface.co/Lyy0725/iMF/blob/main/iMF-XL-2.pth) 存为 repro-imf-assets/imf.pth，[MSE VAE](https://huggingface.co/stabilityai/sd-vae-ft-mse) 的配置与 safetensors 放在 repro-imf-assets/vae。
-- beta 依赖上述 Snap 的 MF 底座、原生解码器和已核实的后训练 EMA。当前包不含模型、训练集或凭据。
-
-ICML 模板来自 [官方格式包](https://media.icml.cc/Conferences/ICML2027/styles/icml2027.zip)。署名、声明、引文及会议最新政策仍须作者最终确认。
+Figure 9 uses every 6k evaluation through 72k. The two panels compare the full settings and two positive coefficients. Figure 5 holds the training distribution fixed, and Table 4 covers the fixed-checkpoint schedule sweep. Run analysis/check_headlines.py to verify the counts.

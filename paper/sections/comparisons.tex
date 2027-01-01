@@ -1,27 +1,30 @@
 \clearpage
 \section{Published scores and checkpoint selection}
 \label{app:referencescores}
-Tables~\ref{tab:paired-im} and~\ref{tab:paired-ci} trace each release through post-training. Here we compare selected checkpoints with published results. Training budgets, guidance and time grids can differ. The shared-boundary runs start from MeanFlow weights. Figure~\ref{fig:beta} holds the post-training budget fixed to test the contribution of XT.
+We pair published and local scores for the same release. Training budgets, guidance and time grids may differ. The shared-boundary runs start from MeanFlow weights. Figure~\ref{fig:beta} compares losses at equal update counts.
+\subsection{ImageNet-256 across model sizes}
 \begin{table}[!htb]
 \centering
-\caption{\textbf{Class-conditional ImageNet-256.} For each post-training run shown, we select the lowest two-call FID among the original evaluations and report both FIDs from that checkpoint. We measure the releases ourselves. Published scores follow the cited protocols. $h$ is the two-step midpoint. A dash means unlisted or inapplicable.}
+\caption{\textbf{Class-conditional ImageNet-256.} Parentheses mark our evaluations. Other scores are published results. In our post-training rows, a number marks an improvement over our evaluation of that release. A circle denotes no gain. A dash denotes unavailable data. Table~\ref{tab:paired-im} gives all paired scores.}
 \label{tab:image}
 \small\setlength{\tabcolsep}{1.4pt}
 \input{tables/imagenet-display}
-\tabnotes{Our continuations use XT, $\beta=0.1$, learning rate $3\times10^{-6}$ and a batch of 256. We round added epochs to the nearest integer (5,004 updates per epoch). The \emph{Updates} column gives the exact number of post-training steps. Counts are 50,000 samples for B/2 and Snap, 50,176 for ZhuYu L/2 and XL/2. Appendix~\ref{app:setup} gives the evaluation protocol. Snap XL/2+ adds 60 epochs at batch 1,024. $\alpha$-Flow XL/2 uses consistency sampling. Published iMF uses 50 images per class with tuned guidance. Panel C separates published iMF results from the shared-boundary loss used in \imf{}.}
+\tabnotes{Our continuations use XT, $\beta=0.1$, learning rate $3\times10^{-6}$ and a batch of 256. We round added epochs to the nearest integer (5,004 updates per epoch). The \emph{Updates} column gives the exact number of post-training steps. Counts are 50,000 samples for B/2 and Snap, 50,176 for ZhuYu L/2 and XL/2. Appendix~\ref{app:setup} gives the evaluation protocol. Snap XL/2+ adds 60 epochs at batch 1,024. $\alpha$-Flow XL/2 uses consistency sampling. We evaluate native iMF releases with 50,000 samples and seed 99. Published iMF uses 50 images per class with tuned guidance. Panel C provides context under different evaluation protocols. \pending{Updated Snap and native iMF comparisons are pending.}}
 \end{table}
 
-\textbf{Selection protocol.} We use the full-precision scores at $h=0.36$ for B/2 and $h=0.20$ for L/2 \mf{}. Other runs use the midpoint selected for each checkpoint on a separate set of images. We exclude retrospective grid changes (Appendix~\ref{app:transfer}). Longer runs offer more opportunities for selection.
+\textbf{Selection protocol.} We select one checkpoint per run by two-call FID at stored precision. The midpoint $h$ is fixed at 0.36 for B/2 and 0.20 for L/2 \mf{}. Other runs select $h$ on separate images for each checkpoint. We exclude retrospective grid changes (Appendix~\ref{app:transfer}). Longer runs offer more opportunities for selection.
 
-\textbf{L/2.} The first evaluation of \mf{} at 3,000 updates, less than one epoch, gave the lowest FID in that run. The last evaluation was at 18k, before training stopped at update 19,535 following high gradient norms. For \imf{}, the final evaluation at 120k was also the best at both budgets.
+\textbf{ZhuYu XL/2.} Of the two \mf{} evaluations (6k and 12k), 6k had lower two-call FID. The midpoint changed from 0.25 at release to 0.20 at 6k. A training safeguard stopped the run at update 15,967.
+
+\textbf{L/2.} Both budgets favor the first \mf{} checkpoint (3k) and the final \imf{} checkpoint (120k). The last \mf{} evaluation was at 18k. High gradient norms stopped the run at update 19,535.
 \clearpage
 \subsection{CIFAR-10 across four sampling budgets}
-Panel C follows the short MeanFlow run. Panel D uses a separate evaluation protocol with fixed grids. We select the minima in panel E at full precision before truncating the displayed FIDs.
+MeanFlow \citep[App.~A]{geng2025meanflow} uses 800,000 pretraining updates with batch size 1,024, equivalent to 16,384 passes through 50,000 examples. Our continuations start from the separately trained Gsunshine v1 release. Table~\ref{tab:cifar} counts epochs from this release, with 781 updates per epoch at batch size 64. The 8- and 17-epoch checkpoints correspond to 6,248 and 13,277 updates.
 \begin{table}[!htb]
 \centering
-\caption{\textbf{Unconditional CIFAR-10 at $32\times32$.} Panels A and B include published IMM and CTM scores \citep{zhou2025imm,kim2024ctm}. Panel C tests short continuations from the same Gsunshine v1 EMA. Panel D fixes the checkpoint within each row and matches the schedule across rows. Panel E separates exploratory minima from independent re-evaluation.}
+\caption{\textbf{Unconditional CIFAR-10 at $32\times32$.} Panels A and B give published FIDs. Parentheses mark our evaluations in panels C--E. Panel C tests short continuations from the same Gsunshine v1 EMA. Panel D fixes the checkpoint within each row and matches the schedule across rows. Panel E gives two-seed held-out means first and search minima below. Added epochs follow NFE order. Dashes denote inapplicable budgets or unavailable scores.}
 \label{tab:cifar}
 \small\setlength{\tabcolsep}{1.4pt}
 \input{tables/cifar-display}
-\tabnotes{$^\dagger$ Lowest observed FID among four screened generation seeds (67, 59, 57, 19). In NFE order, winning seeds are 59/67/59/67 for XT and 59/67/67/67 for VT. The independent means use seeds 2237 and 2621 with frozen geometric schedules on the same per-budget checkpoints. Both the seeds and schedules can differ from search. Local FID uses 50k samples and training-set statistics. Panel C uses $3\times10^{-6}$ and $\beta=0.1$. Panels D and E use $10^{-5}$, $\beta=0.5$, $P=25\%$.}
+\tabnotes{$^\dagger$ Lowest observed FID among four screened generation seeds (67, 59, 57, 19). In NFE order, winning seeds are 59/67/59/67 for XT and 59/67/67/67 for VT. The independent means use seeds 2237 and 2621 with frozen geometric schedules on the same per-budget checkpoints. Both the seeds and schedules can differ from search. Local FID uses 50k samples and training-set statistics. Panel C uses $3\times10^{-6}$ and $\beta=0.1$. Its two-step midpoint and initial noise scale change as in Table~\ref{tab:paired-ci}. Panels D and E use $10^{-5}$, $\beta=0.5$, $P=25\%$.}
 \end{table}

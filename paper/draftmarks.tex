@@ -1,0 +1,9 @@
+% Review layer. Define \CleanDraft before loading main.tex to suppress this layer.
+\definecolor{draftred}{HTML}{B22132}
+\ifdefined\CleanDraft
+  \newcommand{\provisional}[1]{#1}
+  \newcommand{\pending}[1]{}
+\else
+  \newcommand{\provisional}[1]{{\color{draftred}#1}}
+  \newcommand{\pending}[1]{{\color{draftred}#1}}
+\fi

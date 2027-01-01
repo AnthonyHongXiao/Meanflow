@@ -1,0 +1,77 @@
+\subsection{Sampler ablations on ImageNet-256}
+\label{app:sampler-ablation}
+\textbf{Does the benefit of longer training depend on the midpoint?} For each SiT model, let $F_k(h)$ be the two-call FID at $k$ thousand updates along $1\to h\to0$. Define $D_k(h)=F_k(h)-F_6(h)$. We use all six midpoints common to the twelve screens. All use \imf{} with XT, $P=50\%$, $\beta=0.1$ and learning rate $3\times10^{-6}$.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=.98\linewidth]{midpoint.pdf}
+\caption{\textbf{The midpoint can reverse the observed effect of longer training.} (a) Negative $D_{24}(h)$ favors the later checkpoint. (b) $D_k(0.12)-D_k(0.50)$ measures how much more the score improves at $0.50$ than at $0.12$, relative to 6k. Each screening FID uses 8,192 images and generation seed 19.}
+\label{fig:midpoint}
+\end{figure}
+
+At 24k the contrast in Figure~\ref{fig:midpoint}b is $+0.065$ on B/2, $+0.597$ on L/2 and $+1.529$ on XL/2. All three runs improve at $h=0.50$ and worsen at $h=0.12$. This contrast measures how the gap changes and does not rank the two paths by absolute FID. Initial weights, pretraining budgets and guidance also vary across backbones.
+
+\begin{table}[!htb]
+\centering
+\caption{\textbf{Paired rollout lowers four-call FID for both B/2 checkpoints.} We compare MF with \mf{} (XT, $\beta=0.1$) at 72k and $P=75\%$. Each entry averages FID-50k over generation seeds 0, 1 and 2. Both checkpoints use the same grid in each comparison. Positive $\Delta_\beta=\FID_{0.1}-\FID_0$ favors MF. Bold marks the lowest mean FID at stored precision for each model and budget.}
+\label{tab:schedules}
+\small\setlength{\tabcolsep}{2.25pt}\renewcommand{\arraystretch}{1.055}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcrrrcrrr@{}}
+\toprule
+&\multicolumn{4}{c}{\textbf{NFE 2}}&\multicolumn{4}{c}{\textbf{NFE 4}}\\
+\cmidrule(lr){2-5}\cmidrule(l){6-9}
+Schedule & $h$ & MF & \mf{} & $\Delta_\beta$ & Interior times & MF & \mf{} & $\Delta_\beta$\\
+\midrule
+\tabinput tables/b2_schedules.tex
+\bottomrule
+\end{tabular*}
+\tabnotes{The two local probes were added after the initial comparison. Interior times are rounded for display. Dashes mark untested settings. Differences use the untruncated scores.}
+\end{table}
+
+\textbf{Which schedules help at fixed weights?} At two calls, the lowest means occur at $h=0.36$ for MF and $h=0.41$ for \mf{}. For \mf{}, moving from $0.36$ to $0.41$ lowers FID by 0.0036. At four calls, paired rollout gives the lowest mean for both, improving on uniform by 0.339 and 0.309, respectively. MF has lower mean FID on every shared grid in Table~\ref{tab:schedules}. These results concern a single pair of training runs.
+
+\clearpage
+\subsection{How we choose and evaluate the schedules}
+\label{app:choose}
+\textbf{Graph costs.} We calibrate the endpoint and marginal costs in Appendix~\ref{app:schedule} on the released B/2 model using 512 training latents. The endpoint grid has 100 equal intervals. The marginal grid has 24, with 128 shared projections. In Table~\ref{tab:schedules}, the prior adds a preference for the fixed geometric schedule. For $K$ calls, write $\bar W$ for the mean cost per edge on the uniform path. For every nonterminal edge we use
+\[
+ W_{\rm prior}(t,r)=W(t,r)+\bar W\left(\frac{r/t-a(t)}{0.25}\right)^2,\qquad
+ a(1)=0.36,\quad a(t)=0.55\ \text{for }t<1.
+\]
+The last edge keeps its original cost. The prior lowers FID for both graph costs at both budgets. The unmodified marginal cost chooses $h=23/24$ at two calls, leaving almost the entire interval to the second jump.
+
+\textbf{Fixed and calibrated tails.} The geometric schedule uses interior times $0.36(0.55)^j$ starting at $j=0$. The linear and quadratic tails use $0.36(1-j/3)^p$ for $j=0,1,2$ and $p=1,2$, respectively. For the adaptive tail we split $[0,0.36]$ into 16 equal bins. On 256 trajectories from the released model, we measure the mean squared state discrepancy between a direct jump and two half jumps in each bin. We use its fourth root as a density and divide the resulting mass into thirds.
+
+\textbf{Paired rollout.} At two calls we test seven midpoints from 0.24 to 0.60 in increments of 0.06. At four calls we test $(1,h,hq,hq^2,0)$ with $h\in\{0.26,0.36,0.46\}$ and $q\in\{0.40,0.55,0.72\}$. We rank paths by the mean of both models' FIDs on 4,096 images (seed 19), then rerank the top three on 8,192 images (seed 97). All schedules use the same MeanFlow update at evaluation. Calibration takes additional network calls before deployment.
+
+\begin{table}[!htb]
+\centering
+\caption{\textbf{Retuning $h$ changes mean two-call FID by less than 0.003.} Mean two-call FID on B/2 (XT, $\beta=0.1$) across 16 checkpoints per run from 114k to 200,160 updates. Change is selected minus fixed ($h=0.36$). Counts give the direction of this change.}
+\label{tab:heads}
+\begin{tabular}{lrrrrrrr}
+\toprule
+Main & $P$ (\%) & Fixed & Selected & Change & Lower & Tied & Higher\\\midrule
+\tabinput tables/b2_sampler-display.tex
+\bottomrule
+\end{tabular}
+\end{table}
+We select a path per checkpoint on 8,192 images (seed 19), then evaluate on 50,000 (seed 0). Ties reuse the fixed path. The mean change is below 0.003 in magnitude for both runs.
+
+\textbf{Selecting by relative gain.} At 72k we also tested two more seeds at $h=0.42$, giving 29 two-call pairs in total. \mf{} scored lower twice, both times on the same seed. The largest gain, $-0.00441$ at $h=0.44$, reversed to $+0.02314$ and $+0.02981$ on fresh seeds 41001 and 41002. For any set of estimated scores $\widehat F_i$, $\E[\min_i\widehat F_i]\le\min_i\E[\widehat F_i]$. Selection can lower the reported minimum even when all candidates have equal expected FID.
+
+\subsection{Six-call sampler ablation on CIFAR-10}
+We screen $(1,h,hq,hq^2,hq^3,hq^4,0)$ with $h\in\{0.26,0.32,0.38\}$, $q\in\{0.45,0.55,0.65\}$ and initial standard deviation 1.014. We refine the best two candidates by perturbing times, ratios or scale. Screening uses 4,096 images (seed 1319) and reranking the top three uses 16,384 (seed 1601). The final times can depart from a geometric sequence.
+
+\begin{table}[!htb]
+\centering
+\caption{\textbf{CIFAR-10 at fixed weights within each row.} We average FID-50k across seeds 2237 and 2621. Changes compare the refined geometric schedule with uniform and with the previous tuned schedule.}
+\label{tab:sampling}
+\small
+\begin{tabular}{lrrrrrr}
+\toprule
+Penalty & Epoch & Uniform & Previous & Refined & vs.\ uniform & vs.\ previous\\\midrule
+\tabinput tables/cifar_schedules.tex
+\bottomrule
+\end{tabular}
+\end{table}
+The refined interior times are $(0.32,0.21056,0.0968,0.05324,0.029282)$ for both models. Uniform sampling starts at unit standard deviation. Both tuned schedules use a scale near 1.014. Their advantage over uniform therefore includes a change in noise scale. Refinement improves XT by 0.0013 and worsens VT by 0.0011.

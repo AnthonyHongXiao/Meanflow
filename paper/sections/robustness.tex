@@ -1,0 +1,31 @@
+\clearpage
+\section{Ablations of the interval distribution, training length and penalty}
+\label{app:screen}
+Figure~\ref{fig:robustness} compares four SiT-B/2 continuations of the same release with the MF state loss, learning rate $3\times10^{-6}$ and batch size 256. We use the same grids every 6k updates.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=.99\linewidth]{robustness.pdf}
+\caption{\textbf{Choosing the interval distribution and penalty on ImageNet-256.}
+(a) Moving from $(P,\beta)=(75\%,0)$ to $(0\%,0.1)$ lowers FID at all 12 checkpoints and all four budgets. (b) At $P=75\%$, reducing $\beta$ from 0.3 to 0.1 lowers FID in 45 of 48 comparisons. Each curve gives the new FID minus the previous setting's FID, using 50,000 samples per evaluation. Checkpoints on a curve share a training history.}
+\label{fig:robustness}
+\end{figure}
+
+\textbf{What drives the improvement?} Holding $\beta=0.1$ fixed, changing $P$ from $75\%$ to zero also lowers FID in all 48 comparisons. At fixed $P=75\%$, adding $\beta=0.1$ to MF changes mean FID by $+0.007$, $+0.014$, $+0.026$ and $+0.029$ at 1, 2, 4 and 6 calls. Thus the joint gain in panel (a) depends on the interval distribution. Figure~\ref{fig:beta} isolates the penalty at each available $P$.
+
+\textbf{Learning rate.} At $P=0$, $\beta=0.1$, raising the rate from $2.1\times10^{-6}$ to $3\times10^{-6}$ lowers FID in 15 of 16 fixed-grid comparisons at 6k, 12k, 18k and 24k across one, two, four and six calls. Only one call at 18k worsens.
+
+\begin{table}[!htb]
+\centering
+\caption{\textbf{Interval sampling and training length on ImageNet-256.} All runs use XT, $\beta=0.1$ and learning rate $3\times10^{-6}$. The first four rows compare $P$ at the same update count and grids. Bold marks the lower score within each pair. At $P=50\%$ Snap DiT retains its release midpoint $h=0.5$ through 18k.}
+\label{tab:ablate-time}
+\small\renewcommand{\arraystretch}{.99}\setlength{\tabcolsep}{2pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llcrccccc@{}}
+\toprule
+\textbf{Backbone} & \textbf{Base loss} & $P$ & \textbf{Updates} & $h$ & \textbf{NFE 1} & \textbf{NFE 2} & \textbf{NFE 4} & \textbf{NFE 6}\\
+\midrule
+\tabinput tables/ablations.tex
+\bottomrule
+\end{tabular*}
+\tabnotes{Dashes mark missing scores. The B/2 pairs share the release in Table~\ref{tab:paired-im}. Each $P$ uses one training run per loss. Repeated evaluations of a run share its training history. Table~\ref{tab:transfer} gives the separate native iMF B/2 comparison.}
+\end{table}

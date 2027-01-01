@@ -4,7 +4,7 @@
 
 > 上次任务 [RECONNECT-20261229](reproduction/RECONNECT-20261229.md) 的清理记录仅供对账。既有训练、评测及排队按[最近进度](reproduction/results/posttrain-t12-01/status.json)继续。
 
-**β-Flow · ICML 2027 draft v14** · [Paper (PDF)](paper/main.pdf) · [LaTeX](paper/main.tex) · [Bibliography](paper/references.bib) · [Figures, tables and build instructions](paper/)
+**β-Flow · ICML 2027 draft v23** · [Paper (PDF)](paper/main.pdf) · [LaTeX](paper/main.tex) · [Bibliography](paper/references.bib) · [Figures, tables and build instructions](paper/)
 
 [Research report 01 (PDF, Chinese)](reproduction/reports/01-bellman-posttraining/report.pdf) · [TeX, plots, tables and scores](reproduction/reports/01-bellman-posttraining/) · [JE-SPLIT-02 measurements](reproduction/results/je-split-02/)
 

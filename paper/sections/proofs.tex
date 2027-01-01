@@ -1,4 +1,4 @@
-\section{Which errors can composition correct?}
+\section{Targets and updates with a detached teacher}
 \label{app:mix}
 \subsection{Conditional error of the two differential targets}
 We work under \eqref{eq:field} with a deterministic network, fixed query $x=(z,r,t)$, and independent sampling of times and endpoints. All conditional expectations below condition on $x$. The population squared-error FM regression gives $v=\E[g\mid x]$. Write $g=v+\xi$ and $J=\partial_z u$. Then $D_g u=D_vu+J\xi$, while $D_b u=D_vu+J(b-v)$. Substitution in \eqref{eq:q} proves \eqref{eq:noise} without an approximation to $J$. In particular,
@@ -7,7 +7,7 @@ We work under \eqref{eq:field} with a deterministic network, fixed query $x=(z,r
  \mathrm{tr}\big[(I-\tau J)\Sigma(I-\tau J)^\top\big],\\
  \E\norm{Q_b-u^\star}^2&=\norm{H-\tau J(b-v)}^2+\mathrm{tr}\,\Sigma .
 \end{align}
-The boundary tangent yields the smaller target risk precisely when
+The shared-boundary target has lower mean squared error exactly when
 \begin{equation}
  \norm{\tau J(b-v)}^2-2\ip{H}{\tau J(b-v)}
  <\tau^2\mathrm{tr}(J\Sigma J^\top)-2\tau\,\mathrm{tr}(J\Sigma).
@@ -15,6 +15,14 @@ The boundary tangent yields the smaller target risk precisely when
 For $\tau J=\mu I$ the right side is $\mu(\mu-2)\mathrm{tr}\,\Sigma$. The bias term on the left can have either sign. This is why even a local variance advantage does not suffice to select the main loss. The criterion applies to unguided targets or a consistent conditional field. Guidance changes the conditional mean in general.
 
 \subsection{Frozen targets, random weights and network updates}
+Let $e_Q=Q_a-u^\star$, $e_P=P_s-u^\star$, $V=\E\norm{e_Q}^2$, $C=\E\ip{e_Q}{e_P}$ and $D=\E\norm{Q_a-P_s}^2$. For a fixed fraction $\rho$ the mixed target has squared risk $R(\rho)=\E\norm{(1-\rho)e_Q+\rho e_P}^2$. Expansion gives
+\begin{equation}
+ R(\rho)-R(0)=-2\rho(V-C)+\rho^2D,\qquad
+ \rho^\star=\mathrm{clip}_{[0,1]}((V-C)/D)\quad (D>0).
+ \label{eq:risk}
+\end{equation}
+For a deterministic network with a split independent of the sample label conditional on the query, the two targets are conditionally independent. If $Q_a$ is conditionally unbiased then $C=0$ at that query. These statements concern target error. The main text uses the residual after an update to test a correction to the prediction.
+
 With $A,B$ from Section~\ref{sec:method}, let $P=P_s$, $Q=Q_a$ just within this derivation. For $A+B>0$ the surrogate used for differentiation has the identity
 \begin{equation}
  A\norm{u-Q}^2+B\norm{u-P}^2
@@ -76,7 +84,7 @@ No Lipschitz hypothesis on the learned map was used. If $e(h)\le Mh^p$ for $h\le
  e(h)\le Mh^p\,2^{-j(p-1)}+\delta h^q\sum_{i=0}^{j-1}2^{i(1-q)}.
 \label{eq:tree}
 \end{equation}
-For $h=1,q=0$, choose $2^j$ within a factor of two of $(M/\delta)^{1/p}$, sufficiently large to reach $h_0$. The upper bound is $O(M^{1/p}\delta^{(p-1)/p})$ as $\delta\downarrow0$ for fixed $M,h_0,p$. For $q=1$, taking $j$ of order $\log_2(M/\delta)/(p-1)$ gives $O(\delta[1+\log(M/\delta)])$. These are bounds in terms of a \emph{uniform defect}, not rates in epochs, a lower bound, or a comparison of the trained XT and VT networks. The two assumptions use different physical units. A finite mask threshold also limits the scales at which a training penalty is active.
+Assume $p>1$ and $M>0$. For $h=1,q=0$, choose $2^j$ within a factor of two of $(M/\delta)^{1/p}$, sufficiently large to reach $h_0$. The upper bound is $O(M^{1/p}\delta^{(p-1)/p})$ as $\delta\downarrow0$ for fixed $M,h_0,p$. For $q=1$, taking $j$ equal to the ceiling of $\log_2(M/\delta)/(p-1)$ gives $O(\delta[1+\log(M/\delta)])$. These are bounds in terms of a \emph{uniform defect}, not rates in epochs, a lower bound, or a comparison of the trained XT and VT networks. The two assumptions use different physical units. A finite mask threshold also limits the scales at which a training penalty is active.
 
 The short-span hypothesis itself has a useful interpretation. If $u_\theta(z,t,t)=v(z,t)$ and both interval velocities have bounded first derivatives in $r$, the mean value theorem gives velocity error $O(h)$ and state error $O(h^2)$. A uniform diagonal bias $b$ instead gives a local state bound $bh+Mh^2$. Its first-order term survives summation in \eqref{eq:tree}. This explains why the two signals are complementary. The differential target can anchor a field that the composition loss alone cannot identify.
 
@@ -91,8 +99,16 @@ Without regularity a small average gives little control. Let $F_{t,r}(z)=z+e_1 b
 
 \input{sections/tests}
 
+\input{sections/dynamics}
 \section{Feature distances and a counterexample}
 \label{app:gap}
+For fixed weights let $Y_1,Y_2$ denote decoded features for a direct jump and two jumps from the same noise and class. Against a common reference,
+\begin{equation}
+ \big|\sqrt{\FID_1}-\sqrt{\FID_2}\big|\le(\E\norm{Y_1-Y_2}^2)^{1/2}.
+ \label{eq:gap}
+\end{equation}
+The gap has no preferred direction. For a standard normal reference and identity features let $Y_1=Z+1+w$ and $Y_2=Z+2-w$, with $Z$ standard normal. The predictions get closer for $0<w<1/2$ while $(1+w)^2$ rises and $(2-w)^2$ falls.
+
 \textbf{Proof of \eqref{eq:gap}.} For any feature variable $Y$ of finite second moment let $\mathcal G(Y)$ be the Gaussian with its mean and covariance. FID is squared $W_2$ between the corresponding Gaussians. Let $Y_1,Y_2$ be the features from the same noise and class. The reverse triangle inequality bounds the left side by $W_2(\mathcal G(Y_1),\mathcal G(Y_2))$. A joint Gaussian matching the entire block covariance and means of $(Y_1,Y_2)$ exists, even for singular covariance. It is a candidate coupling with cost $\E\norm{Y_1-Y_2}^2$. Taking square roots proves the bound. A latent-space version needs a Lipschitz bound for the decoder and feature map. Mean per-sample RMS in latent space is a different statistic.
 
 \textbf{A shared map for the example.} With identity features take

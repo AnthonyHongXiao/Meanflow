@@ -1,27 +1,20 @@
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llcrccc@{}}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llccc*{4}{c}*{4}{c}r@{\hspace{3pt}}}
 \toprule
-\textbf{Method} & \textbf{Backbone} & $P$ & \textbf{Updates} & $h_{\rm start}\to h_{\rm post}$ & \textbf{Starting point FID} & \textbf{Post-training FID}\\
+\multicolumn{5}{@{}l}{\textbf{Training setup}} & \multicolumn{4}{c}{\textbf{Starting FID} $\downarrow$} & \multicolumn{5}{c@{}}{\textcolor{teal}{\textbf{Post-training FID} $\downarrow$}}\\
+\cmidrule(r{5pt}){1-5}\cmidrule(lr{4pt}){6-9}\cmidrule(l{4pt}){10-14}
+\makebox[45pt][l]{Base loss} & \makebox[45pt][l]{Backbone} & \makebox[16pt][c]{$P$} & \makebox[32pt][c]{Updates} & \makebox[44pt][c]{$h_0\to h_1$} & \nfehead{1} & \nfehead{2} & \nfehead{4} & \nfehead{6} & \nfehead{1} & \nfehead{2} & \nfehead{4} & \nfehead{6} & $\Delta_2$ \\
 \midrule
-MeanFlow & SiT-B/2 & 0\% & 24,000 & $0.4\to 0.36$ & \fidpair{6.09}{5.17} & \fidpair{6.00}{5.01} \\
-MeanFlow & SiT-B/2 & 75\% & 24,000 & $0.4\to 0.36$ & \fidpair{6.09}{5.17} & \fidpair{6.12}{5.06} \\
-MeanFlow & SiT-B/2 & 75\% & 72,000 & $0.4\to 0.36$ & \fidpair{6.09}{5.17} & \fidpair{5.99}{4.98} \\
-MeanFlow & SiT-B/2 & 0\% & 200,160 & $0.4\to 0.36$ & \fidpair{6.09}{5.17} & \fidpair{5.79}{4.82} \\
+MeanFlow & SiT-B/2 & 0\% & 200,160 & $0.4\to 0.36$ & 6.09 & 5.17 & 5.37 & 5.36 & \textbf{5.79} & \textbf{4.82} & \missfid{} & \missfid{} & \textcolor{teal}{$-6.8\%$}\rlap{\textsuperscript{*}} \\
 \pairsep
-MeanFlow$^\dagger$ & SiT-L/2 & 50\% & 3,000 & $0.2\to 0.2$ & \fidpair{3.92}{3.73} & \fidpair{3.87}{3.90} \\
+MeanFlow$^\dagger$ & SiT-L/2 & 50\% & 3,000 & $0.2\to 0.2$ & 3.92 & 3.73 & 3.80 & 3.80 & \textbf{3.87} & 3.90 & 4.04 & 4.04 & $+4.7\%$ \\
+iMF$_{\rm sb}$ & SiT-L/2 & 50\% & 120,000 & $0.2\to 0.298$ & 3.92 & 3.73 & 3.80 & 3.80 & \textbf{3.87} & \textbf{3.23} & \missfid{} & \missfid{} & \textcolor{teal}{$-13.4\%$}\rlap{\textsuperscript{*}} \\
 \pairsep
-MeanFlow & SiT-XL/2 & 0\% & 6,000 & $0.25\to 0.2$ & \fidpair{3.37}{3.37} & \fidpair{3.30}{3.28} \\
+MeanFlow & SiT-XL/2 & 0\% & 6,000 & $0.25\to 0.2$ & 3.37 & 3.37 & 3.37 & 3.37 & \textbf{3.30} & \textbf{3.28} & \missfid{} & \missfid{} & \textcolor{teal}{$-2.6\%$}\rlap{\textsuperscript{*}} \\
+iMF$_{\rm sb}$ & SiT-XL/2 & 50\% & 39,000 & $0.25\to 0.68$ & 3.37 & 3.37 & 3.37 & 3.37 & 4.96 & \textbf{2.51} & \missfid{} & \missfid{} & \textcolor{teal}{$-25.6\%$}\rlap{\textsuperscript{*}} \\
 \pairsep
-MeanFlow & DiT-XL/2 & 0\% & 6,000 & $0.5\to 0.298$ & \fidpair{3.60}{2.58} & \fidpair{3.47}{2.45} \\
-MeanFlow & DiT-XL/2 & 0\% & 48,000 & $0.5\to 0.593$ & \fidpair{3.60}{2.58} & \fidpair{5.32}{2.45} \\
-MeanFlow & DiT-XL/2 & 50\% & 12,000 & $0.5\to 0.5$ & \fidpair{3.60}{2.58} & \fidpair{4.47}{2.36} \\
-MeanFlow & DiT-XL/2 & 50\% & 48,000 & $0.5\to 0.5$ & \fidpair{3.60}{2.58} & \fidpair{5.27}{2.35} \\
+MeanFlow & DiT-XL/2 & 0\% & 36,000 & $0.5\to 0.423$ & 3.60 & 2.58 & \missfid{} & \missfid{} & 4.12 & \textbf{2.41} & \missfid{} & \missfid{} & \textcolor{teal}{$-6.6\%$}\rlap{\textsuperscript{*}} \\
+MeanFlow & DiT-XL/2 & 50\% & 42,000 & $0.5\to 0.593$ & 3.60 & 2.58 & \missfid{} & \missfid{} & 5.22 & \textbf{2.31} & \missfid{} & \missfid{} & \textcolor{teal}{$-10.6\%$}\rlap{\textsuperscript{*}} \\
 \pairsep
-iMF$_{\rm sb}$ & SiT-B/2 & 50\% & 120,000 & $0.4\to 0.36$ & \fidpair{6.09}{5.17} & \fidpair{5.81}{5.00} \\
-iMF$_{\rm sb}$ & SiT-L/2 & 50\% & 120,000 & $0.2\to 0.298$ & \fidpair{3.92}{3.73} & \fidpair{3.87}{3.23} \\
-iMF$_{\rm sb}$ & SiT-XL/2 & 50\% & 120,000 & $0.25\to 0.68$ & \fidpair{3.37}{3.37} & \fidpair{4.37}{2.57} \\
-\pairsep
-iMF & iMF-DiT B/2 & 50\% & 5,004 & $0.5\to 0.5$ & \fidpair{3.38}{3.75} & \fidpair{3.42}{3.69} \\
-\pairsep
-IMM & DiT-XL/2 & - & 312 & - & \fidpair{-}{7.27} & \fidpair{-}{7.28} \\
+IMM & DiT-XL/2 & \missfid{} & 312 & \missfid{} & \missfid{} & 7.27 & \missfid{} & \missfid{} & \missfid{} & 7.28 & \missfid{} & \missfid{} & $+0.04\%$ \\
 \bottomrule
 \end{tabular*}

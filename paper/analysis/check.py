@@ -26,7 +26,7 @@ def pair(size,kind,p,step,b=.1):
     return float(r['fid1']),float(r['fixed_h036_fid2'] or r['fid2'])
 def start(size):
     return float(starts[size]['fid1']),float(starts[size]['fid2'])
-# Table 5 selects one EMA per reported recipe using its original two-call protocol.
+# The ImageNet reference table selects one EMA per reported recipe using its original two-call protocol.
 def selected(size,kind,p):
     if (size,kind)==('L','MF'):
         assert p==.5 and np.allclose(list(map(float,mf_l2(0)[:2])),start('L'),atol=1e-12,rtol=0)
@@ -47,7 +47,7 @@ def selected(size,kind,p):
 vals=[]
 for key in ('imagenet','imagenet-display'):
     local=[line.split(' & ') for line in tex(key).splitlines() if ' + ours &' in line]
-    assert len(local)==8
+    assert len(local)==7
     assert not re.search(r'\d+\+\d+\.\d+',tex(key))
     choices=set()
     for row in local:
@@ -62,12 +62,20 @@ for key in ('imagenet','imagenet-display'):
         initial={'L':140,'B':240,'XL':200,'Snap':240}[size]
         assert epochs=='$%d+%d$'%(initial,round(step/5004))
         if key=='imagenet-display':
-            assert [first,second.split()[0]]==[trunc(a),trunc(b)]
+            reference = start(size) if (size,kind)!=('L','MF') else tuple(map(float,mf_l2(0)[:2]))
+            expected = ['('+trunc(q)+')' if q<baseline else r'$\circ$' for q,baseline in zip((a,b),reference)]
+            assert [first,second.split()[0]]==expected, (size,kind,p,expected)
+            if (size,kind,p)==('XL','MF',0):
+                assert step==6000 and expected==['(3.30)','(3.28)']
+                assert sorted(int(x['step']) for x in image if x['arm']=='xl_xt_w1_p0' and
+                              x['base']=='MF' and float(x['lr'])==3e-6 and float(x['beta'])==.1)==[6000,12000]
         else:
             if size not in [r[0] for r in vals]: vals.append((size,*start(size)))
             vals.append((size,a,b))
-    assert choices=={('B','MF',0),('B','iMF',.5),('L','MF',.5),('L','iMF',.5),
+    assert choices=={('B','MF',0),('L','MF',.5),('L','iMF',.5),
                      ('XL','MF',0),('XL','iMF',.5),('Snap','MF',0),('Snap','MF',.5)}
+assert tex('imagenet-display').count(r'$\circ$')==4
+print('Table 7 verified against the same Table 1 checkpoints. 10 improved FIDs and 4 measured non-improvements.')
 vals=[v for _,a,b in vals for v in (a,b)]
 check(vals,numbers(tex('imagenet')))
 for k,(kind,p) in enumerate([('MF',0),('iMF',.5)]):
@@ -88,13 +96,22 @@ matched=cifar_matched()
 vs=[float(cif[0]['fid1']),float(cif[0]['fid2'])]
 raw=[matched['0.1',n] for n in (1,2,4,6)]
 vs.extend(map(float,raw))
-assert ' & '.join(map(trunc,raw)) in tex('cifar-display')
+assert ' & '.join('('+trunc(x)+')' for x in raw) in tex('cifar-display')
+for values in ['3.47 (3.60) & 2.46 (2.58)', '1.72 (1.70) & 1.54 (1.52)', '3.39 (3.38) & (3.75)']:
+    assert tex('imagenet-display').count(values)==1
+assert '2.92 & --- & --- & ---' in tex('cifar-display')
 vs.extend(cpair('MF',.1,17))
 for kind,k in [('xt',0),('xt',8),('vt',8)]:
     r,=[r for r in records(kind) if int(r['epoch'])==k]
     vs.extend(float(r[f'fid_nfe{n}'])for n in [1,2,4,6])
 data=json.loads((root/'data/four_seeds.json').read_text())
 assert len(data['seed_rank'])==14
+for key in ('XT','VT'):
+    for n in [1,2,4,6]:
+        f=[float(r['fid']) for r in longs if r['space']==key and int(r['nfe'])==n and
+           r['route']=='geometric' and r['eval_seed'] in {'2237','2621'}]
+        assert len(f)==2
+        vs.append(mean(f))
 for key in ('x_t','velocity'):
     rows=sorted([r for r in data['rows'] if r['arm']==key],key=lambda z:z['nfe'])
     winners=[]
@@ -103,12 +120,6 @@ for key in ('x_t','velocity'):
         winners.append(int(min(f,key=f.get)))
         vs.append(min(f.values()))
     assert winners==([59,67,59,67] if key=='x_t' else [59,67,67,67])
-for key in ('XT','VT'):
-    for n in [1,2,4,6]:
-        f=[float(r['fid']) for r in longs if r['space']==key and int(r['nfe'])==n and
-           r['route']=='geometric' and r['eval_seed'] in {'2237','2621'}]
-        assert len(f)==2
-        vs.append(mean(f))
 check(vs,numbers(tex('cifar')))
 runs={r['run']for r in cif if r['batch']=='64'}
 assert len(runs)==22
@@ -159,6 +170,9 @@ assert u0==-1 and expect_target==-2 and (u0-expect_target)*dtheta==-1
 cdf=lambda x:NormalDist(-.4,1).cdf(math.log(x/(1-x)))
 print('Boundary mass, draws:',cdf(.05)*(1-cdf(.95)),23250*256*cdf(.05)*(1-cdf(.95)))
 print('Gaussian sign test, counterexample and derivatives verified.')
+
+from cifar_ablation import run as cifar_short
+cifar_short(True)
 
 def spec(r):
     return tuple(r[k] for k in ['base','space','lr','p','h','sigma','eval_seed'])
@@ -267,7 +281,35 @@ print('Verified 42 L/2 points, Snap 48k grid selection and replay, and the nativ
 
 # Every main-table entry must be a release or its own positive-beta continuation.
 before_after=records("paired")
-assert len(before_after)==36
+assert len(before_after)==22
+im=[r for r in before_after if r["dataset"]=="ImageNet-256"]
+ci=[r for r in before_after if r["dataset"]=="CIFAR-10"]
+assert len(im)==16 and len(ci)==6
+picked=im[1::2]
+assert len(set((r['method'],r['backbone'],r['p_percent']) for r in picked))==len(picked)
+assert [(r['p_percent'],r['added_updates']) for r in picked if 'B/2' in r['backbone']]==[('0','200160')]
+for r in picked:
+    if r['method']=='IMM':
+        assert (r['added_updates'],r['shown2'])==('312','7.28')
+        continue
+    size='Snap' if r['backbone'].startswith('DiT') else r['backbone'][4:].split('/')[0]
+    kind='MF' if r['method']=='MeanFlow' else 'iMF'
+    t,a,b,h=selected(size,kind,int(r['p_percent'])/100)
+    assert (t,a,b,h)==(int(r['added_updates']),float(r['fid1']),float(r['fid2']),float(r['h']))
+abl=records("ablations")
+assert len(abl)==16
+for t in ('24000','72000'):
+    pairrows=[a for a in abl if a['model']=='B' and a['step']==t and a['base']=='MF']
+    assert [a['p_percent'] for a in pairrows]==['0','75']
+    for r in pairrows:
+        ref=[a for a in records('b2_72k') if a['step']==t and float(a['p'])*100==int(r['p_percent']) and float(a['beta'])==.1]
+        assert len(ref)==4
+        assert all(r['fid'+a['nfe']]==a['fid'] and r['eval_seed']==a['eval_seed'] and r['samples']==a['samples'] for a in ref)
+for r in abl:
+    if r['model']=='Snap':
+        z,=[z for z in records('snap_48k') if z['step']==r['step'] and float(z['p_equal'])*100==int(r['p_percent'])]
+        assert (z['fid1'],z['fid2'],z['midpoint'])==(r['fid1'],r['fid2'],r['h'])
+print('Verified per-configuration NFE-2 selection and all 16 ablation entries.')
 assert [(r['method'],r['added_updates']) for r in before_after
         if r['backbone']=='SiT-L/2' and r['side']=='post']==[('MeanFlow','3000'),('iMF_sb','120000')]
 for x,y in zip(before_after[::2],before_after[1::2]):
@@ -291,6 +333,21 @@ for x,y in zip(before_after[::2],before_after[1::2]):
             assert x['h']=='0.4' and y['h']=='0.36'
     else:
         assert x['run'] in ('official','epoch 0') and y['added_updates']=='6248'
+for name, subset in [('paired-imagenet',im),('paired-cifar',ci)]:
+    lines=[r for r in tex(name).splitlines() if r.count(' & ')==13 and 'nfehead' not in r]
+    assert len(lines)==len(subset)//2
+    for j,line in enumerate(lines):
+        cells=line[:-2].strip().split(' & ')[5:]
+        a,b=subset[2*j:2*j+2]
+        from pairs import percent
+        assert cells[-1]==percent(a['fid2'],b['fid2'])+(r'\rlap{\textsuperscript{*}}' if name=='paired-imagenet' and a['h'] and float(a['h'])!=float(b['h']) else '')
+        for k,n in enumerate([1,2,4,6]):
+            x,y=a['shown'+str(n)],b['shown'+str(n)]
+            assert cells[k]==(x or r'\missfid{}')
+            want=(r'\textbf{'+y+'}') if x and y and float(y)<float(x) else y
+            assert cells[4+k]==(want or r'\missfid{}')
+assert sum(bool(r['fid4']) for r in im[::2])==5
+assert sum(bool(r['fid6']) for r in im[1::2])==1
 deltas=[float(matched["0.1",n])-float(matched["0",n]) for n in (1,2,4,6)]
 assert max(map(abs,deltas)) < .0002 and min(deltas)==deltas[0] and round(deltas[0],6)==-.000066
-print('Verified 15 ImageNet and 3 CIFAR release/post-training pairs. No beta-zero or published entries in either main table.')
+print('Verified 8 ImageNet and 3 CIFAR release/post-training pairs. No beta-zero or published entries in either main table.')

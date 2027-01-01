@@ -17,7 +17,8 @@ def read(name):
         return list(csv.DictReader(f))
 def obj(s):
     return json.loads((d/(s+'.json')).read_text())
-mpl.rcParams.update({'font.size':9,'font.family':'DejaVu Sans','mathtext.fontset':'dejavusans',
+mpl.rcParams.update({'font.size':9,'font.family':'sans-serif','font.sans-serif':['Helvetica'],'text.usetex':True,
+    'text.latex.preamble':r'\usepackage{helvet}\renewcommand{\familydefault}{\sfdefault}',
     'axes.labelsize':9,'axes.titlesize':10,'axes.titleweight':'bold','axes.titlepad':7,
     'axes.spines.top':False,'axes.spines.right':False,'axes.spines.left':False,
     'axes.edgecolor':'#ADB9C4','axes.axisbelow':True,

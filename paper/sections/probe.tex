@@ -1,0 +1,43 @@
+\clearpage
+\section{When to trust a two-step prediction on a known flow}
+\label{app:probe}
+\textbf{Data and model.} Each of two independent coordinates follows $\tfrac12\mathcal N(-m,\sigma^2)+\tfrac12\mathcal N(m,\sigma^2)$ with $m^2+\sigma^2=1.765$. We first use $(m,\sigma)=(1.25,0.45)$, then test $m=1.05$ with greater overlap and the same variance. For this product law, the straight-interpolant field acts on each coordinate separately. Its one-dimensional ODE preserves order, so the true endpoint for noise $z$ is $H^{-1}(\Phi_{\rm N}(z))$ coordinatewise, where $H$ is the mixture CDF and $\Phi_{\rm N}$ the standard normal CDF. We invert $H$ by bisection. The endpoint supplies labels for the diagnostic only.
+
+We fit an MLP with two 64-unit SiLU layers to $(z,r,t)$ for 750 state MF updates. We use Adam at $10^{-3}$ with moments $(0.9,0.95)$, gradient norm clipping at 1, batch size 128, and two sorted sigmoid transforms of independent $\mathcal N(-0.4,1)$ draws. The main loss sums over coordinates and uses $\gamma=1$. We use 64 training seeds on the first mixture and 32 fresh seeds on the second. Each network has separate sets of 8,192 draws for calibration and testing. All output tests use $(t,r)=(1,0)$, fresh data and noise, and uniform splits.
+
+\textbf{Local direction.} On the first mixture we use half losses, $\eta=10^{-4}$, $A=(\norm{u-Q_g}^2+10^{-3})^{-1}$ and $a=\eta\beta/2=5\times10^{-6}$. For \probePred/64 networks the calibration estimate of $\mathcal M(a)$ is positive. All \probeHit{} have lower error on fresh draws, with a mean change of $\probeCond\times10^{-7}$. Across all 64 the mean change is $\probeDelta\times10^{-7}$, and \probeBetter/64 improve (95\% Wilson interval \probeLow--\probeHigh\%). The lone sign reversal has margin $-0.00012$ on calibration and $+0.00144$ on test draws. Always predicting improvement gets the same number of signs right. The test measures how often the direction helps in this population. At the individual draw level, the mean fraction improving is \probeAvg\%.
+
+\textbf{Correction size.} We estimate $c$ in \eqref{eq:breakeven} on calibration draws, freeze $a^\star=\mathrm{clip}_{[0,1]}(c/2)$ and evaluate each fraction on fresh draws. The calibrated rule is exploratory on the first mixture and fixed before the second. It requires true endpoints. On the first mixture, 14 of 15 networks hurt by full replacement benefit from a 10\% correction. Of the 50 calibration estimates above one, 48 predict a benefit from replacement that persists on fresh data. On the second mixture all 32 calibrated fractions are zero (Table~\ref{tab:oracle}).
+\begin{table}[!ht]
+\centering
+\caption{\textbf{A helpful correction can be smaller than a full replacement.} Mean squared endpoint error, summed over coordinates and averaged across networks. Counts compare each fraction with the direct prediction on the same test inputs. An unchanged prediction counts as a tie.}
+\label{tab:oracle}
+\small
+\begin{tabular*}{.97\linewidth}{@{\extracolsep{\fill}}crr rr rr rr@{}}
+\toprule
+ & & Direct & \multicolumn{2}{c}{10\% correction}&\multicolumn{2}{c}{Full replacement}&\multicolumn{2}{c}{Calibrated fraction}\\
+\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(l){8-9}
+$m$ & Seeds & Error & Error & Lower & Error & Lower & Error & Lower\\
+\midrule
+\tabinput analysis/condition/mix_rows.tex
+\bottomrule
+\end{tabular*}
+\end{table}
+
+On the first mixture the calibrated output reduces mean test error by $0.01676$ relative to the direct output (95\% paired interval $[0.01313,0.02060]$) and by $0.00312$ relative to replacement ($[0.00208,0.00433]$). We resample whole networks 20,000 times. These intervals condition on the two mixture designs. When $D$ is small the ratio in \eqref{eq:breakeven} can be unstable. We use it as an oracle diagnostic and do not set image training weights from it.
+
+\textbf{Shared parameters.} In an exploratory follow-up, we continue each of the 64 first-mixture networks for 200 Adam updates. Both branches inherit identical weights, moments and training batches. The XT term averages over coordinates for $\tau>0.02$ and is zero elsewhere. We evaluate on a third set of 8,192 noises per seed. We use two equal steps for two-call endpoint error and a uniform split for the squared composition defect $\E\norm{S-T_s}^2$. The penalty reduces the defect more often than it improves either endpoint error (Table~\ref{tab:adampairs}). The frozen-output calculation does not account for how a shared update changes other inputs and intervals.
+
+\begin{table}[!ht]
+\centering
+\caption{\textbf{Agreement and accuracy under shared updates.} Mean squared errors after training. Differences are XT minus MF in units of $10^{-6}$ with percentile intervals from 20,000 paired bootstrap resamples of training seeds.}
+\label{tab:adampairs}
+\small
+\begin{tabular*}{.94\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+Quantity & MF & MF + XT $(\beta=0.1)$ & Difference & 95\% interval & Lower\\
+\midrule
+\tabinput analysis/condition/adam_rows.tex
+\bottomrule
+\end{tabular*}
+\end{table}

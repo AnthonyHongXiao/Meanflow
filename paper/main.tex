@@ -14,7 +14,12 @@
 \newtheorem{proposition}{Proposition}
 \newtheorem{lemma}{Lemma}
 \newtheorem{corollary}{Corollary}
+\input{draftmarks}
+\input{analysis/condition/numbers}
 \definecolor{teal}{HTML}{05695E}
+\definecolor{ink}{HTML}{18354B}
+\definecolor{citeblue}{HTML}{234F84}
+\hypersetup{citecolor=citeblue,linkcolor=citeblue,urlcolor=teal}
 \newcommand{\topscore}[1]{\textcolor{teal}{\textbf{#1}}}
 \newcommand{\htxt}[1]{\textbf{#1}}
 \newcommand{\metric}[1]{\htxt{FID (#1)}\,$\downarrow$}
@@ -60,26 +65,35 @@
 \printAffiliationsAndNotice{}
 \input{sections/intro}
 \input{sections/background}
-\input{sections/analysis}
 \input{sections/method}
+\input{sections/analysis}
 \input{sections/experiments}
 \input{sections/conclusion}
 \clearpage
 \section*{AI Disclosure Statement}
-OpenAI's ChatGPT and Codex assisted with the literature review, mathematical derivations, analysis of saved experimental records, figure generation, and drafting. Claude Code also reviewed the mathematics, experimental design, manuscript structure and exposition. The qualitative examples were generated with the named model checkpoints. The empirical results come from model evaluations.
+We used ChatGPT and Codex for literature searches, mathematical derivations, analysis of experimental records, plotting code and manuscript preparation. Claude Code reviewed the mathematical arguments, experimental design and exposition. We checked reported scores against evaluation records, recomputed matched differences from full-precision values and numerically verified the Gaussian thresholds. We trained the synthetic models locally and evaluated their predictions against quantile maps. The sample images come from the indicated model checkpoints. We used recorded evaluations and analytical expressions to construct the plots.
 \section*{Impact Statement}
-Reducing the cost of sampling can broaden access to image synthesis. It can also lower the cost of producing misleading images. The aggregate quality metrics used here cannot assess the reliability of a particular image, memorization, or performance across demographic groups. Compute spent on continued training and schedule selection should enter any assessment of deployment savings.
+Few-step generators can reduce inference costs for image synthesis and make deceptive imagery easier to produce. Post-training also consumes additional compute. FID does not measure memorization, copyright risks or performance across demographic groups. Both training corpora contain third-party imagery. Model distribution and use should respect the applicable data and model licenses.
 \bibliography{references}
 \bibliographystyle{icml2027}
 \clearpage
 \appendix
 \onecolumn
+\section*{Appendix}
+\noindent\textbf{Theory.} Appendices~\ref{app:mix}--\ref{app:gap} cover target error, interval length, training dynamics and a feature-space bound. Appendix~\ref{app:schedule} derives schedule costs and compares sampling grids (Figure~\ref{fig:midpoint}, Tables~\ref{tab:schedules}--\ref{tab:sampling}).
+
+\noindent\textbf{Experiments.} Appendix~\ref{app:referencescores} compares released models with published results. Appendix~\ref{app:setup} gives the training recipes and CIFAR-10 ablations. Appendices~\ref{app:screen}--\ref{app:transfer} cover the ImageNet controls, training trajectories and transfer experiments. Appendix~\ref{app:probe} reports the known-flow experiment.
 \input{sections/proofs}
 \input{sections/samplers}
 \input{sections/comparisons}
 \clearpage
 \input{sections/protocols}
-\input{sections/samples}
+\input{sections/robustness}
 \input{sections/diagnostic}
 \input{sections/transfer}
+% Enable the three supplementary grids together once the 120 outputs are verified.
+\ifdefined\IncludePairedGallery\input{sections/samples}\else
+\pending{\par\smallskip\noindent\small\textbf{Paired samples.} ImageNet B/2, XL/2 and CIFAR-10 panels await verified images.}
+\fi
+\input{sections/probe}
 \end{document}

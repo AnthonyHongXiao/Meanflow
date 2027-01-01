@@ -1,14 +1,13 @@
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lllrrcrrr@{}}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lllrrcccc@{}}
 \toprule
-\htxt{Method} & \htxt{Model} & \htxt{Source} & \htxt{Epochs} & \htxt{Updates} & $P$ & $h$ & \metric{1} & \metric{2} \\
+\htxt{Method} & \htxt{Model} & \htxt{Source} & \htxt{Epochs} & \htxt{Updates} & $P$ & $h$ & \htxt{NFE 1} $\downarrow$ & \htxt{NFE 2} $\downarrow$ \\
 \midrule
-\sectionrow{9}{A\quad Standard MeanFlow backbones and $\beta$-Flow post-training}
+\sectionrow{9}{A\quad MeanFlow backbones and improvements over each release}
 MeanFlow & B/2 & Paper~\citep{geng2025meanflow} & 240 & --- & -- & --- & 6.17 & --- \\
 MeanFlow & B/2 & Reprod.~\citep{zhang2026alphaflow} & 240 & --- & -- & --- & 6.04 & 5.17 \\
 $\alpha$-Flow & B/2 & Snap~\citep{zhang2026alphaflow} & 240 & --- & -- & 0.50 & 5.40 & 5.01 \\
 MeanFlow & B/2 & ZhuYu release & 240 & --- & -- & 0.40 & 6.09502 & 5.17502 \\
 \mf{} & B/2 & ZhuYu + ours & $240+40$ & 200,160 & 0\% & 0.36 & 5.79554 & 4.82510 \\
-\imf{} & B/2 & ZhuYu + ours & $240+29$ & 144,000 & 50\% & 0.36 & 5.77484 & 4.99619 \\
 \blocksep
 MeanFlow & M/2 & Paper~\citep{geng2025meanflow} & 240 & --- & -- & --- & 5.01 & --- \\
 \blocksep

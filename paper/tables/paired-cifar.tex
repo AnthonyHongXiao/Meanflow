@@ -1,9 +1,11 @@
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llccccc@{}}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llccc*{4}{c}*{4}{c}r@{\hspace{3pt}}}
 \toprule
-\textbf{Method} & \textbf{Backbone} & $P$ & $\beta$ & \textbf{Seed} & \textbf{Starting point FID} & \textbf{Post-training FID}\\
+\multicolumn{5}{@{}l}{\textbf{Training setup}} & \multicolumn{4}{c}{\textbf{Starting FID} $\downarrow$} & \multicolumn{5}{c@{}}{\textcolor{teal}{\textbf{Post-training FID} $\downarrow$}}\\
+\cmidrule(r{5pt}){1-5}\cmidrule(lr{4pt}){6-9}\cmidrule(l{4pt}){10-14}
+\makebox[61pt][l]{Base loss} & \makebox[42pt][l]{Backbone} & \makebox[18pt][c]{$P$} & \makebox[18pt][c]{$\beta$} & \makebox[40pt][c]{Seed} & \nfehead{1} & \nfehead{2} & \nfehead{4} & \nfehead{6} & \nfehead{1} & \nfehead{2} & \nfehead{4} & \nfehead{6} & $\Delta_2$ \\
 \midrule
-MeanFlow (XT) & SongUNet & 0\% & 0.1 & 67 & \fourfid{2.77}{2.10}{-}{-} & \fourfid{2.75}{2.07}{2.03}{2.00} \\
-MeanFlow (XT) & SongUNet & 25\% & 0.5 & 0 & \fourfid{2.80}{2.49}{2.44}{2.46} & \fourfid{2.79}{2.44}{2.35}{2.38} \\
-MeanFlow (VT) & SongUNet & 25\% & 0.5 & 0 & \fourfid{2.80}{2.49}{2.44}{2.46} & \fourfid{2.79}{2.45}{2.35}{2.37} \\
+MeanFlow (XT) & SongUNet & 0\% & 0.1 & 67 & 2.77 & 2.10 & \missfid{} & \missfid{} & \textbf{2.75} & \textbf{2.07} & 2.03 & 2.00 & \textcolor{teal}{$-1.6\%$} \\
+MeanFlow (XT) & SongUNet & 25\% & 0.5 & 0 & 2.80 & 2.49 & 2.44 & 2.46 & \textbf{2.79} & \textbf{2.44} & \textbf{2.35} & \textbf{2.38} & \textcolor{teal}{$-1.8\%$} \\
+MeanFlow (VT) & SongUNet & 25\% & 0.5 & 0 & 2.80 & 2.49 & 2.44 & 2.46 & \textbf{2.79} & \textbf{2.45} & \textbf{2.35} & \textbf{2.37} & \textcolor{teal}{$-1.7\%$} \\
 \bottomrule
 \end{tabular*}

@@ -4,7 +4,9 @@
 
 \textbf{Checkpoints.} CIFAR-10 uses the \href{https://github.com/Gsunshine/py-meanflow}{Gsunshine v1 SongUNet EMA1} release, operating on $3\times32\times32$ images. Our ImageNet MeanFlow experiments use \href{https://github.com/zhuyu-cs/MeanFlow}{ZhuYu SiT} releases and the \href{https://github.com/snap-research/alphaflow}{Snap MeanFlow-XL/2 CFG} release. These represent different pretraining runs. The reported ZhuYu pretraining durations are 240, 140 and 200 epochs for B/2, L/2 and XL/2. ImageNet models use $4\times32\times32$ latents and 1,000 classes. We retain the recorded ZhuYu convention of multiplying training latents by 0.18215 and dividing by 0.18125 before evaluation decoding. This increases decoder inputs by a factor $0.18215/0.18125\simeq1.00497$ relative to using the same constant twice. We have not measured its effect on FID. Snap uses native normalization.
 
-\textbf{Opening figure.} We use the first four of eight preassigned draws from the ten-column list in Appendix~\ref{app:samples}. The class IDs are 196, 281, 293 and 101 (zero based), with seeds 314159 through 314162. Each seed generates one standard normal $4\times32\times32$ tensor on CPU. We reuse the tensor and class across all available rows and budgets. We run the \href{https://github.com/snap-research/alphaflow}{Snap MF and $\alpha$-Flow} XL/2 CFG releases with their native decoder. The \href{https://github.com/Lyy-iiis/imeanflow/tree/torch}{published iMF XL/2} uses its own latent normalization and MSE decoder, with guidance $(8,0.42,0.62)$ and $(4,0.36,0.64)$ for one and two calls. MF and iMF use $h=0.5$. We follow the \href{https://github.com/snap-research/alphaflow/blob/b0fef77d8bf16ac4257080c55542b3f6205a8d82/scripts/evaluate.sh}{Snap evaluation script} for $\alpha$-Flow XL/2, using consistency sampling with $h=0.55$ and a fresh Gaussian draw after the first clean prediction. The common input only couples the initial noise. The reserved row uses the recorded scores of Snap \mf{}, XT, $P=0$, 6k, $h=0.297585$. The evaluation record is available but this EMA is missing from our local copy. All FIDs come from separate large evaluations.
+\textbf{Image samples.} Figure~\ref{fig:opening} uses the first four of eight prespecified draws. We pair zero-based classes 196, 281, 293 and 101 with seeds 314159--314162, respectively. For each seed we draw a standard normal $4\times32\times32$ tensor on CPU and reuse it at both budgets. Snap MeanFlow and $\alpha$-Flow use the same decoder. Native iMF uses its own normalization and MSE decoder. MeanFlow and iMF take the second step from $h=0.5$. For $\alpha$-Flow we use consistency sampling with $h=0.55$ and fresh noise after the first prediction. The Snap \mf{} scores use XT, $P=0$ and $h=0.297585$. All FIDs are computed independently of the displayed samples.
+
+\textbf{Evaluation.} ImageNet scores use 50,000 generated images for B/2 and Snap and 50,176 for ZhuYu L/2 and XL/2. Figure~\ref{fig:continuations} subtracts each release score from the corresponding one- or two-call score at every evaluation. For the native iMF XL/2 release we use guidance $(8,0.42,0.62)$ and $(4,0.36,0.64)$ for one and two calls, respectively, with $h=0.5$ for two calls.
 
 \textbf{Times and guidance.} For CIFAR and ZhuYu, draw two independent logit-normal times, sort and set the smaller equal to the larger with probability $P$. The Gaussian mean and standard deviation are $(-2,2)$ and $(-0.4,1)$, respectively. Snap uses its native continuous MF recipe at $\alpha=0$, a fixed diagonal quota, and one fresh time per diagonal example. For ZhuYu and Snap, drop labels with probability 0.1. For retained labels inside the guidance interval form
 \begin{equation}
@@ -28,37 +30,91 @@ Auxiliary enabled & From update 1, $\tau\ge0.02$ & From update 751, $\tau>0.02$\
 \bottomrule
 \end{tabular*}
 \end{table}
-The CIFAR cosine horizon is 128 epochs, with shorter runs truncated. All eligibility masks are applied before averaging over the full batch. Pairing by global batch size and training seed does not guarantee identical streams across restarts or different device counts. The main B/2 MF run changed device count during continuation. We cannot establish exact minibatch pairing from the surviving summaries.
+The CIFAR cosine horizon is 128 epochs, with shorter runs truncated. We apply masks before averaging over the batch. The main B/2 MF run changed device count. Equal batch sizes and seeds need not give identical minibatch streams after a restart or device change.
 
-\textbf{ImageNet midpoints.} Table~\ref{tab:paired-im} reports the two-call grid before and after post-training. The entries 0.298 and 0.593 denote 0.297585 and 0.593122, respectively. We use $h=0.36$ for the B/2 continuations in Figure~\ref{fig:beta}. The early L/2 and XL/2 diagnostics use retrospectively fixed grids. L/2 resumed on two devices at update 86,669. Snap switched from two devices to one at 38,841 ($P=0$) and 47,197 ($P=50\%$). The global batch size stayed fixed, but the sequence of random draws could change.
+\textbf{ImageNet midpoints.} In Tables~\ref{tab:paired-im} and~\ref{tab:ablate-time}, $0.298$, $0.423$ and $0.593$ denote 0.297585, 0.423232 and 0.593122, respectively. We use $h=0.36$ for the B/2 continuations in Figure~\ref{fig:beta}. At NFE 4 and 6, the interior times are $h q^j$ for $j=0,\ldots,\mathrm{NFE}-2$. B/2 uses $(h,q)=(0.60,0.62)$ at release and $(0.36,0.55)$ after training. L/2 and ZhuYu XL/2 use $(0.25,0.45)$ where measured. L/2 resumed on two devices at update 86,669. Snap switched from two devices to one at 38,841 ($P=0$) and 47,197 ($P=50\%$). The global batch size stayed fixed.
 
-\begin{figure}[!htb]
-\centering
-\includegraphics[width=.98\linewidth]{b2_curves.pdf}
-\caption{\textbf{Post-training ZhuYu SiT-B/2 on ImageNet-256.} Lines connect the shared release (black dots) to checkpoints at 6k, 12k, 24k, 48k and 72k updates. In (b), the midpoint changes from $h=0.40$ at 0k to $0.36$ from 6k onward. All runs use a learning rate of $3\times10^{-6}$ and XT for $\beta>0$. At 72k, green minus blue is $-0.01757$ in (a) and $+0.02215$ in (b). Across the full set of 12 post-training checkpoints per MF run, two calls yield lower FID than both four and six in all 48 comparisons. At 72k the purple run scores 5.92, 4.89, 4.94 and 4.96 at 1, 2, 4 and 6 calls. The gray run has only one- and two-call scores. For $n\geq2$ calls after initialization, the interior times are $0.36(0.55)^j$ for $j=0,\ldots,n-2$.}
-\label{fig:b2-curves}
-\end{figure}
+\input{sections/continuations}
 
 \subsection{CIFAR-10 controls and selection}
 \label{app:cifar}
-The short grid uses the same training seed and generation seed across rows. The release in Table~\ref{tab:cifar}C uses $(h,\sigma_{\rm init})=(0.283,1.014)$. The matched epoch-eight MF pair uses $(0.32,1.01)$ for two calls. The epoch-ten grid contains six matched pairs at $\beta=0$ and $0.1$. Historical per-epoch grids can differ across rows. XT and VT runs in Table~\ref{tab:cifar}D--E continue independently of this grid for 20 and 128 epochs, respectively.
+We compare six pairs of continuations from Gsunshine v1. Each pair fixes the peak learning rate, $P$, batch size 64, training seed 11 and generation seed 67. Each FID uses 50,000 samples. At $P=25\%$ the XT and VT penalties share a pure MeanFlow baseline. We count that control once per learning rate, paired with its recorded VT run.
 
 \begin{table}[!htb]
 \centering
-\caption{\textbf{CIFAR-10 MeanFlow ablations, batch 64.} Peak learning rate in units of $10^{-6}$, diagonal probability in percent. We select minima over epochs 1--10 before truncating to six decimals. Highlights mark the best of 22 runs per NFE.}
-\label{tab:cifar-grid}
-\small
-\begin{tabular*}{.98\linewidth}{@{\extracolsep{\fill}}lrrrrrrrrr@{}}
+\caption{\textbf{Adding composition to pure MeanFlow on CIFAR-10.} Absolute FIDs use epoch 8, the budget in Table~\ref{tab:paired-ci}. Bold marks the lower FID in each pair. We also report the signed change at epochs 8 and 10, $\Delta_e=10^3(\FID_{0.1,e}-\FID_{0,e})$. Negative values favor $\beta=0.1$.}
+\label{tab:cifar-pairs}
+\small\setlength{\tabcolsep}{1.8pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lccrrrrrrrr@{}}
 \toprule
- & & & &\multicolumn{2}{c}{Epoch 10}&\multicolumn{2}{c}{Best at 1 NFE}&\multicolumn{2}{c}{Best at 2 NFE}\\
-\cmidrule(lr){5-6}\cmidrule(lr){7-8}\cmidrule(l){9-10}
-Aux & LR & $P$ & $\beta$ & 1 NFE & 2 NFE & FID & Epoch & FID & Epoch\\\midrule
-\tabinput tables/cifar_grid-display.tex
+\multicolumn{3}{@{}l}{\textbf{Training}}&\multicolumn{4}{c}{\textbf{NFE 1}}&\multicolumn{4}{c@{}}{\textbf{NFE 2}}\\
+\cmidrule(r){1-3}\cmidrule(lr){4-7}\cmidrule(l){8-11}
+Peak LR & Aux & $P$ & Pure MF & $\beta=0.1$ & $\Delta_8$ & $\Delta_{10}$ & Pure MF & $\beta=0.1$ & $\Delta_8$ & $\Delta_{10}$\\
+\midrule
+\tabinput tables/cifar_paired8.tex
 \bottomrule
 \end{tabular*}
 \end{table}
 
-\textbf{Does batch 64 win?} It has the lowest observed minima through epoch 15 (2.75 and 2.05) and through epoch 20. At the final epoch the best one-step FID belongs to batch 256. Equal epochs expose the optimizer to very different numbers of updates. The larger batches also use four or sixteen accumulation steps and some two-step grids differ. The data support a selection within this protocol, not an intrinsic optimum over batch size.
+At epoch eight, all three pairs at $10^{-5}$ improve at both budgets. At $3\times10^{-6}$, two pairs improve at one call and one pair improves at two calls. The largest two-call increase, $0.000949$ for VT at $3\times10^{-6}$, outweighs the four reductions combined. Consequently the mean two-call change is positive. For the first pair, the changes at four and six calls are $+0.000159$ and $+0.000063$, respectively.
+
+\clearpage
+\textbf{Choosing a learning rate and coefficient.} At epoch ten, lowering the peak learning rate from $10^{-5}$ to $3\times10^{-6}$ with $\beta=0.1$ improves both budgets for all four settings. At the lower rate, $\beta=0.1$ beats $0.3$ in three of four settings at each budget. XT with $P=0$, $3\times10^{-6}$ and $\beta=0.1$ ranks first at both budgets among the 16 regularized runs. The matched pure MeanFlow run is lower by $0.000343$ and $0.000005$.
+
+\begin{table}[!htb]
+\centering
+\caption{\textbf{CIFAR-10 at a fixed training budget of ten epochs.} All 22 runs use 7,810 updates. \textbf{Black bold} marks the minimum at each budget and \textcolor{teal}{\textbf{teal}} the best regularized result. At each learning rate, the $P=25\%$ rows share one control.}
+\label{tab:cifar-end}
+\small\setlength{\tabcolsep}{2pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lccrrrrrr@{}}
+\toprule
+\multicolumn{3}{@{}l}{\textbf{Training}}&\multicolumn{3}{c}{\textbf{NFE 1}}&\multicolumn{3}{c@{}}{\textbf{NFE 2}}\\
+\cmidrule(r){1-3}\cmidrule(lr){4-6}\cmidrule(l){7-9}
+Peak LR & Aux & $P$ & $\beta=0$ & $\beta=0.1$ & $\beta=0.3$ & $\beta=0$ & $\beta=0.1$ & $\beta=0.3$\\
+\midrule
+\tabinput tables/cifar_final.tex
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\textbf{Selecting a checkpoint.} Over all ten epochs the same XT configuration gives the lowest one-call FID, 2.759912 at epoch eight. The pure MeanFlow control reaches 2.759979 at that epoch. At two calls the lowest FID is 2.059386 for pure MeanFlow at $P=50\%$ and $10^{-5}$. If each model selects its best epoch separately at each budget, $\beta=0.1$ improves three of six comparisons at each budget.
+
+\begin{table}[!htb]
+\centering
+\caption{\textbf{Minimum FID over epochs 1--10.} Parentheses give the minimizing epoch at each NFE. \textcolor{teal}{\textbf{Teal}} marks the best regularized FID. \textbf{Black bold} marks a better unregularized score. The two-call grid can vary across epochs.}
+\label{tab:cifar-grid}
+\small\setlength{\tabcolsep}{1.3pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lccrrrrrr@{}}
+\toprule
+\multicolumn{3}{@{}l}{\textbf{Training}}&\multicolumn{3}{c}{\textbf{NFE 1}}&\multicolumn{3}{c@{}}{\textbf{NFE 2}}\\
+\cmidrule(r){1-3}\cmidrule(lr){4-6}\cmidrule(l){7-9}
+Peak LR & Aux & $P$ & $\beta=0$ & $\beta=0.1$ & $\beta=0.3$ & $\beta=0$ & $\beta=0.1$ & $\beta=0.3$\\
+\midrule
+\tabinput tables/cifar_minima.tex
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\begin{table}[!htb]
+\centering
+\caption{\textbf{Sensitivity to stopping time.} Each fraction counts pairs with lower FID at $\beta=0.1$ than at $\beta=0$ among eligible pairs. Two-call comparisons require identical midpoint and initial noise scale within a pair. The last row requires improvement at both budgets for the same pair.}
+\label{tab:cifar-history}
+\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}l*{10}{c}@{}}
+\toprule
+Epoch & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 & 10\\\midrule
+\tabinput tables/cifar_history.tex
+\bottomrule
+\end{tabular*}
+\end{table}
+
+Epochs 8--10 share $(h,\sigma_{\rm init})=(0.32,1.01)$ across all 22 runs. Our retrospective comparison at epoch eight shows that the lower rate helps at one call but hurts at two in all four settings with $\beta=0.1$. The counts in Table~\ref{tab:cifar-history} describe configurations, each with a single training seed.
+
+\clearpage
+\subsection{Batch size and held-out evaluation on CIFAR-10}
+The release in Table~\ref{tab:cifar}C uses $(h,\sigma_{\rm init})=(0.283,1.014)$. The XT and VT runs in Table~\ref{tab:cifar}D--E continue independently of the short ablations for 20 and 128 epochs, respectively.
+
+\textbf{Batch size.} Batch 64 has the lowest observed minima through epoch 15 (2.75 and 2.05) and through epoch 20. At the final epoch the best one-step FID belongs to batch 256. Equal epochs expose the optimizer to very different numbers of updates. The larger batches also use four or sixteen accumulation steps and some two-step grids differ. The data support a selection within this protocol, not an intrinsic optimum over batch size.
 
 \begin{table}[!htb]
 \centering
@@ -72,7 +128,7 @@ Batch & Updates & Last 1 & Last 2 & Best 1 & Epoch & Best 2 & Epoch\\\midrule
 \end{tabular*}
 \end{table}
 
-\textbf{Search and re-evaluation.} The four seeds in Table~\ref{tab:cifar}E were screened from 14 recorded candidates using XT at epoch nine and six calls. The dagger scores include this selection. Held-out seeds evaluate locked checkpoints, times and initial scales. They test sampling variability conditional on the chosen training run. A selection-free comparison of training methods would also require fresh training replicates. The external rows rely on the original MeanFlow CIFAR table, the summaries of iCT, ECT, sCT and IMM in \citet{zhou2025imm}, and the published settings in \citet{sfd,seq,bezier,boss}. Different teachers, samplers and training costs limit comparisons between papers.
+\textbf{Search and re-evaluation.} The final screening log ranks 14 generation seeds for XT at epoch nine and six calls. Table~\ref{tab:cifar}E uses the four lowest. Seed 67 also appears in Table~\ref{tab:paired-ci} and in the short-run ablations. These evaluations share a draw with the screen. The dagger scores include this selection. Held-out seeds evaluate locked checkpoints, times and initial scales. They test sampling variability conditional on the chosen training run. A selection-free comparison of training methods would also require fresh training replicates. The external rows rely on the original MeanFlow CIFAR table, the summaries of iCT, ECT, sCT and IMM in \citet{zhou2025imm}, and the published settings in \citet{sfd,seq,bezier,boss}. Different teachers, samplers and training costs limit comparisons between papers.
 
 \begin{table}[!htb]
 \centering

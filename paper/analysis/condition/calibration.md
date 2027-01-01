@@ -1,0 +1,5 @@
+# Output interpolation follow-up
+
+This analysis was designed after inspecting the 64 previously frozen models. Reproduce those checkpoints and report their estimates as exploratory. Add 32 new training seeds, 5001 through 5032, with a second mixture (component means +/-1.05, component SD sqrt(1.765 - 1.05^2) so the total variance stays fixed). Use the same protocol, training length and separate noise streams specified in protocol.md for both populations.
+
+At each frozen model estimate the unconstrained break-even fraction c = 1 + (direct risk - teacher risk)/mean squared disagreement on calibration samples. Use clip(c/2,0,1) as the chosen fraction. Freeze this scalar before measuring the fresh samples. Compare against the direct output, a 10% correction, and full replacement. Count improvements, ties, mean risks, and report the paired difference vs direct and vs full replacement. Report the coverage and reliability of c>0.1 and c>1. No selection across seeds. Interpolation uses the exact flow to calibrate once per checkpoint and is not part of the image method. No change to any training hyperparameter.

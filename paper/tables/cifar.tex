@@ -1,9 +1,9 @@
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lllrrrr@{}}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llccccc@{}}
 \toprule
-\htxt{Method} & \htxt{Setting} & \htxt{Epochs} & \htxt{NFE 1} $\downarrow$ & \htxt{NFE 2} $\downarrow$ & \htxt{NFE 4} $\downarrow$ & \htxt{NFE 6} $\downarrow$ \\
+\htxt{Method} & \htxt{Setting} & \htxt{Added epochs} & \htxt{NFE 1} $\downarrow$ & \htxt{NFE 2} $\downarrow$ & \htxt{NFE 4} $\downarrow$ & \htxt{NFE 6} $\downarrow$ \\
 \midrule
 \sectionrow{7}{A\quad Published generative models}
-MeanFlow~\citep{geng2025meanflow} & Original & 16,384 & 2.92 & --- & --- & --- \\
+MeanFlow~\citep{geng2025meanflow} & Original & --- & 2.92 & --- & --- & --- \\
 iCT~\citep{zhou2025imm} & From scratch & --- & 2.83 & 2.46 & --- & --- \\
 ECT~\citep{zhou2025imm} & From scratch & --- & 3.60 & 2.11 & --- & --- \\
 sCT~\citep{zhou2025imm} & From scratch & --- & 2.97 & 2.06 & --- & --- \\
@@ -18,19 +18,19 @@ B\'ezierFlow~\citep{bezier} & EDM / iPNDM & --- & --- & --- & 6.93 & 3.35 \\
 B\'ezierFlow~\citep{bezier} & ReFlow / RK2 & --- & --- & --- & 13.18 & 6.00 \\
 Bellman grid~\citep{boss} & RF / Euler & --- & --- & --- & 47.57 & 23.35 \\
 BOSS-6~\citep{boss} & Retrained RF & --- & --- & --- & --- & 4.80 \\
-\sectionrow{7}{C\quad Gsunshine v1 and local continuations \enspace$\cdot$\enspace single checkpoint per row, seed 67}
-MeanFlow & Released EMA & $\sim$16k & 2.77834 & 2.10646 & --- & --- \\
+\sectionrow{7}{C\quad Gsunshine v1 and post-training \enspace$\cdot$\enspace single checkpoint per row, seed 67}
+MeanFlow & Released EMA & 0 & 2.77834 & 2.10646 & --- & --- \\
 \mf{}, XT & $P=0\%$ & $+8$ & 2.75991 & 2.07177 & 2.03005 & 2.00620 \\
 \mf{}, XT & $P=0\%$ & $+17$ & 2.79457 & 2.05322 & --- & --- \\
-\sectionrow{7}{D\quad Matched four-budget evaluation \enspace$\cdot$\enspace one checkpoint per row, fixed schedules, seed 0}
-MeanFlow & Released EMA & $\sim$16k & 2.80376 & 2.49395 & 2.44556 & 2.46110 \\
+\sectionrow{7}{D\quad Fixed-grid evaluation \enspace$\cdot$\enspace one checkpoint per row, seed 0}
+MeanFlow & Released EMA & 0 & 2.80376 & 2.49395 & 2.44556 & 2.46110 \\
 \mf{}, XT & $P=25\%$ & $+8$ & 2.79617 & 2.44939 & 2.35741 & 2.38371 \\
 \mf{}, VT & $P=25\%$ & $+8$ & 2.79786 & 2.45066 & 2.35820 & 2.37941 \\
-\sectionrow{7}{E\quad Per-budget checkpoints \enspace$\cdot$\enspace lowest observed FID and independent re-evaluation}
-\mf{}, XT & Search minimum & $+4/8/10/9$ & 2.74594$^{\dagger}$ & 2.05004$^{\dagger}$ & 2.00807$^{\dagger}$ & 1.98979$^{\dagger}$ \\
-\mf{}, VT & Search minimum & $+4/8/13/8$ & 2.74729$^{\dagger}$ & 2.05035$^{\dagger}$ & 2.00533$^{\dagger}$ & 1.99199$^{\dagger}$ \\
-\addlinespace[3pt]
+\sectionrow{7}{E\quad Per-budget checkpoints \enspace$\cdot$\enspace independent re-evaluation and search minima}
 \mf{}, XT & Held-out mean & $+4/8/10/9$ & 2.82817 & 2.11164 & 2.06800 & 2.05428 \\
 \mf{}, VT & Held-out mean & $+4/8/13/8$ & 2.82844 & 2.11198 & 2.06919 & 2.05758 \\
+\addlinespace[3pt]
+\mf{}, XT & Search minimum & $+4/8/10/9$ & 2.74594$^{\dagger}$ & 2.05004$^{\dagger}$ & 2.00807$^{\dagger}$ & 1.98979$^{\dagger}$ \\
+\mf{}, VT & Search minimum & $+4/8/13/8$ & 2.74729$^{\dagger}$ & 2.05035$^{\dagger}$ & 2.00533$^{\dagger}$ & 1.99199$^{\dagger}$ \\
 \bottomrule
 \end{tabular*}

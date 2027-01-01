@@ -1,47 +1,88 @@
-\section{Analyzing MeanFlow Post-Training}
+\section{Which errors can composition correct?}
 \label{sec:analyze}
-\subsection{The differential target has two sources of error}
-Consider one query with $(Z_t,r,t)$ fixed, no guidance and the current weights frozen. Let $J=\partial_z u$, $\xi=g-v$ and $\Sigma=\E[\xi\xi^\top\mid Z_t]$. Subtracting \eqref{eq:mf} from \eqref{eq:q} gives, with $H=-\tau D_v(u-u^\star)$,
+Composition tests whether two routes agree. The differential loss supplies information about which route leads to the data. We first study how these signals interact, then measure the effect of a correction against an exact flow.
+
+\subsection{Composition alone leaves the field unspecified}
+\label{sec:own}
+Suppose $u_\theta$ is continuously differentiable up to the diagonal and $b(z,t)=u_\theta(z,t,t)$ admits unique trajectories. If $F_{t,r}=F_{s,r}\circ F_{t,s}$ at every split and state, then
+\begin{equation}
+ \partial_r F_{t,r}(z)=b(F_{t,r}(z),r),\quad F_{t,t}(z)=z.
+ \label{eq:own}
+\end{equation}
+Indeed, put $s=r+\delta$ and $w=F_{t,s}(z)$. The second jump gives $F_{t,r}(z)=w-\delta u_\theta(w,r,r+\delta)$. Taking the difference quotient gives \eqref{eq:own}. Conversely, the flow of any such field composes exactly. For example, the identity map has zero defect even when data and noise have different laws.
+
+\textbf{The data signal.} At a fixed query without guidance, write $J=\partial_z u$, $\xi=g-v$ and $H=-\tau D_v(u-u^\star)$. Equations~\eqref{eq:mf} and~\eqref{eq:q} give
 \begin{align}
-Q_g-u^\star &= H+(I-\tau J)\xi,\nonumber\\
-Q_b-u^\star &= H-\tau J(b-v)+\xi.
-\label{eq:noise}
+ Q_g-u^\star&=H+(I-\tau J)\xi,\nonumber\\
+ Q_b-u^\star&=H-\tau J(b-v)+\xi .
+ \label{eq:noise}
 \end{align}
-The MF tangent transforms conditional noise. The shared boundary removes this transformation at the cost of a possible bias. Even with a perfect boundary, the variance change from iMF$_{\rm sb}$ to MF is
-\begin{equation}
--2\tau\,\mathrm{tr}(J\Sigma)+\tau^2\mathrm{tr}(J\Sigma J^\top).
-\end{equation}
-Its sign depends on the field. For example, $\tau J=I$ cancels MF noise, while $\tau J=-I$ quadruples its variance. Thus the boundary choice alone cannot order these losses. These are conditional statements before adaptive weighting. The sampling distribution of $t,r$ and the learned Jacobian both matter.
+MF transforms the sample noise through $J$. The shared-boundary iMF target retains the original noise and introduces a bias if $J(b-v)\ne0$. Either target can have lower error (Appendix~\ref{app:mix}). Both retain the data-dependent label $g$.
 
-\subsection{A second estimate from shorter intervals}
-For $r<s<t$, let $u_1=u_\theta(z,s,t)$, $z_s=z-(t-s)u_1$ and $u_2=u_\theta(z_s,r,s)$. Composition gives the candidate
-\begin{equation}
-P_s=\frac{(t-s)u_1+(s-r)u_2}{\tau}
-=\frac{z-F_{s,r}(F_{t,s}(z))}{\tau} .
-\label{eq:teacher}
-\end{equation}
-For the true flow, $P_s^\star=u^\star$ at every split. This follows from uniqueness of the ODE. For the learned flow, the second prediction sees the first prediction's output, so the errors need not be independent.
+\subsection{How does interval length affect the correction?}
+The first jump changes the input of the second. To compare their composition with a direct prediction we therefore need control at the states that the model itself reaches.
 
-\begin{proposition}[When shortening the interval helps]
+\begin{proposition}[Uniform splitting]
 \label{prop:order}
-Let $p\ge1$. Suppose $\Phi_{t,r}$ is $e^{L\tau}$-Lipschitz, $L\ge0$, and
+Let $p\ge1$ and $L\ge0$. Assume $\Phi_{t,r}$ is $e^{L\tau}$-Lipschitz and
 $\norm{F_{t,r}(z)-\Phi_{t,r}(z)}\le M e^{L\tau}\tau^p$
-on all relevant intervals and states, including learned intermediate states. For $s$ uniform on $(r,t)$,
+on all relevant intervals and states, including learned intermediate states. For a uniform split,
 \begin{equation}
-\E_s\norm{P_s-u^\star}
- \le \frac{2}{p+1}\, M e^{L\tau}\tau^{p-1}.
+ \E_s\norm{P_s-u^\star}
+ \le q_p M e^{L\tau}\tau^{p-1},\quad q_p=\frac{2}{p+1}.
 \label{eq:factor}
 \end{equation}
 \end{proposition}
-See Appendix~\ref{app:local} for the proof.
-For $p>1$ this improves a worst-case bound. It does not assert that every split beats the actual direct prediction. A biased field may give only $p=1$. Indeed, a constant velocity error can yield a perfectly compositional map at the wrong destination.
+Each segment contributes its fraction of the interval raised to the power $p$, after accounting for error propagation. Averaging gives $q_p$. For $p=2$ the teacher's error bound is two thirds of the direct bound. The actual direct error may be much smaller. A persistent diagonal velocity error generally allows only $p=1$, where the factor is one.
 
-\subsection{From a shorter path to a better target}
-Let $e_Q=Q_a-u^\star$ and $e_P=P_s-u^\star$. For a fixed fraction $\rho\in[0,1]$, define $R(\rho)=\E\norm{(1-\rho)e_Q+\rho e_P}^2$. Write $V=\E\norm{e_Q}^2$, $C=\E\ip{e_Q}{e_P}$ and $D=\E\norm{Q_a-P_s}^2$. Expansion yields
-\begin{align}
-R(\rho)-R(0)&=-2\rho(V-C)+\rho^2D, \label{eq:risk}\\
-\rho^\star&=\mathrm{clip}_{[0,1]}\!\left((V-C)/D\right) \quad(D>0).
-\end{align}
-For fixed $\rho>0$, the target improves exactly when $2(V-C)>\rho D$. Such a fraction exists if and only if $C<V$. This allows even a noisier teacher if its errors are sufficiently different. Conversely, $e_P=2e_Q$ makes every positive fraction harmful when $V>0$. A small discrepancy $D$ between targets alone does not distinguish these cases.
+\textbf{From one split to repeated updates.} Consider independently adjustable velocity outputs, a population MF velocity loss and VT, both half-squared, with no adaptive weights or mask. Let $\lambda$ denote continuous training time and $\mathcal TF=\E_s[F_{s,r}\circ F_{t,s}]$. Freezing the two targets at each update gives
+\begin{equation}
+ \partial_\lambda F+\tau D_v F=\beta(\mathcal TF-F).
+ \label{eq:transport-training}
+\end{equation}
+The exact flow solves both constraints. Let $M_\lambda$ be the supremum of $e^{-L\tau}\tau^{-p}\norm{F-\Phi}$ over all states and positive spans. For a smooth solution with locally bounded $M_\lambda$, Appendix~\ref{app:dynamics} proves
+\begin{equation}
+ M_\lambda\le M_0\exp\!\left[-\left(p+\beta\frac{p-1}{p+1}\right)\lambda\right].
+ \label{eq:rate}
+\end{equation}
+The extra decay depends on the error order. An exactly additive displacement receives no correction. In a solvable family a quadratic displacement acquires a factor $e^{-\beta\lambda/3}$ relative to pure MF. The state penalty instead weights the correction by $\tau^2$. These are statements about output dynamics with fixed main-loss strength. They give no speed guarantee for a network trained with Adam.
 
-There is a useful specialization for random splits independent of the sample pair conditional on the query. Then $P_s$ and $Q_a$ are conditionally independent for a deterministic network. If $Q_a$ is unbiased, $C=0$ and $\rho^\star=V/(V+\E\norm{e_P}^2)$ in that conditional problem. The two terms can cooperate because the split estimate does not use the particular velocity label $g$. Adaptive weights can reintroduce dependence. Appendix~\ref{app:mix} derives their exact contribution and a separate test for a parameter update.
+\subsection{When is a partial correction useful?}
+A two-step estimate can point in a useful direction even if it is a poor replacement. Consider a single velocity output, frozen targets and half the losses in Section~\ref{sec:method}. Write $Q$ for the chosen differential target and set
+\[
+ \widetilde u=u-\eta A(u-Q),\quad e_0=\widetilde u-u^\star,\quad d_s=u-P_s .
+\]
+The main-only step leaves error $e_0$. The additional step subtracts $a_s d_s$ with $a_s=\eta B$. The squared error changes by
+\begin{equation}
+ -2a_s\ip{e_0}{d_s}+a_s^2\norm{d_s}^2 .
+ \label{eq:step}
+\end{equation}
+For $a_s=a>0$ constant, mean squared error falls if and only if
+\begin{equation}
+ \mathcal M(a)=\E\ip{e_0}{d_s}-\tfrac a2\E\norm{d_s}^2>0.
+ \label{eq:limit}
+\end{equation}
+The first term measures alignment with the error left by the main update. The second penalizes a correction that moves too far. Appendix~\ref{app:mix} treats random weights and shared parameters. Figure~\ref{fig:sign} gives a Gaussian example in which a small correction helps and replacement hurts.
+
+\textbf{Testing the direction on known flows.} We fit 64 networks on a product of two scalar Gaussian mixtures with a known quantile map. At the full span, \probePred{} satisfy \eqref{eq:limit} on calibration draws. All \probeHit{} improve on fresh draws, as does one of the other two. The mean change at $a=5\times10^{-6}$ is small ($\probeDelta\times10^{-7}$). This measures how often the direction helps, with little power to distinguish failures.
+
+\textbf{How far to move?} Consider interpolating the original prediction toward $P_s$ by a fraction $a$. Let $R(a)=\E\norm{u-a d_s-u^\star}^2$ and $D=\E\norm{d_s}^2>0$. Expanding gives
+\begin{equation}
+ R(a)-R(0)=aD(a-c),\quad c=1+\frac{R(0)-R(1)}{D}.
+ \label{eq:breakeven}
+\end{equation}
+A positive fraction helps exactly when $a<c$. If $0<c<1$, copying the teacher hurts even though smaller corrections help. The best fraction in $[0,1]$ is $c/2$ clipped to the interval. It depends on true endpoints and differs from the training coefficient $\beta$.
+
+\begin{figure}[!hbt]
+\centering
+\includegraphics[width=.97\linewidth]{condition.pdf}
+\caption{\textbf{When is a two-step estimate worth using?} Each dot is a network's estimated $c$ on calibration data. At $c\le0$ no positive fraction helps. For $0<c\le1$ only partial corrections can help. At $c>1$ full replacement also helps. The two mixtures have equal variance.}
+\label{fig:condition}
+\end{figure}
+
+\input{sections/trajectories}
+\input{sections/matched}
+
+On fresh draws, a 10\% correction helps \probeMild/64 networks. Full replacement helps \probeHard/64 but gives a larger mean reduction. The calibrated fraction lowers mean error by 8.84\% relative to the direct output (\probeRisk{} to 0.17280). With more overlap between mixture components, all 32 new networks yield $c<0$ on calibration (Figure~\ref{fig:condition}). Both fixed interventions hurt all 32 on test draws.
+
+\textbf{Do the gains transfer to shared updates?} After 200 Adam updates on the first mixture, the penalty reduces composition error in 52/64 pairs but improves direct endpoint error in only 22. Shared gradients couple different queries and can change the direction of the correction (Appendix~\ref{app:probe}).

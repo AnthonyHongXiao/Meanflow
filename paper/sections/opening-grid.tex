@@ -1,23 +1,32 @@
-% Each column reuses the same predeclared class and raw Gaussian draw in both panels.
+% Fixed classes and noise tensors are shared across rows and both panels.
 \begingroup
 \newlength{\openwidth}
-\setlength{\openwidth}{\dimexpr(\linewidth-113pt-8pt)/8\relax}
-\definecolor{slot}{HTML}{EDF1F4}
-\definecolor{slotmuted}{HTML}{8499A6}
+\setlength{\openwidth}{\dimexpr(\linewidth-122pt-13pt)/8\relax}
+\definecolor{slot}{HTML}{EDF1F3}
+\definecolor{slotmuted}{HTML}{8799A3}
+\definecolor{reported}{HTML}{526675}
 \newcommand{\opencell}[3]{\IfFileExists{figures/opening/#1-n#2-#3.png}{%
 \includegraphics[width=\openwidth,height=\openwidth]{figures/opening/#1-n#2-#3.png}}{%
-\begingroup\setlength{\fboxsep}{0pt}\colorbox{slot}{\makebox[\openwidth][c]{\rule{0pt}{\openwidth}\raisebox{.47\openwidth}{\color{slotmuted}\rule{.19\openwidth}{.45pt}}}}\endgroup}}
-\newcommand{\grouptiles}[2]{\opencell{#1}{#2}{01}\hspace{1pt}\opencell{#1}{#2}{02}\hspace{1pt}\opencell{#1}{#2}{03}\hspace{1pt}\opencell{#1}{#2}{04}}
-\newcommand{\openrow}[4]{\hbox to \linewidth{\grouptiles{#1}{1}\hfil%
-\raisebox{\dimexpr.5\openwidth-2.8pt\relax}{\hbox to 113pt{\makebox[30pt]{#3}\hfil\makebox[53pt]{#2}\hfil\makebox[30pt]{#4}}}\hfil\grouptiles{#1}{2}}}
+\begingroup\setlength{\fboxsep}{0pt}\colorbox{slot}{\makebox[\openwidth][c]{\rule{0pt}{\openwidth}\raisebox{.47\openwidth}{\color{slotmuted}\provisional{\rule{.23\openwidth}{1.25pt}}}}}\endgroup}}
+\newcommand{\grouptiles}[2]{\opencell{#1}{#2}{01}\hspace{1.2pt}\opencell{#1}{#2}{02}\hspace{1.2pt}\opencell{#1}{#2}{03}\hspace{1.2pt}\opencell{#1}{#2}{04}}
+\newcommand{\pubfid}[1]{\textcolor{reported}{#1\rlap{\scriptsize$^\dagger$}}}
+\newcommand{\openrow}[5]{\hbox to \linewidth{%
+\raisebox{\dimexpr.5\openwidth-3pt\relax}{\makebox[56pt][l]{#2}}%
+\grouptiles{#1}{1}\hfil\raisebox{\dimexpr.5\openwidth-3pt\relax}{\makebox[29pt]{#3}}\hfil%
+\grouptiles{#1}{2}\hfil\raisebox{\dimexpr.5\openwidth-8pt\relax}{\vbox{\offinterlineskip
+\hbox to 37pt{\hfil#4\hfil}\vskip3.5pt
+\hbox to 37pt{\hfil\scriptsize\color{reported}$h{=}#5$\hfil}}}}}
 \setlength{\parindent}{0pt}
 \par\vbox{\small\offinterlineskip
-\hbox to \linewidth{\makebox[\dimexpr4\openwidth+3pt]{\textbf{One step}\quad NFE $=1$}\hfil%
-\hbox to 113pt{\makebox[30pt]{\footnotesize FID$\downarrow$}\hfil\makebox[53pt]{\textbf{XL/2}}\hfil\makebox[30pt]{\footnotesize FID$\downarrow$}}\hfil%
-\makebox[\dimexpr4\openwidth+3pt]{\textbf{Two steps}\quad NFE $=2$}}
-\vskip4pt
-\openrow{mf}{MF}{3.60}{2.58}\vskip1.5pt
-\openrow{imf}{iMF}{1.72}{1.54}\vskip1.5pt
-\openrow{alpha}{$\alpha$-Flow}{2.95}{2.34}\vskip1.5pt
-\openrow{beta}{\textcolor{teal}{$\boldsymbol\beta$\textbf{-Flow}}}{3.47}{2.45}}
+\hbox to \linewidth{\makebox[56pt][l]{\textbf{XL/2}}%
+\makebox[\dimexpr4\openwidth+3.6pt]{\textbf{One step}\quad NFE $=1$}\hfil%
+\makebox[29pt]{FID $\downarrow$}\hfil%
+\makebox[\dimexpr4\openwidth+3.6pt]{\textbf{Two steps}\quad NFE $=2$}\hfil%
+\makebox[37pt]{FID $\downarrow$}}\vskip3pt
+\hrule height .55pt\vskip3pt
+\openrow{mf}{MeanFlow}{3.60}{2.58}{0.50}\vskip1.5pt
+\openrow{imf}{iMF}{\pubfid{1.72}}{\pubfid{1.54}}{0.50}\vskip1.5pt
+\openrow{alpha}{$\alpha$-Flow}{\pubfid{2.95}}{\pubfid{2.34}}{0.55}\vskip3pt
+{\color{teal}\hrule height .65pt}\vskip3pt
+\openrow{beta}{\textcolor{teal}{$\boldsymbol\beta$\textbf{-Flow}}}{\textcolor{teal}{\textbf{3.47}}}{\textcolor{teal}{\textbf{2.45}}}{0.298}}
 \par\endgroup

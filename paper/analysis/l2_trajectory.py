@@ -63,8 +63,8 @@ def plot():
     x = [step / 1000 for step in scores]
     blue, teal, orange, ink = "#1854B4", "#00796B", "#C56621", "#343A42"
     plt.rcParams.update({
-        "text.usetex": True, "text.latex.preamble": r"\usepackage{times}",
-        "font.family": "serif", "font.size": 9, "axes.labelsize": 9,
+        "text.usetex": True, "text.latex.preamble": r"\usepackage{helvet}\renewcommand{\familydefault}{\sfdefault}",
+        "font.family": "sans-serif", "font.sans-serif": ["Helvetica"], "font.size": 9, "axes.labelsize": 9,
         "axes.spines.top": False, "axes.spines.right": False, "axes.linewidth": .55,
         "axes.axisbelow": True, "axes.edgecolor": "#333333",
         "xtick.labelsize": 8, "ytick.labelsize": 8,

@@ -1,50 +1,52 @@
-\begin{table*}[t]
-\centering
-\caption{\textbf{ImageNet-256 before and after post-training.} FID at \textbf{NFE 1 / NFE 2}. We evaluate the released weights at zero added updates and the resulting EMA after the listed updates with XT and $\beta=0.1$. Figure~\ref{fig:beta} compares equal training budgets.}
-\label{tab:paired-im}
-\small\setlength{\tabcolsep}{2pt}\renewcommand{\arraystretch}{1.07}
-\input{tables/paired-imagenet}
-\tabnotes{\imnotes}
-\end{table*}
-\begin{table*}[t]
-\centering
-\caption{\textbf{CIFAR-10 before and after eight epochs of post-training.} FID at \textbf{NFE 1 / NFE 2 / NFE 4 / NFE 6}.}
-\label{tab:paired-ci}
-\small\setlength{\tabcolsep}{2pt}\renewcommand{\arraystretch}{1.07}
-\input{tables/paired-cifar}
-\tabnotes{\cinotes}
-\end{table*}
 \section{Experiments}
 \label{sec:exp}
-We continue MeanFlow on ImageNet-256 \citep{imagenet} and CIFAR-10 \citep{krizhevsky2009cifar} and test transfer to iMF and IMM on ImageNet. We evaluate exponential moving average (EMA) weights with Fr\'echet Inception Distance (FID) \citep{heusel2017fid}. We count network evaluations (NFE), including guidance passes. $P$ denotes the probability of sampling $r=t$. We compute differences and ranks before truncating FID to two decimals (six in Table~\ref{tab:cifar-grid}).
+A lower FID after post-training can come from further optimization, a change in training intervals, the composition penalty, or a different sampling schedule. We first hold the training and sampling settings fixed within pairs. We then report how far the selected checkpoints move from their releases.
 
-\subsection{What does the composition penalty add?}
-Tables~\ref{tab:paired-im} and~\ref{tab:paired-ci} measure the change from the released model. Extra updates and changes in the sampler can both affect these scores. To isolate the penalty, we also continue MeanFlow with and without XT ($\beta=0.1$ versus $0$). We match starting weights, updates, grid and learning rate ($3\times10^{-6}$). The teacher adds work per update.
+On images, exact endpoints are unavailable. We evaluate sample quality separately from the output test in Section~\ref{sec:analyze}.
 
-\textbf{ImageNet.} At $P=75\%$ on B/2, XT lowers one-step FID at 4 of 12 checkpoints and two-step FID at one (Figure~\ref{fig:beta}). It never lowers four- or six-step FID. At 24k, one-step FID falls from 6.22 to 6.12 while two-step FID rises from 5.05 to 5.06. The signs agree at 72k but vary in between (Figure~\ref{fig:b2-curves}). A two-step gain found by midpoint search at 72k failed to repeat on two held-out seeds (Appendix~\ref{app:schedule}).
+\subsection{Evaluation protocol}
+\textbf{Models.} We continue training MeanFlow on class-conditional ImageNet-256 \citep{imagenet} and unconditional CIFAR-10 \citep{krizhevsky2009cifar}. On ImageNet we use the ZhuYu SiT-B/2, L/2 and XL/2 checkpoints and the Snap DiT-XL/2 release. On CIFAR-10 we use the Gsunshine v1 SongUNet. We evaluate exponential moving average (EMA) weights. Appendix~\ref{app:setup} gives training and evaluation details.
 
-At $P=0$, XT lowers one-step FID at 6k and 12k, then raises it at 18k and 24k. Two-step FID rises at all four checkpoints. Without XT, changing $P$ from $75\%$ to zero lowers FID by 0.247 and 0.046 at 24k. At $P=75\%$, only a quarter of queries can contribute to the state loss gradient.
+\textbf{Matched comparisons.} Each pair shares its initialization, base loss, learning rate, diagonal probability $P$, training seed, update count and sampling grid. We change only $\beta$ in the training objective. The regularized run uses two additional forward passes without gradients. Training cost therefore differs. Each image configuration has one training seed.
 
-\begin{figure}[t]
-\centering
-\includegraphics[width=\linewidth]{weight.pdf}
-\caption{\textbf{Matched B/2 continuations.} Bars show $\FID_{\beta=0.1}-\FID_{\beta=0}$ at equal updates. Negative bars favor the penalty. The $P=0$ control ends at 24k. Two calls use $h=0.36$. Vertical scales differ.}
-\label{fig:beta}
-\end{figure}
+\textbf{Metrics.} We report FID \citep{heusel2017fid} on 50,000 images, or 50,176 for ZhuYu L/2 and XL/2, and count each network evaluation (NFE), including guidance passes. We rank checkpoints and compute changes at stored precision. Absolute FIDs are truncated to two decimals, with four or six for the CIFAR-10 ablations. A negative paired change favors composition. For release comparisons we report the relative two-step change $\Delta_2=100(F_{\rm post}/F_{\rm start}-1)\%$. We specify both midpoints whenever the grids differ.
 
-\textbf{CIFAR-10.} At epoch eight, $P=0$, the absolute effect of XT is below 0.0002 FID at all four budgets. The largest gain is 0.000066 at one call. At epoch ten across six matched settings, one-step FID rises by less than 0.001 in each and two-step FID falls in three (Appendix~\ref{app:cifar}).
 
-\subsection{How much does continued training change FID?}
-\textbf{ImageNet.} After 40 additional epochs with $P=0$, B/2 \mf{} reaches 5.79 and 4.82, from 6.09 and 5.17 (Table~\ref{tab:paired-im}). The midpoint changes from $0.40$ to $0.36$. The 40-epoch control is incomplete.
+\subsection{What improves a one-step model?}
+\textbf{The choice of intervals.} Figure~\ref{fig:b2-curves} tracks six B/2 runs at learning rate $3\times10^{-6}$. With the MF state loss, $(P,\beta)=(0\%,0.1)$ beats $(75\%,0)$ at all four budgets at every 6k checkpoint through 72k (Figure~\ref{fig:robustness}). At 24k, changing $P$ alone under pure MF reduces FID by 0.246 and 0.046. At 72k, $P=0$ with $\beta=0.1$ reaches 5.92 and 4.89.
 
-On Snap XL/2 with $P=50\%$ and $h=0.5$, two-step FID falls from 2.58 to 2.35 over 48k updates while one-step FID rises from 3.60 to 5.27. With $P=0$, both scores improve over the release at 6k (Figure~\ref{fig:opening}), but one-step FID reaches 5.32 at 48k. The two-step grid changes in this run.
+The MF state loss vanishes on the diagonal. With $P=75\%$, only 64 of 256 examples contribute to the main term in expectation. At $P=0$ all 256 contribute. The velocity loss retains a diagonal signal (Appendix~\ref{app:local}).
 
-\textbf{L/2.} With \mf{}, both FIDs are lowest at 3k updates (\fidpair{3.87}{3.90}) and rise to \fidpair{4.77}{4.79} at 18k. With \imf{}, one-step FID first beats the release at 108k. Both scores reach their minima at 120k (\fidpair{3.87}{3.23}, Figure~\ref{fig:l2-long}). The runs differ in duration and sampling grid.
+\textbf{The effect of adding composition.} Figure~\ref{fig:beta} compares each continuation with its own $\beta=0$ control. At 24k, one-call FID falls from 6.22 to 6.00 in two comparisons. First, adding XT at $P=75\%$ lowers it by 0.104. Then switching to $P=0$ at $\beta=0.1$ lowers it by another 0.118. The order matters. Starting at $P=0$, adding XT raises FID by 0.025 relative to pure MF (5.98).
 
-\newpage
-\textbf{CIFAR-10.} At fixed schedules, eight epochs of XT post-training lower FID relative to the release by 0.008, 0.045, 0.088 and 0.077 at 1, 2, 4 and 6 calls (Table~\ref{tab:cifar}D). The lowest screened XT score at six calls is 1.98. Two new generation seeds with a frozen, nearly identical grid yield a mean of 2.05. Panel E reports the search and re-evaluation separately.
+\input{sections/release-tables}
 
-\textbf{Sampling controls.} The epoch-nine XT model on CIFAR-10 scores 4.71 with six uniform steps and 2.05 with a frozen nonuniform grid and rescaled initial noise. Calibrating the midpoint separately for each B/2 \mf{} checkpoint changes two-step FID by only $-0.00177$ on average relative to $h=0.36$ (Appendix~\ref{app:schedule}).
+At $P=0$, one-call FID improves by 0.063 and 0.032 at 6k and 12k, then rises relative to the control at 18k and 24k. Two-call FID rises at all four checkpoints. At $P=75\%$, one-call FID improves at four of twelve checkpoints and two-call FID at one. At 72k the respective changes are $-0.018$ and $+0.022$. At four and six calls the regularized model scores higher at every checkpoint (Appendix~\ref{app:screen}).
 
-\subsection{Does the penalty transfer to iMF and IMM?}
-After one epoch on native two-head iMF B/2, FID rises at one call and falls at two for both batch sizes. On IMM, one guided step costs two calls and FID changes by $+0.00284$. Neither has an equal-budget control (Appendix~\ref{app:transfer}).
+\textbf{A different main loss.} With the shared-boundary loss at $P=50\%$, composition lowers two-call FID at 6k, 12k and 18k. At 18k both budgets improve, by 0.015 and 0.002. At 24k the changes are $-0.029$ and $+0.003$. Comparisons across the two base losses also change $P$, so these runs do not isolate the choice of tangent.
+
+\subsection{How far do the models move from release?}
+\textbf{Checkpoint selection.} Table~\ref{tab:paired-im} selects each configuration by its original two-call FID, excluding grid changes made in retrospect. We evaluate each starting point ourselves. Longer runs offer more chances for selection. Tables~\ref{tab:image} and~\ref{tab:cifar} give published results separately.
+
+\textbf{B/2 and L/2.} B/2 \mf{} reaches 5.79 and 4.82 after 40 epochs, down from 6.09 and 5.17 at release. At $h=0.36$, two calls beat four and six at all 12 checkpoints in each of the four MF runs with these measurements (Table~\ref{tab:ablate-time}).
+
+On L/2, the shared-boundary run first beats its release at one call after 108k updates. Both scores reach their minima at 120k. At a common two-call midpoint, moving from 30k to 120k lowers one- and two-call FID by 0.265 and 0.167. Neither long run has an equal-length control (Figure~\ref{fig:continuations}). With the ordinary MF objective the best L/2 scores occur at the first evaluation, 3k, and rise from \fidpair{3.87}{3.90} to \fidpair{4.77}{4.79} by 18k.
+
+\textbf{XL/2.} After 6k MF updates, the ZhuYu scores fall from 3.37 at both budgets to 3.30 and 3.28. The shared-boundary run reaches 4.96 and 2.51 at 39k. Its two-call FID falls by 25.6\% relative to release as $h$ changes from 0.25 to 0.68.
+
+On Snap XL/2 with $P=0$, both scores improve from release to 6k (Figure~\ref{fig:opening}). From 6k to the selected checkpoint at 36k, two-call FID falls from 2.45 to 2.41 while one-call FID rises from 3.47 to 4.12. The two-call midpoint also changes from 0.298 to 0.423. At $P=50\%$ and $h=0.50$, the 18k checkpoint improves two-call FID by 9.2\% but raises one-call FID to 4.67. \provisional{The best original two-call score is 2.31 at 42k with $h=0.593$.}
+
+\textbf{Other architectures.} One epoch on native two-head iMF B/2 increases one-call FID and decreases two-call FID at both batch sizes. On IMM, one guided step costs two calls and FID changes by $+0.00284$. These exploratory runs lack equal-update controls (Appendix~\ref{app:transfer}).
+
+\subsection{What carries over to CIFAR-10?}
+\textbf{Post-training.} At $P=25\%$ with fixed schedules, eight epochs of XT post-training reduce FID by 0.008, 0.045, 0.088 and 0.077 relative to the release at 1, 2, 4 and 6 calls. VT also improves all four scores, reaching 2.37 at six calls (Table~\ref{tab:paired-ci}).
+
+\input{sections/summary-ci}
+\textbf{Pure MeanFlow controls.} We pair $\beta=0.1$ with pure MF at two learning rates and three interval settings. At epoch eight, five pairs improve at one call and four at two calls (Table~\ref{tab:ci-summary}). The two-call mean rises because one increase outweighs all four decreases. All differences are below 0.001 in magnitude. By epoch ten the counts fall to zero and three. The early advantage does not persist. The comparison at epoch eight is retrospective. Table~\ref{tab:cifar-history} reports all ten epochs.
+
+\textbf{Selecting a configuration.} XT with $P=0$, peak learning rate $3\times10^{-6}$ and $\beta=0.1$ attains the lowest one-call FID across 22 runs and ten epochs. At epoch ten it leads the 16 positive-coefficient configurations at both budgets. Its pure MF control is slightly better at that epoch (Tables~\ref{tab:cifar-end} and~\ref{tab:cifar-grid}). At $\beta=0.1$, lowering the learning rate from $10^{-5}$ to $3\times10^{-6}$ improves both scores in all four settings at epoch ten.
+
+\subsection{Can the sampling grid change the ranking?}
+On ZhuYu XL/2, two-call FID in the 8,192-image screen rises by 0.679 from 6k to 24k at $h=0.12$ and falls by 0.850 at $h=0.50$ (Figure~\ref{fig:midpoint}). On B/2 at 72k and $P=75\%$, pure MF has lower mean FID across three seeds at all nine midpoints and all ten four-call schedules (Table~\ref{tab:schedules}).
+
+On Snap XL/2, going from 42k to 48k improves two-call FID by 0.007 at fixed $h$. With separately selected grids it worsens by 0.049 (Appendix~\ref{app:transfer}). On CIFAR-10, changing the six-call grid and initial noise scale together lowers FID from 4.71 to 2.05 with the same epoch-nine weights. The lowest screened score is 1.98. Two fresh seeds on a frozen, nearly identical grid yield 2.05 on average (Table~\ref{tab:cifar}E).

@@ -1,7 +1,7 @@
 \begin{minipage}{\textwidth}
 \captionsetup{hypcap=false}
 \input{sections/opening-grid}
-\captionof{figure}{\textbf{ImageNet-256.} Matching columns share a class and initial noise. Gray cells mark missing images for $\beta$-Flow (Snap MF after 6k more updates). FIDs come from separate evaluations. iMF (800 epochs) and $\alpha$-Flow (240 epochs) use published scores. Two-step $\alpha$-Flow adds noise between calls. These rows illustrate different sampling procedures (Table~\ref{tab:image}).}
+\captionof{figure}{\textbf{One- and two-step samples on ImageNet-256.} Each column shares the class and noise. The last row shows interim FIDs after 6k updates to Snap MeanFlow ($\beta=0.1$). The midpoint $h$ changes. $^\dagger$Published scores use different protocols (Table~\ref{tab:image}).\IfFileExists{figures/opening/beta-n2-04.png}{}{ \provisional{Final $\beta$-Flow scores and samples are pending.}}}
 \label{fig:opening}
 \end{minipage}
-\vskip 0.15in
+\vskip 0.10in
