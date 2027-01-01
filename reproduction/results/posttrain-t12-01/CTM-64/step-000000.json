@@ -1,0 +1,45 @@
+{
+  "scores": [
+    {
+      "checkpoint_sha256": "bc59b13b9dfe3ac525fb9f9cb0c69c70580c03fe0158b8786d4a573f7c2a0ba7",
+      "eval_seed": 0,
+      "fid": 1.902908879406425,
+      "generated_samples": 50000,
+      "grid": [
+        79.99998474121094,
+        0.0019999996293336153
+      ],
+      "inception_score_mean": 70.42035627839958,
+      "model": "CTM ADM ImageNet-64",
+      "nfe": 1,
+      "precision": "float32",
+      "reference_sha256": "118b1020342001ce8a015b7cb5778f14089a31c7c60fb287ad8ec9706c5cdf37",
+      "sample_batch": 64,
+      "sampler": "exact",
+      "source": "bc59b13b9dfe3ac525fb9f9cb0c69c70580c03fe0158b8786d4a573f7c2a0ba7",
+      "step": 0,
+      "time": 1798804556.5989282
+    },
+    {
+      "checkpoint_sha256": "bc59b13b9dfe3ac525fb9f9cb0c69c70580c03fe0158b8786d4a573f7c2a0ba7",
+      "eval_seed": 0,
+      "fid": 1.701051098917901,
+      "generated_samples": 50000,
+      "grid": [
+        79.99998474121094,
+        2.5152194499969482,
+        0.0019999996293336153
+      ],
+      "inception_score_mean": 63.68774839336855,
+      "model": "CTM ADM ImageNet-64",
+      "nfe": 2,
+      "precision": "float32",
+      "reference_sha256": "118b1020342001ce8a015b7cb5778f14089a31c7c60fb287ad8ec9706c5cdf37",
+      "sample_batch": 64,
+      "sampler": "exact",
+      "source": "bc59b13b9dfe3ac525fb9f9cb0c69c70580c03fe0158b8786d4a573f7c2a0ba7",
+      "step": 0,
+      "time": 1798804579.6611369
+    }
+  ]
+}

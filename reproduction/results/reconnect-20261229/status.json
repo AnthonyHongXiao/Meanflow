@@ -76,7 +76,7 @@
     "B-SB-0": {
       "status": "running",
       "submitted": true,
-      "saved_step": 40000,
+      "saved_step": 43000,
       "host": "181",
       "gpus": [
         3
@@ -100,21 +100,21 @@
       "h": 0.36,
       "samples": 50000,
       "resume_sha256": "830b3ad7ebab5a9be011ad01754785014687f5a2a322284fdd168b065592f982",
-      "step": 40860,
-      "as_of_utc": "2027-01-01T11:16:06Z",
-      "recent_sec_per_update": 1.634325,
+      "step": 43140,
+      "as_of_utc": "2027-01-01T12:18:19Z",
+      "recent_sec_per_update": 1.639287,
       "metrics": {
         "loss": 0.9999996423721313,
-        "grad_norm": 0.3059106767177582,
-        "jvp_norm": 1.9095923900604248,
+        "grad_norm": 0.37591496109962463,
+        "jvp_norm": 2.7017745971679688,
         "weighted_bellman_loss": 0.0,
         "p_equal": 0.5,
         "learning_rate": 3e-06
       },
-      "progress_percent": 56.75,
-      "remaining_training_hours": 14.14,
+      "progress_percent": 59.917,
+      "remaining_training_hours": 13.14,
       "resume_rng_verified": true,
-      "added": 16860
+      "added": 19140
     }
   },
   "cleanup": {
@@ -138,7 +138,7 @@
       }
     }
   },
-  "updated_utc": "2027-01-01T11:16:17Z",
+  "updated_utc": "2027-01-01T12:18:27Z",
   "retained_mf_beta": [
     {
       "model": "CIFAR-10",

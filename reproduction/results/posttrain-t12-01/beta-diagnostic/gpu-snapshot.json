@@ -6,59 +6,59 @@
     "total_MiB"
   ],
   "samples": 12,
-  "scope": "12 samples one second apart. GPUs 1 and 6 on 181 are evaluating the scheduled 96000 and 1500 checkpoints, respectively. Both GPUs requested for L/2 on 112 are currently occupied by other tasks.",
+  "scope": "12 samples one second apart. GPU 1 on 181 resumed training after step 96000. GPU 6 is evaluating CTM at step 1500. Both GPUs requested for L/2 on 112 are currently occupied by other tasks.",
   "as_of_utc": {
-    "181": "2027-01-01T11:16:17Z",
-    "112": "2027-01-01T11:15:42Z"
+    "181": "2027-01-01T12:18:27Z",
+    "112": "2027-01-01T12:14:45Z"
   },
   "181": [
     [
       0,
-      100,
+      98.4,
       72343,
       81559
     ],
     [
       1,
-      85.7,
-      16025,
+      96.7,
+      40543,
       81559
     ],
     [
       2,
-      100,
+      97.5,
       72341,
       81559
     ],
     [
       3,
-      95,
+      95.1,
       9477,
       81559
     ],
     [
       4,
-      99.7,
+      99.3,
       53343,
       81559
     ],
     [
       5,
-      99.7,
+      98,
       28809,
       81559
     ],
     [
       6,
-      96.8,
-      34059,
+      100,
+      34063,
       81559
     ]
   ],
   "112": [
     [
       0,
-      100,
+      99.7,
       73975,
       95830
     ],
@@ -70,13 +70,13 @@
     ],
     [
       2,
-      99.7,
+      98.9,
       73899,
       95830
     ],
     [
       3,
-      99.4,
+      99,
       73899,
       95830
     ],
@@ -88,19 +88,19 @@
     ],
     [
       5,
-      99.4,
+      98.9,
       73899,
       95830
     ],
     [
       6,
-      98.2,
-      43275,
+      96.8,
+      43295,
       95830
     ],
     [
       7,
-      98.3,
+      98.5,
       43317,
       95830
     ]
