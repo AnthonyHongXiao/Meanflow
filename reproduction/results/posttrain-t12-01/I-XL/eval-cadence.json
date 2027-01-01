@@ -4,12 +4,11 @@
   "received_utc": "2027-01-01T03:03:36Z",
   "accepted_commit": null,
   "status": "blocked",
-  "step": 1020469,
-  "as_of_utc": "2027-01-01T03:06:13Z",
+  "step": 1020883,
+  "as_of_utc": "2027-01-01T04:03:34Z",
   "requested_next_step": 1020816,
-  "estimated_epoch_4_utc": "2027-01-01T03:54:17Z",
   "next_eval": 1050840,
-  "eta_next_eval_start_utc": "2027-01-04T01:14:20Z",
+  "eta_next_eval_start_utc": "2027-01-04T01:16:07Z",
   "live_ema_epochs": [
     1,
     8,
@@ -20,5 +19,11 @@
     10
   ],
   "training_changed": false,
-  "reason": "The active hourly task explicitly restricts sampling to the existing milestones. The live trainer exports EMA at epochs 1, 8 and 10 and its controller schedules evaluation at 1 and 10, with a conditional E8 review. The new per-epoch request awaits user confirmation. No trainer or queue changes."
+  "reason": "The active hourly task explicitly restricts sampling to the existing milestones. The live trainer exports EMA at epochs 1, 8 and 10 and its controller schedules evaluation at 1 and 10, with a conditional E8 review. The new per-epoch request awaits user confirmation. No trainer or queue changes.",
+  "missing_epochs": [
+    4
+  ],
+  "epoch_4": "No exact EMA or checkpoint at step 1020816. No replay, interpolation or substitution.",
+  "next_requested_candidate": 1025820,
+  "estimated_epoch_5_utc": "2027-01-01T15:27:55Z"
 }

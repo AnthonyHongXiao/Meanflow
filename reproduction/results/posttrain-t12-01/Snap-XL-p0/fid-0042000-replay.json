@@ -1,0 +1,213 @@
+{
+  "arm": "snap_xt_p0",
+  "step": 42000,
+  "sha": "f112e13e238ff708c6846697f0dcde56e56efd666100dbd273266330593fb36d",
+  "rows": [
+    {
+      "nfe": 1,
+      "selected": {
+        "grid": [
+          1,
+          0
+        ],
+        "samples": 50000,
+        "seed_start": 0,
+        "fid": 4.509218570418739,
+        "seconds": 377.550784656778
+      },
+      "screen": []
+    },
+    {
+      "nfe": 2,
+      "selected": {
+        "grid": [
+          1,
+          0.423232,
+          0
+        ],
+        "samples": 50000,
+        "seed_start": 0,
+        "fid": 2.4119102448257763,
+        "seconds": 445.3951585497707
+      },
+      "screen": [
+        {
+          "grid": [
+            1,
+            0.12,
+            0
+          ],
+          "samples": 8192,
+          "seed_start": 950000,
+          "fid": 7.763844172487836,
+          "seconds": 74.67907697707415
+        },
+        {
+          "grid": [
+            1,
+            0.2,
+            0
+          ],
+          "samples": 8192,
+          "seed_start": 950000,
+          "fid": 7.265136083663492,
+          "seconds": 74.60635744035244
+        },
+        {
+          "grid": [
+            1,
+            0.25,
+            0
+          ],
+          "samples": 8192,
+          "seed_start": 950000,
+          "fid": 6.81927267925289,
+          "seconds": 74.68878758884966
+        },
+        {
+          "grid": [
+            1,
+            0.35,
+            0
+          ],
+          "samples": 8192,
+          "seed_start": 950000,
+          "fid": 6.328030022822702,
+          "seconds": 75.10388748161495
+        },
+        {
+          "grid": [
+            1,
+            0.5,
+            0
+          ],
+          "samples": 8192,
+          "seed_start": 950000,
+          "fid": 6.123795534584303,
+          "seconds": 74.15984570421278
+        },
+        {
+          "grid": [
+            1,
+            0.68,
+            0
+          ],
+          "samples": 8192,
+          "seed_start": 950000,
+          "fid": 6.4248587681819345,
+          "seconds": 74.0668974276632
+        },
+        {
+          "grid": [
+            1,
+            0.423232,
+            0
+          ],
+          "samples": 8192,
+          "seed_start": 950000,
+          "fid": 6.121408375202748,
+          "seconds": 74.29793739132583
+        },
+        {
+          "grid": [
+            1,
+            0.593122,
+            0
+          ],
+          "samples": 8192,
+          "seed_start": 950000,
+          "fid": 6.3298700780197805,
+          "seconds": 74.3081375118345
+        }
+      ]
+    }
+  ],
+  "uniform2": null,
+  "policy": "Snap native uniform one step and per checkpoint geometric rollout",
+  "time": 1798774144.2329311,
+  "provenance": {
+    "kind": "independent_replay",
+    "start": 38841,
+    "migrated_at": 39122,
+    "segments": [
+      [
+        38842,
+        39122,
+        "181",
+        2
+      ],
+      [
+        39123,
+        42000,
+        "112",
+        6
+      ]
+    ],
+    "original_ema_available": false,
+    "replay_ema_sha256": "b057d9916f9675758818fe953907907b3cc7d143867fec5b33b2b250038a81fb",
+    "backup_sha256": "7211a6b4a0bc57c593a250005fbd0b589cefd0d1262a5dc3b888923369f00f9c",
+    "reference_sha256": "7d883ac59e175519215e1e2bf5f3ef8c85f191f56affa5f555895a654dbef47a",
+    "agreement": {
+      "n_reference": 321,
+      "n_checked": 320,
+      "max_step": 42000,
+      "max_abs": {
+        "loss": 0.0001430511474609375,
+        "main_loss": 0.0001354217529296875,
+        "bellman_loss": 0.00041329790838062763,
+        "weighted_bellman_loss": 4.1329782106913626e-05,
+        "ungated_bellman": 0.00041329790838062763,
+        "jvp_norm": 10.126943588256836,
+        "raw_mse": 547.2235717773438,
+        "grad_norm": 0.8285768032073975,
+        "p_observed": 0,
+        "eligible": 0,
+        "latent_std": 0
+      },
+      "nonidentical_fields": 2312,
+      "first_differences": [
+        [
+          39140,
+          "loss",
+          1.2516975402832031e-06
+        ],
+        [
+          39140,
+          "main_loss",
+          4.470348358154297e-06
+        ],
+        [
+          39140,
+          "bellman_loss",
+          3.185216337442398e-05
+        ],
+        [
+          39140,
+          "weighted_bellman_loss",
+          3.18518141284585e-06
+        ],
+        [
+          39140,
+          "ungated_bellman",
+          3.185216337442398e-05
+        ]
+      ],
+      "serious": [],
+      "missing_count": 1,
+      "missing_first": [
+        40351
+      ],
+      "final": true,
+      "all_recorded_metrics_identical": false,
+      "periodic_expected": 316,
+      "periodic_checked": 316,
+      "replay_only_steps": [
+        39122,
+        39123
+      ],
+      "unmatched_reference_step": 40351,
+      "reference_jvp": 84.23756408691406,
+      "audit_note": "The original step 40351 was logged off cadence because JVP exceeded 50. The independent replay did not log that step. No value was imputed. All scheduled ten-step records are present. EMA equals the step 42000 checkpoint EMA."
+    }
+  }
+}

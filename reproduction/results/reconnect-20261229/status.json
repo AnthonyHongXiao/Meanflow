@@ -74,10 +74,9 @@
       "samples": 50176
     },
     "B-SB-0": {
-      "status": "waiting_for_imf",
+      "status": "running",
       "submitted": true,
-      "saved_step": 24000,
-      "checkpoint_sha256": "830b3ad7ebab5a9be011ad01754785014687f5a2a322284fdd168b065592f982",
+      "saved_step": 25000,
       "host": "181",
       "gpus": [
         3
@@ -99,7 +98,23 @@
       "train_seed": 137,
       "eval_seed": 0,
       "h": 0.36,
-      "samples": 50000
+      "samples": 50000,
+      "resume_sha256": "830b3ad7ebab5a9be011ad01754785014687f5a2a322284fdd168b065592f982",
+      "step": 25000,
+      "as_of_utc": "2027-01-01T04:03:28Z",
+      "recent_sec_per_update": 1.634071,
+      "metrics": {
+        "loss": 0.9999997615814209,
+        "grad_norm": 0.24452291429042816,
+        "jvp_norm": 2.494204521179199,
+        "weighted_bellman_loss": 0,
+        "p_equal": 0.5,
+        "learning_rate": 3e-06
+      },
+      "progress_percent": 34.722,
+      "remaining_training_hours": 21.33,
+      "resume_rng_verified": true,
+      "added": 1000
     }
   },
   "cleanup": {
@@ -123,7 +138,7 @@
       }
     }
   },
-  "updated_utc": "2026-12-30T07:16:13Z",
+  "updated_utc": "2027-01-01T04:03:39Z",
   "retained_mf_beta": [
     {
       "model": "CIFAR-10",
