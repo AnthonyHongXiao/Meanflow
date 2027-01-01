@@ -1881,6 +1881,7 @@
       "112": "2027-01-01T15:19:42Z"
     },
     "reason": "SSH connections to both hosts timed out before login on repeated attempts.",
-    "scope": "The training status, GPU measurements, storage, progress, and time estimates reflect the last verified snapshots. The saved FID values were checked against the existing records. No new remote results could be verified during this check."
+    "scope": "The training status, GPU measurements, storage, progress, and time estimates reflect the last verified snapshots. The saved FID values were checked against the existing records. No new remote results could be verified during this check.",
+    "last_retry_utc": "2027-01-01T17:12:22Z"
   }
 }
