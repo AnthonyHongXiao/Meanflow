@@ -1873,5 +1873,14 @@
     "cause": "Device identity checks exited with status 18 after saving the states. The installed NVML version differed from the running kernel module.",
     "recovery": "Verified full-state checkpoints, GPU UUIDs, idle devices and exclusive locks. Resumed only the scheduled evaluations with matching process-local libraries. No steps were repeated. Original errors retained.",
     "verified_utc": "2027-01-01T11:17:29Z"
+  },
+  "monitoring_gap_20270101_16utc": {
+    "checked_utc": "2027-01-01T16:17:02Z",
+    "last_verified_utc": {
+      "181": "2027-01-01T15:20:11Z",
+      "112": "2027-01-01T15:19:42Z"
+    },
+    "reason": "SSH connections to both hosts timed out before login on repeated attempts.",
+    "scope": "The training status, GPU measurements, storage, progress, and time estimates reflect the last verified snapshots. The saved FID values were checked against the existing records. No new remote results could be verified during this check."
   }
 }
