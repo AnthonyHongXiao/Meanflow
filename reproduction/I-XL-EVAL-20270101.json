@@ -1,0 +1,107 @@
+{
+  "task": "I-XL-EVAL-20270101",
+  "kind": "handoff_request",
+  "trigger": "next_sync_or_reconnect",
+  "instructions": "I-XL-EVAL-20270101.md",
+  "priority": "before_next_eligible_I-XL_epoch",
+  "parent_task": "POSTTRAIN-T12-01",
+  "job": "I-XL",
+  "host": "181",
+  "gpus": [
+    0,
+    2
+  ],
+  "scope": "increase evaluation frequency on the existing I-XL run only",
+  "run_match": {
+    "model": "iMF-XL/2",
+    "source_sha256": "595e50394581cc8ebaaf3b1e81b1836d978a4edaea644a531817ab003e01ccb5",
+    "resume_step": 1000800,
+    "steps_per_epoch": 5004,
+    "effective_batch": 256,
+    "seed": 42,
+    "lr": 3e-06,
+    "beta": 0.1,
+    "p_equal": 0.5,
+    "target": 1050840
+  },
+  "eval_every_epochs": 1,
+  "posttrain_epochs": [
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+  ],
+  "absolute_steps_by_epoch": {
+    "4": 1020816,
+    "5": 1025820,
+    "6": 1030824,
+    "7": 1035828,
+    "8": 1040832,
+    "9": 1045836,
+    "10": 1050840
+  },
+  "if_past": "reuse a verified EMA at the exact step if available, otherwise record missing and continue without replay",
+  "use_ema": true,
+  "evaluation_template": "results/posttrain-t12-01/I-XL/epoch-01-bs256.json",
+  "protocol": [
+    {
+      "nfe": 1,
+      "samples": 50000,
+      "seed": 99,
+      "batch": 80,
+      "omega": 8.0,
+      "interval": [
+        0.42,
+        0.62
+      ],
+      "grid": [
+        1.0,
+        0.0
+      ],
+      "reference": "imagenet_256_fid_stats.npz",
+      "evaluator": "official JAX Inception, 2048 pooled features"
+    },
+    {
+      "nfe": 2,
+      "samples": 50000,
+      "seed": 99,
+      "batch": 80,
+      "omega": 4.0,
+      "interval": [
+        0.36,
+        0.64
+      ],
+      "grid": [
+        1.0,
+        0.5,
+        0.0
+      ],
+      "reference": "imagenet_256_fid_stats.npz",
+      "evaluator": "official JAX Inception, 2048 pooled features"
+    }
+  ],
+  "nfe_to_gpu": {
+    "1": 0,
+    "2": 2
+  },
+  "primary_epoch": 10,
+  "preserve_epoch_8_comparison": true,
+  "change_training_or_extension_rule": false,
+  "change_other_jobs": false,
+  "deletion_authorized": false,
+  "ack_fields": [
+    "task",
+    "accepted_commit",
+    "received_utc",
+    "status",
+    "step",
+    "next_eval",
+    "eta_next_eval_start_utc"
+  ],
+  "status_output": "results/posttrain-t12-01/I-XL/eval-cadence.json",
+  "progress_output": "results/posttrain-t12-01/status.json",
+  "result_pattern": "results/posttrain-t12-01/I-XL/epoch-{epoch:02d}-bs256.json"
+}
