@@ -6,33 +6,33 @@
     "total_MiB"
   ],
   "samples": 12,
-  "scope": "12 one-second samples. See the separate GPU 1 follow-up sample in the Snap blue throughput check. Both GPUs requested for L/2 on 112 are currently occupied by other tasks.",
+  "scope": "12 samples one second apart. GPUs 1 and 6 on 181 are evaluating the scheduled 96000 and 1500 checkpoints, respectively. Both GPUs requested for L/2 on 112 are currently occupied by other tasks.",
   "as_of_utc": {
-    "181": "2027-01-01T10:05:58Z",
-    "112": "2027-01-01T10:05:39Z"
+    "181": "2027-01-01T11:16:17Z",
+    "112": "2027-01-01T11:15:42Z"
   },
   "181": [
     [
       0,
-      94.9,
+      100,
       72343,
       81559
     ],
     [
       1,
-      15.4,
-      68421,
+      85.7,
+      16025,
       81559
     ],
     [
       2,
-      96.8,
+      100,
       72341,
       81559
     ],
     [
       3,
-      96.3,
+      95,
       9477,
       81559
     ],
@@ -44,21 +44,21 @@
     ],
     [
       5,
-      99.8,
+      99.7,
       28809,
       81559
     ],
     [
       6,
-      91.7,
-      22821,
+      96.8,
+      34059,
       81559
     ]
   ],
   "112": [
     [
       0,
-      99.7,
+      100,
       73975,
       95830
     ],
@@ -70,38 +70,38 @@
     ],
     [
       2,
-      99.3,
+      99.7,
       73899,
       95830
     ],
     [
       3,
-      99.2,
+      99.4,
       73899,
       95830
     ],
     [
       4,
-      99.2,
+      99.7,
       73899,
       95830
     ],
     [
       5,
-      99,
+      99.4,
       73899,
       95830
     ],
     [
       6,
-      97.2,
+      98.2,
       43275,
       95830
     ],
     [
       7,
-      99.3,
-      43257,
+      98.3,
+      43317,
       95830
     ]
   ]
