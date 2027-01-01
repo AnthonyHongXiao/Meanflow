@@ -1,0 +1,30 @@
+{
+  "method": "imm",
+  "step": 96,
+  "source_sha256": "18eadd856c78d114caa863d2fac65640a8ca4e8168201234cbf9e7d8e94c9316",
+  "ema_sha256": "b81076edb7e5186374bd649c22d5af847525bc334ea3d15aae2f7c574b949407",
+  "seed": 67,
+  "nfe": 1,
+  "grid": [
+    0.994,
+    0.006
+  ],
+  "samples": 50000,
+  "reference_sha256": "4ada108cdfd8e43409ed427f5f76631beac9b9617cdcaf416d41b1e161d85969",
+  "fid": 3.226069121903322,
+  "seconds": 49.80765223503113,
+  "time": 1798761893.165506,
+  "spec": {
+    "source": "18eadd856c78d114caa863d2fac65640a8ca4e8168201234cbf9e7d8e94c9316",
+    "model": "imm",
+    "train_seed": 11,
+    "lr": 3e-06,
+    "ema": 0.9999,
+    "beta": 0.1,
+    "mask": 0.02,
+    "batch": 4096,
+    "micro": 64,
+    "epochs": 8,
+    "steps": 96
+  }
+}

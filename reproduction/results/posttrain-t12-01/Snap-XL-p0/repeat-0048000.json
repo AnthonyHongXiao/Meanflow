@@ -1,0 +1,29 @@
+{
+  "arm": "snap_xt_p0",
+  "step": 48000,
+  "nfe": 1,
+  "selected": {
+    "grid": [
+      1,
+      0
+    ],
+    "samples": 50000,
+    "seed_start": 0,
+    "fid": 5.327586603003226,
+    "seconds": 373.01821798086166
+  },
+  "source": "f112e13e238ff708c6846697f0dcde56e56efd666100dbd273266330593fb36d",
+  "ema_sha256": "94f6058a8286b1ac4b26fb9f3a5442f703e02ae3523b645204b8d05e44713251",
+  "previous": {
+    "grid": [
+      1,
+      0
+    ],
+    "samples": 50000,
+    "seed_start": 0,
+    "fid": 5.327580797709459,
+    "seconds": 486.02353585488163
+  },
+  "delta": 5.80529376748018e-06,
+  "protocol": "Cross-host technical repeat using matching seeds. Keep prior results."
+}

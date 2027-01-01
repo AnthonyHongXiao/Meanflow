@@ -1,0 +1,82 @@
+{
+  "adm_sha256": "374aa549982adbfd595eaecc8a014eea6566156f8b227fc2d9052c0482bb4a2f",
+  "reference_distance": {
+    "mean": 0.057708388031793775,
+    "covariance": 0.09382784860605398,
+    "fid": 0.15153623663784777
+  },
+  "samples": 50000,
+  "models": {
+    "start-nfe1": {
+      "adm_reference": {
+        "mean": 0.5902456563868381,
+        "covariance": 3.008472778687633,
+        "fid": 3.598718435074471
+      },
+      "snap_reference": {
+        "mean": 0.5418099458245245,
+        "covariance": 2.9313257920519504,
+        "fid": 3.4731357378764747
+      },
+      "change": {
+        "mean": -0.04843571056231366,
+        "covariance": -0.07714698663568242,
+        "fid": -0.1255826971979963
+      }
+    },
+    "start-nfe2": {
+      "adm_reference": {
+        "mean": 0.29787861283596495,
+        "covariance": 2.2888519910809464,
+        "fid": 2.5867306039169113
+      },
+      "snap_reference": {
+        "mean": 0.25503577441009473,
+        "covariance": 2.1956724782367587,
+        "fid": 2.4507082526468533
+      },
+      "change": {
+        "mean": -0.04284283842587022,
+        "covariance": -0.09317951284418768,
+        "fid": -0.13602235127005802
+      }
+    },
+    "p50-48000-nfe1": {
+      "adm_reference": {
+        "mean": 1.2322251885574624,
+        "covariance": 4.039270422382799,
+        "fid": 5.271495610940262
+      },
+      "snap_reference": {
+        "mean": 1.2673046148998068,
+        "covariance": 4.079613857811523,
+        "fid": 5.34691847271133
+      },
+      "change": {
+        "mean": 0.0350794263423444,
+        "covariance": 0.040343435428724206,
+        "fid": 0.07542286177106838
+      }
+    },
+    "p50-48000-nfe2": {
+      "adm_reference": {
+        "mean": 0.17369051808359018,
+        "covariance": 2.1862650359213944,
+        "fid": 2.359955554004985
+      },
+      "snap_reference": {
+        "mean": 0.18998834849884988,
+        "covariance": 2.1794870348152813,
+        "fid": 2.369475383314131
+      },
+      "change": {
+        "mean": 0.0162978304152597,
+        "covariance": -0.006778001106113152,
+        "fid": 0.0095198293091463
+      }
+    }
+  },
+  "snap_reference_sha256": "01dea6f13568215c9d842a23f4b45370eeee7d03df10480b30329c81e01e2b09",
+  "detector_sha256": "f58cb9b6ec323ed63459aa4fb441fe750cfe39fafad6da5cb504a16f19e958f4",
+  "direction": "Snap full reference minus ADM reference with identical Snap Inception features. Mean is squared Euclidean distance. Covariance is the Bures squared distance."
+}

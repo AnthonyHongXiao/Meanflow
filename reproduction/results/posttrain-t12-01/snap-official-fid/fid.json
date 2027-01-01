@@ -1,0 +1,165 @@
+{
+  "source": "https://github.com/snap-research/alphaflow/tree/b0fef77d8bf16ac4257080c55542b3f6205a8d82",
+  "arch": "MeanFlow-XL/2-cfg",
+  "post": {
+    "arm": "snap_xt_p50",
+    "parameterization": "state",
+    "lr": 0.000003,
+    "weight": 0.1,
+    "p": 0.5,
+    "batch": 256,
+    "step": 48000,
+    "ema_sha256": "36d647cf1d366e8e1db922eee6e3402600a77973576a25a1d2554b819e394007"
+  },
+  "seed_range": [
+    0,
+    49999
+  ],
+  "official": [
+    3.47,
+    2.46
+  ],
+  "previous": [
+    3.600257384427721,
+    2.584896546729283,
+    5.274871429453299,
+    2.359372249736168
+  ],
+  "num_gpus": 1,
+  "world_size_emulated": 8,
+  "detector_batch_gpu": 64,
+  "shuffle_seed": 42,
+  "server": 112,
+  "gpu": 7,
+  "sha256": {
+    "snap-real-full.npz": "01dea6f13568215c9d842a23f4b45370eeee7d03df10480b30329c81e01e2b09",
+    "snap-real-script.npz": "515efdd5f2d28e7e4ec01a6690ca5d427f5d865c8e04f8772163e68071ce3b3f",
+    "inception-2015-12-05.pt": "f58cb9b6ec323ed63459aa4fb441fe750cfe39fafad6da5cb504a16f19e958f4",
+    "train_order.npy": "12d6d1c947fac065ddba1aa02fa9b4d41ebc10912c35810a08dc7bb584477404",
+    "generate_pair.py": "524eb1b3f600f6fd28498250e70f33170a20d2642c0775c7fe0be5f8805f8c4a",
+    "official_fid.py": "2b229bec23ae616dad34056f6d071a71b74efa0f641925b8dc7998e70c72f4c0",
+    "index.py": "d4dae74d262c9998024725b22f294285e957447b7c9d6f76673c2dc2e141962f"
+  },
+  "git_blobs": {
+    "src/data/datasets.py": "04c7afbbaa76ddc7f32a307153daeb6e611c9753",
+    "src/utils/feature_stats.py": "9d9752a7ad69702a541a559325e373ceb5dfe217",
+    "src/data/utils.py": "41e88afa5a9fe5632fbf5e7f861bd752ba879ec2",
+    "src/metrics/metric_main.py": "d6fc0ed30b4f98c6741bb13144f45078d01db50c",
+    "src/metrics/metric_utils.py": "31db53f459d42c845190f267acfb0b131d4bb9da",
+    "src/metrics/detectors.py": "2a11c5fa8bf4bda8e820a25d2b9e28df75143714",
+    "src/metrics/metrics.py": "9b0f77aee2ef14555d690a2380e2eb6e8828337a",
+    "src/inference.py": "009f45e53f55681b47cbe19446bb8913ef431a46"
+  },
+  "rows": [
+    {
+      "tag": "start-nfe1",
+      "seed_start": 0,
+      "samples": 50000,
+      "source": "f112e13e238ff708c6846697f0dcde56e56efd666100dbd273266330593fb36d",
+      "commit": "b0fef77d8bf16ac4257080c55542b3f6205a8d82",
+      "scipy": "1.10.0",
+      "nfe": 1,
+      "grid": [
+        1,
+        0
+      ],
+      "script": {
+        "n_real": 1281024,
+        "n_gen": 49664,
+        "fid": 3.4757817074933928
+      },
+      "full": {
+        "n_real": 1281167,
+        "n_gen": 50000,
+        "fid": 3.4731357378741805
+      },
+      "snap_detector_adm_ref": 3.5987184350722554,
+      "previous_evaluator_same_images": 3.6002161787121736,
+      "delta_full": -0.12708044083799308,
+      "time": 1798760314.6405523
+    },
+    {
+      "tag": "start-nfe2",
+      "seed_start": 0,
+      "samples": 50000,
+      "source": "f112e13e238ff708c6846697f0dcde56e56efd666100dbd273266330593fb36d",
+      "commit": "b0fef77d8bf16ac4257080c55542b3f6205a8d82",
+      "scipy": "1.10.0",
+      "nfe": 2,
+      "grid": [
+        1,
+        0.5,
+        0
+      ],
+      "script": {
+        "n_real": 1281024,
+        "n_gen": 49664,
+        "fid": 2.453252839281231
+      },
+      "full": {
+        "n_real": 1281167,
+        "n_gen": 50000,
+        "fid": 2.4507082526455553
+      },
+      "snap_detector_adm_ref": 2.5867306039148064,
+      "previous_evaluator_same_images": 2.584872454153299,
+      "delta_full": -0.13416420150774355,
+      "time": 1798760431.411199
+    },
+    {
+      "tag": "p50-48000-nfe1",
+      "seed_start": 0,
+      "samples": 50000,
+      "source": "f112e13e238ff708c6846697f0dcde56e56efd666100dbd273266330593fb36d",
+      "commit": "b0fef77d8bf16ac4257080c55542b3f6205a8d82",
+      "scipy": "1.10.0",
+      "nfe": 1,
+      "grid": [
+        1,
+        0
+      ],
+      "script": {
+        "n_real": 1281024,
+        "n_gen": 49664,
+        "fid": 5.345242088485246
+      },
+      "full": {
+        "n_real": 1281167,
+        "n_gen": 50000,
+        "fid": 5.3469184727119
+      },
+      "snap_detector_adm_ref": 5.271495610940308,
+      "previous_evaluator_same_images": 5.274752098472163,
+      "delta_full": 0.07216637423973715,
+      "time": 1798761420.4143171
+    },
+    {
+      "tag": "p50-48000-nfe2",
+      "seed_start": 0,
+      "samples": 50000,
+      "source": "f112e13e238ff708c6846697f0dcde56e56efd666100dbd273266330593fb36d",
+      "commit": "b0fef77d8bf16ac4257080c55542b3f6205a8d82",
+      "scipy": "1.10.0",
+      "nfe": 2,
+      "grid": [
+        1,
+        0.5,
+        0
+      ],
+      "script": {
+        "n_real": 1281024,
+        "n_gen": 49664,
+        "fid": 2.3726234156084542
+      },
+      "full": {
+        "n_real": 1281167,
+        "n_gen": 50000,
+        "fid": 2.369475383313623
+      },
+      "snap_detector_adm_ref": 2.3599555540041304,
+      "previous_evaluator_same_images": 2.359243072746267,
+      "delta_full": 0.010232310567356073,
+      "time": 1798761332.9146907
+    }
+  ]
+}
