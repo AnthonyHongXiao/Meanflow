@@ -6,10 +6,10 @@
     "total_MiB"
   ],
   "samples": 12,
-  "scope": "12 one-second samples. GPU 1 on 181 has low sampled utilization but stable throughput. Both GPUs requested for L/2 on 112 are currently occupied by other tasks.",
+  "scope": "12 one-second samples. GPU 1 on 181 averaged 13.1% during this sample and 89.1% in a separate 14-second check. Throughput stayed stable. Both GPUs requested for L/2 on 112 are currently occupied by other tasks.",
   "as_of_utc": {
-    "181": "2027-01-01T05:10:24Z",
-    "112": "2027-01-01T05:10:49Z"
+    "181": "2027-01-01T06:06:52Z",
+    "112": "2027-01-01T06:07:20Z"
   },
   "181": [
     [
@@ -20,8 +20,8 @@
     ],
     [
       1,
-      19.5,
-      43483,
+      13.1,
+      81053,
       81559
     ],
     [
@@ -32,25 +32,25 @@
     ],
     [
       3,
-      94.8,
+      95.3,
       9477,
       81559
     ],
     [
       4,
-      99.9,
+      99.6,
       53343,
       81559
     ],
     [
       5,
-      99.6,
+      99.8,
       28809,
       81559
     ],
     [
       6,
-      89.1,
+      89.4,
       22821,
       81559
     ]
@@ -58,49 +58,49 @@
   "112": [
     [
       0,
-      89.4,
+      99.6,
       73975,
       95830
     ],
     [
       1,
-      80.2,
+      100,
       73899,
       95830
     ],
     [
       2,
-      90.3,
+      100,
       73899,
       95830
     ],
     [
       3,
-      91.2,
+      99.8,
       73899,
       95830
     ],
     [
       4,
-      69.4,
+      99.3,
       73899,
       95830
     ],
     [
       5,
-      76.9,
+      99.3,
       73899,
       95830
     ],
     [
       6,
-      99.2,
-      43151,
+      98.3,
+      43213,
       95830
     ],
     [
       7,
-      97.3,
+      98,
       43235,
       95830
     ]
