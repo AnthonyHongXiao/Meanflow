@@ -6,21 +6,21 @@
     "total_MiB"
   ],
   "samples": 12,
-  "scope": "12 samples one second apart. All seven GPUs on 181 are training. Native XL uses both GPU 0 and GPU 2. Both GPUs requested for L/2 on 112 are currently occupied by other tasks.",
+  "scope": "12 samples one second apart. All seven GPUs on 181 are training. Native XL uses both GPU 0 and GPU 2. GPU 7 on 112 is idle. The paired L/2 job remains queued while GPU 6 is occupied.",
   "as_of_utc": {
-    "181": "2027-01-01T13:15:44Z",
-    "112": "2027-01-01T13:13:17Z"
+    "181": "2027-01-01T14:15:36Z",
+    "112": "2027-01-01T14:16:07Z"
   },
   "181": [
     [
       0,
-      95.3,
+      100,
       72343,
       81559
     ],
     [
       1,
-      98.1,
+      99.7,
       40543,
       81559
     ],
@@ -32,25 +32,25 @@
     ],
     [
       3,
-      96.4,
+      96.1,
       9477,
       81559
     ],
     [
       4,
-      99.4,
+      99.5,
       53343,
       81559
     ],
     [
       5,
-      99.8,
+      99.5,
       28809,
       81559
     ],
     [
       6,
-      90.7,
+      89.9,
       22669,
       81559
     ]
@@ -58,19 +58,19 @@
   "112": [
     [
       0,
-      99.7,
+      99.2,
       73975,
       95830
     ],
     [
       1,
-      100,
+      99.7,
       73899,
       95830
     ],
     [
       2,
-      99,
+      99.4,
       73899,
       95830
     ],
@@ -82,26 +82,26 @@
     ],
     [
       4,
-      100,
+      99.8,
       73899,
       95830
     ],
     [
       5,
-      99.7,
+      100,
       73899,
       95830
     ],
     [
       6,
-      95.2,
+      68.9,
       43295,
       95830
     ],
     [
       7,
-      98.9,
-      43317,
+      0,
+      14,
       95830
     ]
   ]
