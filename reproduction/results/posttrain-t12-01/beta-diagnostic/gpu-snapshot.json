@@ -6,52 +6,52 @@
     "total_MiB"
   ],
   "samples": 12,
-  "scope": "12 samples one second apart. GPU 1 on 181 resumed training after step 96000. GPU 6 is evaluating CTM at step 1500. Both GPUs requested for L/2 on 112 are currently occupied by other tasks.",
+  "scope": "12 samples one second apart. All seven GPUs on 181 are training. Native XL uses both GPU 0 and GPU 2. Both GPUs requested for L/2 on 112 are currently occupied by other tasks.",
   "as_of_utc": {
-    "181": "2027-01-01T12:18:27Z",
-    "112": "2027-01-01T12:14:45Z"
+    "181": "2027-01-01T13:15:44Z",
+    "112": "2027-01-01T13:13:17Z"
   },
   "181": [
     [
       0,
-      98.4,
+      95.3,
       72343,
       81559
     ],
     [
       1,
-      96.7,
+      98.1,
       40543,
       81559
     ],
     [
       2,
-      97.5,
+      100,
       72341,
       81559
     ],
     [
       3,
-      95.1,
+      96.4,
       9477,
       81559
     ],
     [
       4,
-      99.3,
+      99.4,
       53343,
       81559
     ],
     [
       5,
-      98,
+      99.8,
       28809,
       81559
     ],
     [
       6,
-      100,
-      34063,
+      90.7,
+      22669,
       81559
     ]
   ],
@@ -70,37 +70,37 @@
     ],
     [
       2,
-      98.9,
-      73899,
-      95830
-    ],
-    [
-      3,
       99,
       73899,
       95830
     ],
     [
+      3,
+      99.2,
+      73899,
+      95830
+    ],
+    [
       4,
-      99.7,
+      100,
       73899,
       95830
     ],
     [
       5,
-      98.9,
+      99.7,
       73899,
       95830
     ],
     [
       6,
-      96.8,
+      95.2,
       43295,
       95830
     ],
     [
       7,
-      98.5,
+      98.9,
       43317,
       95830
     ]
