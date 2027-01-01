@@ -1,0 +1,24 @@
+{
+  "task": "I-XL-EVAL-20270101",
+  "received_commit": "72c6db0a5e47ffe610ec3c4e783863c8ceab739b",
+  "received_utc": "2027-01-01T03:03:36Z",
+  "accepted_commit": null,
+  "status": "blocked",
+  "step": 1020469,
+  "as_of_utc": "2027-01-01T03:06:13Z",
+  "requested_next_step": 1020816,
+  "estimated_epoch_4_utc": "2027-01-01T03:54:17Z",
+  "next_eval": 1050840,
+  "eta_next_eval_start_utc": "2027-01-04T01:14:20Z",
+  "live_ema_epochs": [
+    1,
+    8,
+    10
+  ],
+  "live_evaluation_epochs": [
+    1,
+    10
+  ],
+  "training_changed": false,
+  "reason": "The active hourly task explicitly restricts sampling to the existing milestones. The live trainer exports EMA at epochs 1, 8 and 10 and its controller schedules evaluation at 1 and 10, with a conditional E8 review. The new per-epoch request awaits user confirmation. No trainer or queue changes."
+}
