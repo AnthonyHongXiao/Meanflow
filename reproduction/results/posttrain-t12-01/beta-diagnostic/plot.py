@@ -23,11 +23,11 @@ gold='#B55227'
 grey='#5C6C80'
 plt.rcParams.update({'font.family':'DejaVu Sans','font.size':10,'text.color':navy,
                      'axes.labelcolor':grey,'xtick.color':grey,'ytick.color':grey})
-fig,axes=plt.subplots(4,2,figsize=(13.6,13.9))
-fig.subplots_adjust(left=.075,right=.956,top=.893,bottom=.067,wspace=.25,hspace=.67)
-fig.text(.075,.962,'β-Flow    /    Measured FID',fontsize=23,weight='bold')
-fig.text(.075,.932,'Lower is better.  Each dot is a measured score.  Lines join observations only within one series.',color=grey,fontsize=11)
-fig.text(.956,.963,'01 JAN 2027    /    SNAP 96K',ha='right',fontsize=10,weight='bold',color=grey)
+fig,axes=plt.subplots(5,2,figsize=(13.6,16.9))
+fig.subplots_adjust(left=.075,right=.956,top=.91,bottom=.055,wspace=.25,hspace=.67)
+fig.text(.075,.968,'β-Flow    /    Measured FID',fontsize=23,weight='bold')
+fig.text(.075,.945,'Lower is better.  Each dot is a measured score.  Lines join observations only within one series.',color=grey,fontsize=11)
+fig.text(.956,.969,'01 JAN 2027   /   CTM 1,500   ·   SNAP 96K',ha='right',fontsize=10,weight='bold',color=grey)
 def pane(ax,title,xlabel):
     ax.set_title(title,loc='left',pad=10,fontsize=12,weight='bold',color=navy)
     ax.set_xlabel(xlabel,fontsize=9)
@@ -103,6 +103,37 @@ ax.set(xlim=(-50,1780),xticks=[0,312,1500])
 ax.margins(y=.18)
 legend(ax,'upper left')
 ax=axes[3,1]
+pane(ax,'CTM ADM   ·   ImageNet-64   ·   exact','Student and discriminator updates combined')
+ctm=[data('CTM-64/'+path.name)['scores'] for path in sorted((root/'CTM-64').glob('step-*.json'))]
+for n,c in [(1,blue),(2,gold)]:
+    pts=[next(v for v in a if v['nfe']==n) for a in ctm]
+    assert all(v['generated_samples']==50000 and v['sampler']=='exact' and
+               v['eval_seed']==0 and v['grid']==pts[0]['grid'] and
+               v['reference_sha256']==pts[0]['reference_sha256'] for v in pts)
+    xs=[v['step'] for v in pts]
+    line(ax,xs,[v['fid'] for v in pts],c,'NFE '+str(n))
+    ax.annotate(f"{pts[0]['fid']:.4f}",(0,pts[0]['fid']),xytext=(5,8),textcoords='offset points',
+                color=c,fontsize=9)
+ax.set(xticks=xs,xlim=(-.04*max(xs),1.2*max(xs)))
+ax.margins(y=.22)
+legend(ax,'upper right',2)
+ax=axes[4,0]
+pane(ax,'ZhuYu B/2   ·   shared boundary   ·   P=50%','Added updates (thousands)')
+matched=[v for v in rows('beta-diagnostic/matched.csv') if v['model']=='B2_shared']
+for n,c in [(1,blue),(2,gold)]:
+    pts=sorted([v for v in matched if int(v['nfe'])==n],key=lambda v:int(v['step']))
+    xs=[int(v['step'])/1000 for v in pts]
+    for key,name,ls,marker,dy in [('zero','β=0','--','s',8 if n==1 else -10),
+                                 ('regularized','β=0.1','-','o',-8 if n==1 else 7)]:
+        ys=[float(v[key]) for v in pts]
+        ax.plot(xs,ys,ls=ls,color=c,marker=marker,ms=5,lw=1.8,
+                markerfacecolor='white' if key=='zero' else c,label=f'NFE {n}    {name}')
+        ax.annotate(f'{ys[-1]:.4f}',(xs[-1],ys[-1]),xytext=(8,dy),textcoords='offset points',
+                    va='center',color=c,weight='bold',fontsize=9)
+ax.set(xticks=xs,xlim=(xs[0]-.75,xs[-1]+3.8))
+ax.margins(y=.17)
+legend(ax,'center',2)
+ax=axes[4,1]
 pane(ax,'CIFAR-10   ·   IMM and CTM','Function evaluations (NFE)')
 for model,c,rc,mark in [('IMM',blue,grey,'o'),('CTM',green,gold,'s')]:
     xs=[1,2,4,6]
