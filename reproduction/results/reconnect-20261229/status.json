@@ -74,9 +74,9 @@
       "samples": 50176
     },
     "B-SB-0": {
-      "status": "running",
+      "status": "complete",
       "submitted": true,
-      "saved_step": 49000,
+      "saved_step": 72000,
       "host": "181",
       "gpus": [
         3
@@ -100,21 +100,37 @@
       "h": 0.36,
       "samples": 50000,
       "resume_sha256": "830b3ad7ebab5a9be011ad01754785014687f5a2a322284fdd168b065592f982",
-      "step": 49790,
-      "as_of_utc": "2027-01-01T15:19:57Z",
-      "recent_sec_per_update": 1.633936,
+      "step": 72000,
+      "as_of_utc": "2027-01-02T01:26:49Z",
+      "recent_sec_per_update": 1.634794,
       "metrics": {
         "loss": 0.9999996423721313,
-        "grad_norm": 0.20228755474090576,
-        "jvp_norm": 1.7256516218185425,
-        "weighted_bellman_loss": 0.0,
+        "grad_norm": 0.24841204285621643,
+        "jvp_norm": 2.0050547122955322,
+        "weighted_bellman_loss": 0,
         "p_equal": 0.5,
         "learning_rate": 3e-06
       },
-      "progress_percent": 69.153,
-      "remaining_training_hours": 10.08,
+      "progress_percent": 100.0,
+      "remaining_training_hours": 0.0,
       "resume_rng_verified": true,
-      "added": 25790
+      "added": 48000,
+      "completed_utc": "2027-01-02T01:40:24Z",
+      "latest_scored": 72000,
+      "evaluation": "B-SB-72k.json",
+      "fid": [
+        5.8661012839907585,
+        5.0943064248260725
+      ],
+      "fid_beta01": [
+        5.933577156619265,
+        5.106800477572335
+      ],
+      "delta_beta01_minus_beta0": [
+        0.0674758726285063,
+        0.012494052746262696
+      ],
+      "training_gpu_difference": "Single GPU control. Two GPUs from 54K for beta=0.1."
     }
   },
   "cleanup": {
@@ -138,7 +154,7 @@
       }
     }
   },
-  "updated_utc": "2027-01-01T15:20:11Z",
+  "updated_utc": "2027-01-02T03:49:02Z",
   "retained_mf_beta": [
     {
       "model": "CIFAR-10",

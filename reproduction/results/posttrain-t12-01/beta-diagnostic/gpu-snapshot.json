@@ -6,65 +6,65 @@
     "total_MiB"
   ],
   "samples": 12,
-  "scope": "12 samples one second apart. All seven GPUs on 181 are training. Native XL uses both GPU 0 and GPU 2. ZhuYu L/2 resumed from 120K on GPUs 6 and 7 on 112. The other six cards are occupied by unrelated tasks.",
+  "scope": "12 one-second device samples. GPU 3 on 181 validates the blue 96K midpoint and GPU 4 evaluates green 85068 after the training stop. On 112, GPUs 6 and 7 are shared, so memory and utilization are totals. Other devices on 112 are occupied by unrelated work.",
   "as_of_utc": {
-    "181": "2027-01-01T15:20:11Z",
-    "112": "2027-01-01T15:19:42Z"
+    "181": "2027-01-02T03:49:02Z",
+    "112": "2027-01-02T03:49:31Z"
   },
   "181": [
     [
       0,
-      88.9,
+      97.2,
       72343,
       81559
     ],
     [
       1,
-      95.2,
+      95,
       40543,
       81559
     ],
     [
       2,
-      96.8,
+      100,
       72341,
       81559
     ],
     [
       3,
-      95.5,
-      9477,
+      77.6,
+      16025,
       81559
     ],
     [
       4,
-      98.7,
-      53343,
+      76.2,
+      16025,
       81559
     ],
     [
       5,
-      99.8,
+      99.3,
       28809,
       81559
     ],
     [
       6,
-      87.8,
-      22669,
+      90.8,
+      22671,
       81559
     ]
   ],
   "112": [
     [
       0,
-      99.2,
+      98.7,
       73975,
       95830
     ],
     [
       1,
-      99.2,
+      100,
       73899,
       95830
     ],
@@ -76,32 +76,32 @@
     ],
     [
       3,
-      98.8,
+      100,
       73899,
       95830
     ],
     [
       4,
-      99.2,
+      100,
       73899,
       95830
     ],
     [
       5,
-      99.8,
+      100,
       73899,
       95830
     ],
     [
       6,
-      97.8,
-      27535,
+      99.9,
+      42567,
       95830
     ],
     [
       7,
-      97.9,
-      27535,
+      100,
+      42567,
       95830
     ]
   ]

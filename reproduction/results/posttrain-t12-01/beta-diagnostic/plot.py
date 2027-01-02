@@ -27,7 +27,7 @@ fig,axes=plt.subplots(5,2,figsize=(13.6,16.9))
 fig.subplots_adjust(left=.075,right=.956,top=.91,bottom=.055,wspace=.25,hspace=.67)
 fig.text(.075,.968,'β-Flow    /    Measured FID',fontsize=23,weight='bold')
 fig.text(.075,.945,'Lower is better.  Each dot is a measured score.  Lines join observations only within one series.',color=grey,fontsize=11)
-fig.text(.956,.969,'01 JAN 2027   /   CTM 1,500   ·   SNAP 96K',ha='right',fontsize=10,weight='bold',color=grey)
+fig.text(.956,.969,'02 JAN 2027   /   L/2 123K   ·   B/2 72K',ha='right',fontsize=10,weight='bold',color=grey)
 def pane(ax,title,xlabel):
     ax.set_title(title,loc='left',pad=10,fontsize=12,weight='bold',color=navy)
     ax.set_xlabel(xlabel,fontsize=9)
@@ -71,11 +71,11 @@ for k,ax in enumerate(axes[0],1):
         line(ax,x,y,c,('P=50%   fixed h at 48k' if k==2 else 'P=50%') if p else 'P=0',annotation=of)
     ax.set(xlim=(-2,115),xticks=range(0,97,12),ylim=(3.2,5.9) if k==1 else (2.20,2.63))
     legend(ax,'lower right' if k==1 else 'upper right',2 if k==2 else 1)
-l=rows('L-shared-boundary/L2-120k.csv')
+l=rows('L-shared-boundary/L2-continuation.csv')
 for k,ax in enumerate(axes[1],1):
     pane(ax,f'ZhuYu L/2   ·   shared boundary   ·   NFE {k}','Added updates (thousands)')
-    x=[int(i['step'])/1000 for i in l if int(i['step'])<=120000]
-    y=[float(i[f'fid{k}']) for i in l if int(i['step'])<=120000]
+    x=[int(i['step'])/1000 for i in l if int(i['step'])<=123000]
+    y=[float(i[f'fid{k}']) for i in l if int(i['step'])<=123000]
     ax.axhline(y[0],color=grey,lw=1,ls='--',label='Release')
     line(ax,x,y,blue,'P=50%')
     ax.set(xlim=(-4,146),xticks=range(0,121,20))
@@ -120,17 +120,23 @@ legend(ax,'upper right',2)
 ax=axes[4,0]
 pane(ax,'ZhuYu B/2   ·   shared boundary   ·   P=50%','Added updates (thousands)')
 matched=[v for v in rows('beta-diagnostic/matched.csv') if v['model']=='B2_shared']
+pair=data('../reconnect-20261229/B-SB-72k.json')
 for n,c in [(1,blue),(2,gold)]:
+    scores=[pair[f'b_imf_xt_w{w}_p50']['rows'][n-1]['fixed_B'] for w in [0,1]]
+    assert all(r['grid']==([1,0] if n==1 else [1,.36,0]) and r['seed']==0 and r['samples']==50000 for r in scores)
+    matched.append(dict(step=72000,nfe=n,zero=scores[0]['fid'],regularized=scores[1]['fid']))
     pts=sorted([v for v in matched if int(v['nfe'])==n],key=lambda v:int(v['step']))
     xs=[int(v['step'])/1000 for v in pts]
-    for key,name,ls,marker,dy in [('zero','β=0','--','s',8 if n==1 else -10),
-                                 ('regularized','β=0.1','-','o',-8 if n==1 else 7)]:
+    for key,name,ls,marker,dy in [('zero','β=0','--','s',-8),
+                                 ('regularized','β=0.1','-','o',8)]:
         ys=[float(v[key]) for v in pts]
-        ax.plot(xs,ys,ls=ls,color=c,marker=marker,ms=5,lw=1.8,
+        ax.plot(xs[:-1],ys[:-1],ls=ls,color=c,marker=marker,ms=5,lw=1.8,
                 markerfacecolor='white' if key=='zero' else c,label=f'NFE {n}    {name}')
+        ax.plot(xs[-1],ys[-1],color=c,marker=marker,ms=5,markerfacecolor='white' if key=='zero' else c)
         ax.annotate(f'{ys[-1]:.4f}',(xs[-1],ys[-1]),xytext=(8,dy),textcoords='offset points',
                     va='center',color=c,weight='bold',fontsize=9)
-ax.set(xticks=xs,xlim=(xs[0]-.75,xs[-1]+3.8))
+ax.set(xticks=xs,xlim=(xs[0]-2,xs[-1]+16))
+ax.text(.5,.07,'β=0.1 switched to two GPUs at 54K',ha='center',fontsize=8,color=grey,transform=ax.transAxes)
 ax.margins(y=.17)
 legend(ax,'center',2)
 ax=axes[4,1]
@@ -149,4 +155,8 @@ for model,c,rc,mark in [('IMM',blue,grey,'o'),('CTM',green,gold,'s')]:
 ax.set(xticks=[1,2,4,6],xlim=(.25,6.85),ylim=(1.54,3.55))
 legend(ax,'upper right',2)
 fig.text(.075,.018,'Snap 42k green diamond marks an independent replay.   Blue 48k uses fixed h=0.593122.   Blue diamond shows the original selection.',color=grey,fontsize=9)
+fig.canvas.draw()
+from matplotlib.transforms import Bbox
+extent=Bbox.union([a.get_tightbbox(fig.canvas.get_renderer()) for a in axes[2]])
+fig.savefig(here/'native-imf.png',dpi=160,bbox_inches=extent.transformed(fig.dpi_scale_trans.inverted()).padded(.21),facecolor='white')
 fig.savefig(here/'fid-review.png',dpi=148,facecolor='white')
