@@ -89,7 +89,7 @@ for pair, model in zip(axes, ("iMF-XL/2", "iMF-B/2")):
                 higher = y == max(s[fid] for s in data if s[2] == 1)
                 offset = (8, 16 if higher else -15)
             else:
-                offset = (0, -13 if x == 10 else 13)
+                offset = (0, -13 if (x == 10 or (x == 6 and n == 1) or (x == 7 and n == 2)) else 13)
             ax.annotate(f"{y:.4f}", (x, y), xytext=offset, textcoords="offset points",
                         bbox=dict(fc="white", ec="none", pad=.35, alpha=.94),
                         va="center", ha="left" if offset[0] else "center", fontsize=9, color=c)

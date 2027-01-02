@@ -2,36 +2,37 @@
   "task": "MUTTON2-DELIVERY-20270102",
   "received_commit": "96c6fe176246ada5e9ab24b312b6e0ad14a0ae40",
   "received_utc": "2027-01-02T10:16:42Z",
-  "updated_utc": "2027-01-02T10:16:42Z",
-  "status": "received",
+  "updated_utc": "2027-01-02T10:17:26Z",
+  "status": "blocked_private_route",
   "files": [
     {
       "id": "R041",
       "filename": "xl-6000-ema.pt",
       "bytes_sent": 0,
-      "status": "received",
+      "status": "blocked_private_route",
       "destination_verified": null
     },
     {
       "id": "R041",
       "filename": "xl-6000-ema.json",
       "bytes_sent": 0,
-      "status": "received",
+      "status": "blocked_private_route",
       "destination_verified": null
     },
     {
       "id": "R040",
       "filename": "xl-24000-ema.pt",
       "bytes_sent": 0,
-      "status": "received",
+      "status": "blocked_private_route",
       "destination_verified": null
     },
     {
       "id": "R040",
       "filename": "xl-24000-ema.json",
       "bytes_sent": 0,
-      "status": "received",
+      "status": "blocked_private_route",
       "destination_verified": null
     }
-  ]
+  ],
+  "blocker": "No confirmed private route or recipient project location is available to the handoff workstation. Provide the existing authorized transfer alias or private mount and confirmed project root out of band. No credentials required in this receipt."
 }

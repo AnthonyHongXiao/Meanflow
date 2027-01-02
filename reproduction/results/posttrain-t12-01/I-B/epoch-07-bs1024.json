@@ -1,0 +1,91 @@
+{
+  "batch": 1024,
+  "model": "B",
+  "epoch": 7,
+  "step": 809397,
+  "images": 8967168,
+  "ema_sha256": "0c756f83c041c95e3982d6623e2bb030588e48a9a72c861c74967e3b324beebd",
+  "fid": [
+    3.4514251641242595,
+    3.63796254146871
+  ],
+  "seed": 99,
+  "samples": 50000,
+  "official_retested": [
+    3.3885670370596017,
+    3.752698864186584
+  ],
+  "delta_vs_release": [
+    0.06285812706465777,
+    -0.11473632271787437
+  ],
+  "time": 1798882947.8394444,
+  "scores": [
+    {
+      "model": "iMF-B/2",
+      "ema_sha256": "0c756f83c041c95e3982d6623e2bb030588e48a9a72c861c74967e3b324beebd",
+      "step": 809397,
+      "epoch": 7,
+      "seed": 99,
+      "batch": 80,
+      "nfe": 1,
+      "omega": 8.0,
+      "interval": [
+        0.4,
+        0.65
+      ],
+      "grid": [
+        1.0,
+        0.0
+      ],
+      "samples": 50000,
+      "reference": "imagenet_256_fid_stats.npz",
+      "evaluator": "official JAX Inception, 2048 pooled features",
+      "fid": 3.4514251641242595,
+      "seconds": 429.37662982940674
+    },
+    {
+      "model": "iMF-B/2",
+      "ema_sha256": "0c756f83c041c95e3982d6623e2bb030588e48a9a72c861c74967e3b324beebd",
+      "step": 809397,
+      "epoch": 7,
+      "seed": 99,
+      "batch": 80,
+      "nfe": 2,
+      "omega": 8.0,
+      "interval": [
+        0.4,
+        0.65
+      ],
+      "grid": [
+        1.0,
+        0.5,
+        0.0
+      ],
+      "samples": 50000,
+      "reference": "imagenet_256_fid_stats.npz",
+      "evaluator": "official JAX Inception, 2048 pooled features",
+      "protocol": "Local fixed h=0.5 and official B/2 1-NFE guidance, shared across checkpoints",
+      "fid": 3.63796254146871,
+      "seconds": 470.5164432525635
+    }
+  ],
+  "paired_first_batch_uint8_sha256": [
+    "dd5ad743e417d11c2e2bb83576bd6c3760ed0865728069e3d90ac8e8573b4779",
+    "6b63b218c3b462d2d39f6c8a5cc58a99076b53c5c35fafdf3ad26f50212ec1e6"
+  ],
+  "training_seed": 42,
+  "source": "iMF-B-2-full.zip",
+  "source_sha256": "c7c3f966385f6f9b6b2ffff767459d25cbc4188129e8a606e2d0a145ffff1e68",
+  "ema_sha256_basis": "Ordered parameter key paths and contiguous EMA tensor bytes, not a file digest.",
+  "scope": "ImageNet-256, native iMF-B/2. Training batch 1024, evaluation batch 80. No matched epoch 7 score for batch 256.",
+  "delta_vs_epoch6": [
+    0.011163431535862856,
+    -0.015342040067650942
+  ],
+  "midpoint": {
+    "nfe2": 0.5,
+    "selection": "fixed",
+    "same_grid_as_epoch6_and_release": true
+  }
+}
