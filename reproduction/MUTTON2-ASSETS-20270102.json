@@ -1,0 +1,56 @@
+{
+  "task": "MUTTON2-ASSETS-20270102",
+  "kind": "handoff_request",
+  "trigger": "next_sync_or_reconnect",
+  "scope": "existing_artifacts_inventory_only",
+  "instructions": "MUTTON2-ASSETS-20270102.md",
+  "inventory_template": "MUTTON2-ASSETS-20270102.csv",
+  "inventory_sources": [
+    "181",
+    "112"
+  ],
+  "source_access": "read_only_metadata_and_existing_manifests",
+  "allowed_provider_actions": [
+    "acknowledge",
+    "locate_existing_files",
+    "report_sanitized_metadata",
+    "provide_requested_existing_files_privately_after_selection"
+  ],
+  "provider_experiment_hosts": [],
+  "gpus": [],
+  "allow_job_submission": false,
+  "allow_training": false,
+  "allow_evaluation": false,
+  "allow_replay": false,
+  "allow_gpu": false,
+  "allow_checkpoint_loading": false,
+  "allow_export": false,
+  "allow_cleanup": false,
+  "allow_queue_changes": false,
+  "auto_transfer": false,
+  "experiment_owner": "requester",
+  "experiment_host": "Mutton2",
+  "launch_experiments": false,
+  "first_reply": [
+    "XL-FULL-9K",
+    "XL-FALLBACK",
+    "R041",
+    "R040",
+    "R042",
+    "XL-CODE",
+    "XL-DATA",
+    "EVAL-CODE",
+    "VAE",
+    "INCEPTION",
+    "FID-REF"
+  ],
+  "status_output": "results/mutton2-assets-20270102/status.json",
+  "inventory_output": "results/mutton2-assets-20270102/inventory.csv",
+  "ack_fields": [
+    "task",
+    "received_commit",
+    "received_utc",
+    "status",
+    "hosts"
+  ]
+}
