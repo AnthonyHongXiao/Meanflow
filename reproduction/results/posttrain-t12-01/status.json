@@ -3,7 +3,7 @@
   "accepted_commit": "e371d76eb725400de484c16f32ff1e26ce3adebf",
   "received_utc": "2026-12-29T06:12:13Z",
   "paper_version": "5a4f742",
-  "updated_utc": "2027-01-02T03:49:31Z",
+  "updated_utc": "2027-01-02T03:59:45Z",
   "status": "running",
   "host": "181",
   "priority": "Both native iMF models restarted from official full checkpoints for 10 post-training epochs at batch 256. The former batch 1024 runs are stopped and retained for comparison only. No switch back. Evaluate the two models separately for an optional extension to 20 epochs. Both Snap arms continue for 40 epochs. ImageNet IMM and CTM each stop after a cumulative 6,000 optimizer steps.",
@@ -670,7 +670,7 @@
       ]
     },
     "Snap-XL-p0": {
-      "status": "paused",
+      "status": "retired",
       "gpus": [
         4
       ],
@@ -763,7 +763,7 @@
         6
       ],
       "single_gpu_from_checkpoint": 38841,
-      "note": "User requested a stop at the current update and evaluation of the original green EMA saved at 85068. The worker saved at 88667 and exited on request. Keep training paused. No 96K target.",
+      "note": "Stopped after step 88667 on request. The green arm was retired and removed from plots. Do not resume training, scoring or replay.",
       "host": "181",
       "added": 88667,
       "updates_planned": 88667,
@@ -915,7 +915,7 @@
       "auto_resume": false,
       "stopped_utc": "2027-01-02T03:46:44Z",
       "evaluation_85068": {
-        "phase": "evaluating",
+        "phase": "cancelled_by_user",
         "time": 1798861629.370796,
         "pid": 2015073,
         "arm": "snap_xt_p0",
@@ -945,10 +945,12 @@
           "origin": "original",
           "time": 1798861578.637016
         },
-        "log_progress": [
-          "evaluating 85068 [1.0, 0.0] 6400 50000"
-        ],
-        "as_of_utc": "2027-01-02T03:49:02Z"
+        "as_of_utc": "2027-01-02T03:56:40Z",
+        "cancelled_utc": "2027-01-02T03:56:40Z",
+        "outcome": "NFE 1 produced an anomalous result. NFE 2 was cancelled before screening finished. No complete pair.",
+        "record": "Snap-XL-p0/partial-0085068.json",
+        "nfe1": 282.4044407587708,
+        "nfe2": null
       }
     },
     "Snap-XL-p50": {
@@ -1122,7 +1124,7 @@
         "implementation": "../../snap_rollout_check.py",
         "pending": [],
         "audit_96k": {
-          "status": "running",
+          "status": "complete",
           "step": 96000,
           "gpu": 3,
           "ema_sha256": "87b24a051bd1c0e9ef8045c30dfeba8d0f85ead00ba5e4e1d708b98a1a55f384",
@@ -1130,8 +1132,17 @@
             0.593122,
             0.5
           ],
-          "last_progress": "scoring 96000 1200000 0.5 32000",
-          "as_of_utc": "2027-01-02T03:49:02Z"
+          "as_of_utc": "2027-01-02T03:52:07Z",
+          "record": "Snap-XL-p50/rollout-0096000.json",
+          "validation_seed_start": 1200000,
+          "validation_fid": [
+            2.2034515780442803,
+            2.255957163900291
+          ],
+          "chosen_h": 0.593122,
+          "formal_seed_start": 0,
+          "formal_fid": 2.2530965804881475,
+          "shared_formal_sample": true
         }
       },
       "paired_evaluator_comparison": "snap-official-fid/fid.json",
@@ -1718,6 +1729,26 @@
         "saved": 1005804,
         "first_verified_update": 1005805,
         "verified": true
+      },
+      "additional_fid": {
+        "as_of_utc": "2027-01-02T03:59:45Z",
+        "step": 1029237,
+        "added": 28437,
+        "epoch": 5.682853717026379,
+        "status": "evaluating",
+        "gpu_by_nfe": {
+          "1": 3,
+          "2": 4
+        },
+        "images_by_nfe": [
+          5840,
+          4160
+        ],
+        "ema_sha256": "48a50b76afcabba7cd52640c8eef036de89ce31bd9004a0b1cf85d7f17b97b1a",
+        "sample_count": 50000,
+        "seed": 99,
+        "source": "EMA in rolling full state",
+        "decision_rule_unchanged": true
       }
     },
     "CTM-64": {
@@ -1855,7 +1886,7 @@
       "resumed_training_utc": "2027-01-01T12:37:43Z"
     }
   },
-  "next": "Green training is stopped at 88667. Assess its 85068 EMA separately. Snap blue continues toward 150K, with the 96K grid audit on GPU 3. CTM and IMM continue to 3K. The L/2 control waits for native iMF XL/2. Both L/2 ranks on 112 are training toward 150K.",
+  "next": "Green is retired. Extra paired XL/2 evaluation on GPUs 3 and 4 at step 1029237. No change to training. Snap blue and ZhuYu L/2 continue toward 150K, native XL toward epoch 10, IMM and CTM toward 3K.",
   "setup": "six-arms.md",
   "native_imf_eval_preflight": {
     "stage": "CPU preflight passed for both official EMA checkpoints and sampling grids. A synthetic latent passed through ft-MSE, official resize and 2048-dimensional JAX Inception. The local B/2 two-step protocol also passed preflight for both EMA checkpoints.",
@@ -1961,7 +1992,17 @@
     },
     "112_6+7": [
       "L-SB-0.1 to 300240 on both"
-    ]
+    ],
+    "independent_XL": {
+      "host": "181",
+      "phase": "evaluating",
+      "job": "I-XL",
+      "step": 1029237,
+      "gpus": [
+        3,
+        4
+      ]
+    }
   },
   "storage_snapshot": {
     "112": {

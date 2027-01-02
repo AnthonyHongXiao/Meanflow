@@ -49,26 +49,15 @@ fix=data('Snap-XL-p50/fid-0048000-h0593122.json')['selected']
 assert fix['samples']==50000 and fix['grid'][1]==.593122
 for k,ax in enumerate(axes[0],1):
     pane(ax,f'Snap XL/2   ·   NFE {k}', 'Added updates (thousands)')
-    for p,c,of in [(.5,blue,-8 if k==1 else 0),(0.,green,6 if k==1 else 0)]:
-        r=[i for i in s if i['origin']=='original' and float(i['p_equal'])==p and int(i['step'])<=96000]
-        x=[int(i['step'])/1000 for i in r]
-        y=[float(i[f'fid{k}']) for i in r]
-        if p==0 and 42 not in x:
-            pos=x.index(48); x.insert(pos,42)
-            y.insert(pos,np.nan)
-            replay, = [i for i in s if i['origin']=='independent_replay']
-            assert float(replay['p_equal'])==0 and int(replay['step'])==42000
-            yr = float(replay[f'fid{k}'])
-            ax.scatter(42,yr,marker='D',facecolors='white',edgecolors=green,
-                       linewidths=1.6,s=44,zorder=5,label='P=0   42k replay')
-            ax.annotate(f'{yr:.4f}',(42,yr),xytext=(8,-3),
-                        ha='left',textcoords='offset points',color=green,fontsize=9)
-        if k==2 and p==.5:
-            idx=x.index(48)
-            ax.scatter(48,y[idx],marker='D',color='white',edgecolors=blue,zorder=4,s=38,label='P=50%   h=0.5 at 48k')
-            ax.annotate(f'{y[idx]:.4f}',(48,y[idx]),xytext=(6,0),textcoords='offset points',va='center',color=blue,fontsize=9)
-            y[idx]=fix['fid']
-        line(ax,x,y,c,('P=50%   fixed h at 48k' if k==2 else 'P=50%') if p else 'P=0',annotation=of)
+    r=[i for i in s if i['origin']=='original' and float(i['p_equal'])==.5 and int(i['step'])<=96000]
+    x=[int(i['step'])/1000 for i in r]
+    y=[float(i[f'fid{k}']) for i in r]
+    if k==2:
+        idx=x.index(48)
+        ax.scatter(48,y[idx],marker='D',color='white',edgecolors=blue,zorder=4,s=38,label='h=0.5 at 48k')
+        ax.annotate(f'{y[idx]:.4f}',(48,y[idx]),xytext=(6,0),textcoords='offset points',va='center',color=blue,fontsize=9)
+        y[idx]=fix['fid']
+    line(ax,x,y,blue,'P=50%   fixed h at 48k' if k==2 else 'P=50%')
     ax.set(xlim=(-2,115),xticks=range(0,97,12),ylim=(3.2,5.9) if k==1 else (2.20,2.63))
     legend(ax,'lower right' if k==1 else 'upper right',2 if k==2 else 1)
 l=rows('L-shared-boundary/L2-continuation.csv')
@@ -92,8 +81,10 @@ for i,m in enumerate(['I-B','I-XL']):
     for j,c in [(1,blue),(2,gold)]:
         rr=[next(u for u in li if u['nfe']==j) for li in at]
         line(ax,[r['epoch'] for r in rr],[r['fid'] for r in rr],c,'NFE '+str(j))
+        ax.annotate(f"{rr[0]['fid']:.4f}",(rr[0]['epoch'],rr[0]['fid']),xytext=(5,-10 if j==1 and i==0 else 10),
+                    textcoords='offset points',va='center',color=c,fontsize=8.6)
     ax.set(xlim=(-.2,12.1) if i==0 else (-.05,1.2),xticks=[0,1,8,10] if i==0 else [0,1])
-    ax.margins(y=.22)
+    ax.margins(y=.27)
     legend(ax,'center left' if i else 'upper right',2)
 ax=axes[3,0]
 pane(ax,'IMM XL/2   ·   ImageNet-256   ·   NFE 2','Added updates')
@@ -154,9 +145,12 @@ for model,c,rc,mark in [('IMM',blue,grey,'o'),('CTM',green,gold,'s')]:
                     ha='center',color=c,fontsize=9,weight='bold')
 ax.set(xticks=[1,2,4,6],xlim=(.25,6.85),ylim=(1.54,3.55))
 legend(ax,'upper right',2)
-fig.text(.075,.018,'Snap 42k green diamond marks an independent replay.   Blue 48k uses fixed h=0.593122.   Blue diamond shows the original selection.',color=grey,fontsize=9)
+fig.text(.075,.018,'Snap shows P=50% only. At 48K the line uses h=0.593122 and the diamond shows the original choice of h=0.5.',color=grey,fontsize=9)
 fig.canvas.draw()
 from matplotlib.transforms import Bbox
 extent=Bbox.union([a.get_tightbbox(fig.canvas.get_renderer()) for a in axes[2]])
-fig.savefig(here/'native-imf.png',dpi=160,bbox_inches=extent.transformed(fig.dpi_scale_trans.inverted()).padded(.21),facecolor='white')
+bounds=extent.transformed(fig.dpi_scale_trans.inverted())
+note = fig.text(.075, (bounds.y0-.27)/fig.get_figheight(), 'Epoch 0 = measured official EMA.    Paper Table 3, FID at NFE 1 / 2      B/2   3.39 / unreported      ·      XL/2   1.72 / 1.54',fontsize=10,color=grey)
+fig.savefig(here/'native-imf.png',dpi=160,bbox_inches=Bbox.from_extents(bounds.x0-.17,bounds.y0-.45,bounds.x1+.17,bounds.y1+.14),facecolor='white')
+note.remove()
 fig.savefig(here/'fid-review.png',dpi=148,facecolor='white')

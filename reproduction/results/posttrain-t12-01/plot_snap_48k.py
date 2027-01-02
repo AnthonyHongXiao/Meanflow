@@ -1,4 +1,4 @@
-"""Snap XL/2 MF + Bellman. Plot the verified 50K-image scores through 96K. Keep the previous 48K export intact."""
+"""Snap XL/2 MF + Bellman. Draw P=50% only. Keep the retired arm in the historical data archive."""
 import csv
 import json
 from pathlib import Path
@@ -76,64 +76,60 @@ with (base / 'snap-xl-96k.csv').open('w', newline='', encoding='utf-8') as strea
                 out.writerow([.5, s, '', fixed['fid'], fixed['grid'][1], 50000, 'fixed_control'])
 
 ink, muted = '#152941', '#475E75'
-styles = {0: ('#007C5C', 's'), 50: ('#1058BE', 'o')}
+styles = {50: ('#1058BE', 'o')}
 plt.rcParams.update({'font.family': 'DejaVu Sans', 'font.size': 11, 'text.color': ink,
                      'axes.labelcolor': muted, 'xtick.color': muted, 'ytick.color': muted})
-fig, axes = plt.subplots(2, 1, figsize=(11.8, 8.7), sharex=True)
-fig.subplots_adjust(left=.083, right=.866, top=.816, bottom=.20, hspace=.41)
-fig.text(.043, .938, 'Snap XL/2   |   ImageNet-256', size=20, weight='bold')
-fig.text(.043, .894, 'MeanFlow + Bellman state loss     /     LR 3e−6     β 0.1     Batch 256     /     ZhuYu FID, 50,000 images per point', color=muted, size=11)
-handles = [Line2D([], [], color=c, marker=m, ms=7, lw=2.3, label=f'P = {p}%') for p, (c, m) in styles.items()]
-handles.append(Line2D([], [], color=styles[0][0], marker='D', ms=7, lw=0, mew=1.6,
-                      markerfacecolor='white', label='42K replay'))
-fig.legend(handles=handles, loc='upper right', bbox_to_anchor=(.973, .977), ncol=3,
-           frameon=False, columnspacing=1.1, handlelength=1.4, fontsize=10)
-for j, ax in enumerate(axes):
-    ax.set_xlim(-1, 98)
-    ax.set_xticks([0, 6, 12, 18, 24, 30, 36, 42, 48, 60, 72, 84, 96])
-    ax.set_ylim(*[(2.78, 5.85), (2.21, 2.62)][j])
-    ax.set_yticks([[3, 3.5, 4, 4.5, 5, 5.5], [2.25, 2.30, 2.35, 2.40, 2.45, 2.50, 2.55, 2.60]][j])
-    ax.yaxis.set_major_formatter(FormatStrFormatter('%.2f' if j else '%.1f'))
-    ax.set_axisbelow(True)
-    ax.grid(color='#DFE6ED', lw=.8)
-    ax.tick_params(length=0, pad=8, labelsize=10)
-    ax.spines[:].set_visible(False)
-    ax.set_title('NFE '+str(j+1)+'    /    FID ↓', loc='left', fontsize=13, weight='bold', pad=9)
-    ax.text(1, 1.04, f'Measured start   {start[j]:.4f}', ha='right', transform=ax.transAxes, color=muted)
-    ax.axhline(start[j], color='#8394A6', ls=(0, (5, 4)), lw=1.35)
-    ax.axhline([2.95, 2.34][j], color='#8466A4', ls=(0, (2, 3)), lw=1.35)
-    ax.text(99.5, [2.95, 2.34][j], 'α-Flow  ' + ['2.95', '2.34'][j], va='center', color='#785590', size=10)
-    def label(x, y, text, color, dx, dy, size=10):
-        ax.annotate(text, (x, y), xytext=(dx, dy), va='center', ha='left' if dx > 0 else 'right',
-                    textcoords='offset points', color=color, weight='bold', fontsize=size,
-                    arrowprops=dict(arrowstyle='-', color=color, lw=.95, shrinkA=2, shrinkB=4))
-    for p, pts in series.items():
-        c, m = styles[p]
-        values = {s: pt[j] for s, pt in pts.items()}
-        if j == 1 and p == 50:
-            # Keep the automatic 48K score visible. The line compares the same grid from 24K.
-            values[48000] = fixed['fid']
-        xs = sorted(values)
-        for s, t in zip(xs, xs[1:]):
-            if t - s == 6000 or (s, t) == (48000, 96000):
-                ax.plot([s/1000, t/1000], [values[s], values[t]], color=c, lw=2.35)
-        ax.scatter([s/1000 for s in xs[1:]], [values[s] for s in xs[1:]], s=48,
-                   color=c, edgecolor='white', linewidth=1, marker=m, zorder=4)
-        if p == 0:
-            label(48, values[48000], f'48K   {values[48000]:.4f}', c, 19, 17 if j == 0 else 5)
-        else:
-            label(48, values[48000], f'48K   {values[48000]:.4f}', c, 15, -17)
-        if 96000 in pts:
-            label(96, values[96000], f'{values[96000]:.4f}', c, 15, 0, 13)
-    ax.scatter(42, replay[j], marker='D', s=65, facecolor='white', edgecolor=styles[0][0], linewidth=1.8, zorder=6)
-    label(42, replay[j], f'42K replay   {replay[j]:.4f}', styles[0][0], 17, -9 if j == 0 else 50)
-    ax.scatter([0], [start[j]], s=55, edgecolor='white', lw=1.2, color=ink, zorder=6)
-    if j == 1:
-        original = series[50][48000][1]
-        ax.scatter(48, original, marker='D', s=62, color='white', edgecolors=styles[50][0], lw=1.7, zorder=6)
-        label(48, original, f'48K   h = 0.5    {original:.4f}', styles[50][0], 18, 10)
-axes[-1].set_xlabel('Post-training steps (thousands)', labelpad=11)
-fig.text(.043, .094, 'Paper FID  (1 / 2 NFE)      MeanFlow   3.43 / 2.93       ·       Snap MF reproduction   3.47 / 2.46       ·       α-Flow   2.95 / 2.34', color=muted, size=10)
-fig.text(.043, .057, 'Blue two-step series from 24K uses h = 0.593122. At 48K the diamond shows the original selection. At 96K both grids coincide.', color=muted, size=10)
-fig.text(.043, .026, 'The green 42K point is an independent replay. No intermediate FID was measured between 48K and 96K.', color=muted, size=10)
-fig.savefig(base / 'snap-xl-96k.png', dpi=150, facecolor='white')
+for max_k in (48, 96):
+    fig, axes = plt.subplots(2, 1, figsize=(11.8, 8.7), sharex=True)
+    fig.subplots_adjust(left=.083, right=.866, top=.816, bottom=.20, hspace=.41)
+    fig.text(.043, .938, 'Snap XL/2   |   ImageNet-256', size=20, weight='bold')
+    fig.text(.043, .894, 'MeanFlow + Bellman state loss     /     LR 3e−6     β 0.1     Batch 256     /     ZhuYu FID, 50,000 images per point', color=muted, size=11)
+    handles = [Line2D([], [], color=c, marker=m, ms=7, lw=2.3, label=f'P = {p}%') for p, (c, m) in styles.items()]
+    fig.legend(handles=handles, loc='upper right', bbox_to_anchor=(.973, .977), ncol=3,
+               frameon=False, columnspacing=1.1, handlelength=1.4, fontsize=10)
+    for j, ax in enumerate(axes):
+        ax.set_xlim(-1, max_k + 2)
+        ax.set_xticks([x for x in [0, 6, 12, 18, 24, 30, 36, 42, 48, 60, 72, 84, 96] if x <= max_k])
+        ax.set_ylim(*[(2.78, 5.85), (2.21, 2.62)][j])
+        ax.set_yticks([[3, 3.5, 4, 4.5, 5, 5.5], [2.25, 2.30, 2.35, 2.40, 2.45, 2.50, 2.55, 2.60]][j])
+        ax.yaxis.set_major_formatter(FormatStrFormatter('%.2f' if j else '%.1f'))
+        ax.set_axisbelow(True)
+        ax.grid(color='#DFE6ED', lw=.8)
+        ax.tick_params(length=0, pad=8, labelsize=10)
+        ax.spines[:].set_visible(False)
+        ax.set_title('NFE '+str(j+1)+'    /    FID ↓', loc='left', fontsize=13, weight='bold', pad=9)
+        ax.text(1, 1.04, f'Measured start   {start[j]:.4f}', ha='right', transform=ax.transAxes, color=muted)
+        ax.axhline(start[j], color='#8394A6', ls=(0, (5, 4)), lw=1.35)
+        ax.axhline([2.95, 2.34][j], color='#8466A4', ls=(0, (2, 3)), lw=1.35)
+        ax.text(max_k+3.5, [2.95, 2.34][j], 'α-Flow  ' + ['2.95', '2.34'][j], va='center', color='#785590', size=10)
+        def label(x, y, text, color, dx, dy, size=10):
+            ax.annotate(text, (x, y), xytext=(dx, dy), va='center', ha='left' if dx > 0 else 'right',
+                        textcoords='offset points', color=color, weight='bold', fontsize=size,
+                        arrowprops=dict(arrowstyle='-', color=color, lw=.95, shrinkA=2, shrinkB=4))
+        for p in styles:
+            pts = {k:v for k,v in series[p].items() if k <= 1000*max_k}
+            c, m = styles[p]
+            values = {s: pt[j] for s, pt in pts.items()}
+            if j == 1 and p == 50:
+                # Keep the automatic 48K score visible. The line compares the same grid from 24K.
+                values[48000] = fixed['fid']
+            xs = sorted(values)
+            for s, t in zip(xs, xs[1:]):
+                if t - s == 6000 or (s, t) == (48000, 96000):
+                    ax.plot([s/1000, t/1000], [values[s], values[t]], color=c, lw=2.35)
+            ax.scatter([s/1000 for s in xs[1:]], [values[s] for s in xs[1:]], s=48,
+                       color=c, edgecolor='white', linewidth=1, marker=m, zorder=4)
+            label(48, values[48000], f'48K   {values[48000]:.4f}', c, 15 if max_k > 48 else -12, -17 if j or max_k > 48 else 19)
+            if 96000 in pts:
+                label(96, values[96000], f'{values[96000]:.4f}', c, 15, 0, 13)
+        ax.scatter([0], [start[j]], s=55, edgecolor='white', lw=1.2, color=ink, zorder=6)
+        if j == 1:
+            original = series[50][48000][1]
+            ax.scatter(48, original, marker='D', s=62, color='white', edgecolors=styles[50][0], lw=1.7, zorder=6)
+            label(48, original, f'48K   h = 0.5    {original:.4f}', styles[50][0], 18 if max_k > 48 else -20, 10 if max_k > 48 else 32)
+    axes[-1].set_xlabel('Post-training steps (thousands)', labelpad=11)
+    fig.text(.043, .094, 'Paper FID  (1 / 2 NFE)      MeanFlow   3.43 / 2.93       ·       Snap MF reproduction   3.47 / 2.46       ·       α-Flow   2.95 / 2.34', color=muted, size=10)
+    fig.text(.043, .057, 'The two-step series uses h = 0.593122 from 24K. The diamond shows the original selection at 48K.', color=muted, size=10)
+    fig.text(.043, .026, 'Only P = 50% is shown. No intermediate FID was measured between 48K and 96K.' if max_k == 96 else 'Only P = 50% is shown. The first 48K updates are shown here.', color=muted, size=10)
+    fig.savefig(base / f'snap-xl-{max_k}k.png', dpi=150, facecolor='white')
+    plt.close(fig)

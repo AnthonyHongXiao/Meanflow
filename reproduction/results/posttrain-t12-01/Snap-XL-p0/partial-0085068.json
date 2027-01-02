@@ -1,0 +1,40 @@
+{
+  "step": 85068,
+  "training_stop": 88667,
+  "provenance": {
+    "arm": "snap_xt_p0",
+    "step": 85068,
+    "source_sha256": "f112e13e238ff708c6846697f0dcde56e56efd666100dbd273266330593fb36d",
+    "checkpoint_sha256": "7c2ebbf42cb9d137d9cbf369e123ab77bf577053e598767bc6b78dedabf22c4f",
+    "ema_sha256": "595e5fc428bca65bcd5b826c5a04996d3129e373350bf206c7181e98b1bb861a",
+    "ema_tensors": 296,
+    "optimizer_states": 296,
+    "rank_rng": 1,
+    "spec": {
+      "gpu": 1,
+      "p": 0,
+      "lr": 3e-06,
+      "weight": 0.1
+    },
+    "batch": 256,
+    "fid_stats_sha256": "374aa549982adbfd595eaecc8a014eea6566156f8b227fc2d9052c0482bb4a2f",
+    "eval_sha256": "e32b1acc1f12356838d997db5ca4d515334a6ebe26065f18000c45db2bfcb5c3",
+    "policy": "Snap native uniform one step and per checkpoint geometric rollout",
+    "origin": "original",
+    "time": 1798861578.637016
+  },
+  "nfe1": {
+    "grid": [
+      1.0,
+      0.0
+    ],
+    "samples": 50000,
+    "seed_start": 0,
+    "fid": 282.4044407587708,
+    "seconds": 488.1939170556143
+  },
+  "nfe2": null,
+  "complete": false,
+  "excluded_from_plots": true,
+  "reason": "NFE 1 produced an anomalous result. NFE 2 was cancelled before screening finished. No complete pair."
+}
