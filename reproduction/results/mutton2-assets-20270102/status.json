@@ -2,14 +2,14 @@
   "task": "MUTTON2-ASSETS-20270102",
   "received_commit": "56addb6d1ca560f4b1024a346d344e5b64c02e7f",
   "received_utc": "2027-01-02T09:59:28Z",
-  "status": "partial",
+  "status": "inventory_complete",
   "hosts": {
     "112": "checked",
     "181": "checked"
   },
   "as_of_utc": {
-    "112": "2027-01-02T10:02:13Z",
-    "181": "2027-01-02T10:02:10Z"
+    "112": "2027-01-02T10:04:55Z",
+    "181": "2027-01-02T10:04:53Z"
   },
   "scope": "Read-only project inventory. No asset transfer or new experiment. No model loads or recomputed hashes.",
   "evidence_rule": "verified uses existing matching checks and current metadata. listed_only means no matching file digest. Empty hashes are unknown. No integrity or replay guarantee.",
@@ -19,7 +19,7 @@
     "next_step": 9001,
     "file": "checkpoint-step0009000.pt",
     "bytes": 10826248388,
-    "layout": "one checkpoint with both ranks' RNG states",
+    "layout": "One unsharded .pt with both ranks' RNG states per save contract and historical restore.",
     "shards": 1,
     "missing_shards": [],
     "file_sha256": null,
@@ -44,7 +44,12 @@
       "shuffle_seed_in_args": "yes",
       "augmentation_worker_state": "no",
       "separate_time_dropout_noise_generators": "no",
-      "partial_accumulation": "no"
+      "partial_accumulation": "no",
+      "update_boundary": "yes",
+      "worker_flip_and_prefetch_cursor": "no",
+      "sampler_epoch": "derived from completed steps",
+      "time_dropout_noise": "Default RNG streams by rank. No separate generator states indexed.",
+      "parameter_order_basis": "optimizer state_dict param_groups, no separate parameter-name manifest"
     },
     "evidence": "Original 6K to 9K save, 9K to 12K two-rank restore log, args-from-9000.json and xl-9000.json original key index. Adam state inferred from saved optimizer schema and successful restore, no new tensor inspection.",
     "resume": "Historical restore at 9000 on ranks 0 and 1 with 295 optimizer states each, RNG restored True. Next update 9001. Step determines sampler epoch 1 and offset 3996 of 5004. No worker flip state or prefetch cursor. Bitwise data replay is unconfirmed."
@@ -58,5 +63,129 @@
     ],
     "format": "EMA only. Each requested export has a matching sidecar and an unchanged indexed file identity. No Adam state in these exports."
   },
-  "updated_utc": "2027-01-02T10:04:16Z"
+  "updated_utc": "2027-01-02T10:08:35Z",
+  "xl_recipe": {
+    "entry": "train_ten.py",
+    "code_manifest": "protocol.12k.json",
+    "git_commit_for_executed_copy": null,
+    "uncommitted_changes": "unknown",
+    "revision_note": "Use pre-finite-20261224 for plan.py, driver.py and geometric.py. Their original hashes match protocol.12k.json. Top-level versions changed later. See inventory for Git matches.",
+    "model": "SiT-XL/2",
+    "learn_sigma": true,
+    "output": "8 channels before slicing, first 4 for velocity",
+    "parameterization": "velocity",
+    "method": "imf_bellman",
+    "boundary": "u(z,t,t)",
+    "bellman_space": "state",
+    "beta": 0.1,
+    "ratio_r_not_equal_t": 0.5,
+    "lr": 3e-06,
+    "warmup_steps": 0,
+    "optimizer": "Adam",
+    "betas": [
+      0.9,
+      0.95
+    ],
+    "eps": 1e-08,
+    "weight_decay": 0,
+    "clip": 1,
+    "ema": 0.9999,
+    "first_aux_update": 751,
+    "span": "t-r > 0.02",
+    "time_sampling": {
+      "version": "v0",
+      "mu": -0.4,
+      "sigma": 1
+    },
+    "cfg": {
+      "dropout": 0.1,
+      "omega": 0.2,
+      "kappa": 0.92,
+      "interval": [
+        0,
+        0.75
+      ]
+    },
+    "seed": 137,
+    "world_size": 2,
+    "batch_per_rank": 32,
+    "accumulation": 4,
+    "effective_batch": 256,
+    "precision": "FP32 parameters and gradient reduction, BF16 forward autocast",
+    "environment_record": [
+      "diffusers==0.39.0",
+      "lmdb==2.3.0",
+      "numpy==2.2.6",
+      "timm==1.0.30",
+      "torch==2.12.1+cu130",
+      "torch-fidelity==0.4.0",
+      "torchvision==0.27.1+cu130"
+    ],
+    "runtime_note": "Package versions from the project freeze. Actual interpreter build at 9K unconfirmed.",
+    "normalization_eps": 0.001
+  },
+  "evaluation": {
+    "grid": "1 -> h -> 0, net(z,r,t,y) with r the next time, t the current time",
+    "grid_selection": "Geometric rollout. Seed 19 on 8192 before independent formal scoring.",
+    "seed": 0,
+    "samples": 50176,
+    "order": "8 logical RNG streams seeded 8 * seed + rank. Per stream 49 groups of 128. Draw Gaussian latents before randint labels 0 through 999.",
+    "features": "FP32. Divide latent by 0.18125 before decoding. Clamp 255*(rgb+1)/2 to [0,255], cast uint8, 64-image Inception blocks. torch-fidelity inception-v3-compat pool 2048 vs ADM mu and sigma.",
+    "cross_hop": {
+      "file": "reproduction/results/je-split-02/cross_hop.csv",
+      "commit": "56addb6",
+      "selection": "XL, fid2, formal, h=0.68, seed=0, samples=50176",
+      "A": 9000,
+      "B": 24000,
+      "order": "AA AB BA BB. First letter applies to 1 to h.",
+      "fid": [
+        3.0606547085782267,
+        2.8884776142649002,
+        2.724395178908196,
+        2.5857154831270464
+      ],
+      "note": "Historical exchange results. Use the original endpoint records separately."
+    }
+  },
+  "data": {
+    "host": "112",
+    "version": "train_sdvae_latents_lmdb_256",
+    "entries_from_loader_check": 1281167,
+    "format": "One LMDB, decimal index key, moments, moments_flip, label. Four contiguous transfer ranges.",
+    "order": "Training posterior sample x 0.18215. Epoch e uses randperm seeded 137+e. First 1281024 indices, rank slices of 128 per update. Flip probability 0.5. Four persistent loader workers per rank.",
+    "ranges_112": [
+      {
+        "index": 0,
+        "start": 0,
+        "length": 22313697280,
+        "sha256": "36580ae963287efc120ed8ddee47fb7c502ceacf6a3d567fdef93374725ebd46"
+      },
+      {
+        "index": 1,
+        "start": 22313697280,
+        "length": 22313697280,
+        "sha256": "c0da3b03a0070371a0d6b4bccd2380fde41c0e613dea2cf3e8c355285299c047"
+      },
+      {
+        "index": 2,
+        "start": 44627394560,
+        "length": 22313697280,
+        "sha256": "16e488668bfcb690379378d66b7706e69987b534f8129078d508f0056624d2e1"
+      },
+      {
+        "index": 3,
+        "start": 66941091840,
+        "length": 22316417024,
+        "sha256": "121350a80e6dfa9432887ac06cced3e65435faaacc36b835118c44fdbfb41a5b"
+      }
+    ],
+    "coverage": "Four existing range records agree with the 112 manifest and mtime. Size and markers only on 181. No whole file digest reported.",
+    "access": "No data, samples or calibration subset transferred. Destination availability and authorization unknown."
+  },
+  "versions": {
+    "vae_snapshot": "f04b2c4b98319346dad8c65879f680b1997b204a",
+    "vae_cache_identity": "Same revision, names and size but different weight blob identifiers. No byte equivalence established.",
+    "native": "Native dual-head iMF separate from shared boundary. Full archive digests from existing release records. Paired states from Orbax metadata, no tensor loading. EMA decay 0.9999 per post-training update. Earlier decay history unknown."
+  },
+  "coverage": "All 19 request IDs reviewed in scoped project records. Logical file names only. A listing does not imply exclusivity. Originals remain on source hosts."
 }
