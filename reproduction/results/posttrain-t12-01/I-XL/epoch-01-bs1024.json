@@ -1,0 +1,89 @@
+{
+  "batch": 1024,
+  "model": "XL",
+  "epoch": 1,
+  "step": 1002051,
+  "images": 1281024,
+  "ema_sha256": "41abeadfe3237c734e589b10188de350586219a1411b1ce26e55dd59df4c2e5a",
+  "fid": [
+    1.7153579830922467,
+    1.5339856696057268
+  ],
+  "seed": 99,
+  "samples": 50000,
+  "official_retested": [
+    1.7016142852348821,
+    1.5289597481637998
+  ],
+  "delta_vs_release": [
+    0.013743697857364623,
+    0.005025921441927039
+  ],
+  "time": 1798879803.8501544,
+  "original_256": [
+    1.7568967968369975,
+    1.5597998943043194
+  ],
+  "delta_vs_256": [
+    -0.04153881374475077,
+    -0.025814224698592625
+  ],
+  "scores": [
+    {
+      "model": "iMF-XL/2",
+      "ema_sha256": "41abeadfe3237c734e589b10188de350586219a1411b1ce26e55dd59df4c2e5a",
+      "step": 1002051,
+      "epoch": 1,
+      "seed": 99,
+      "batch": 80,
+      "nfe": 1,
+      "omega": 8.0,
+      "interval": [
+        0.42,
+        0.62
+      ],
+      "grid": [
+        1.0,
+        0.0
+      ],
+      "samples": 50000,
+      "reference": "imagenet_256_fid_stats.npz",
+      "evaluator": "official JAX Inception, 2048 pooled features",
+      "fid": 1.7153579830922467,
+      "seconds": 698.1388125419617
+    },
+    {
+      "model": "iMF-XL/2",
+      "ema_sha256": "41abeadfe3237c734e589b10188de350586219a1411b1ce26e55dd59df4c2e5a",
+      "step": 1002051,
+      "epoch": 1,
+      "seed": 99,
+      "batch": 80,
+      "nfe": 2,
+      "omega": 4.0,
+      "interval": [
+        0.36,
+        0.64
+      ],
+      "grid": [
+        1.0,
+        0.5,
+        0.0
+      ],
+      "samples": 50000,
+      "reference": "imagenet_256_fid_stats.npz",
+      "evaluator": "official JAX Inception, 2048 pooled features",
+      "fid": 1.5339856696057268,
+      "seconds": 1025.3126213550568
+    }
+  ],
+  "paired_first_batch_uint8_sha256": [
+    "62d8104e286b24baffc2dd191eb22ca5bcbaf71755790bb136d71498aaf64137",
+    "498757da3a58a45e6781be3970f5c0438ae38a89137b406605557bf9067b4456"
+  ],
+  "training_seed": 42,
+  "source": "iMF-XL-2-full.zip",
+  "source_sha256": "595e50394581cc8ebaaf3b1e81b1836d978a4edaea644a531817ab003e01ccb5",
+  "ema_sha256_basis": "Ordered parameter key paths and contiguous EMA tensor bytes, not a file digest.",
+  "scope": "ImageNet-256, native iMF-XL/2. Epoch 1 at training batch 1024. Both NFEs use the same EMA and an evaluation batch of 80."
+}
