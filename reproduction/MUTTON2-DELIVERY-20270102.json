@@ -1,0 +1,71 @@
+{
+  "task": "MUTTON2-DELIVERY-20270102",
+  "kind": "handoff_request",
+  "parent_task": "MUTTON2-ASSETS-20270102",
+  "trigger": "next_sync_or_reconnect",
+  "scope": "private_delivery_of_four_existing_files_only",
+  "instructions": "MUTTON2-DELIVERY-20270102.md",
+  "source_host": "181",
+  "source_access": "read_only_existing_exports",
+  "source_inventory": "results/mutton2-assets-20270102/inventory.csv",
+  "destination_host": "Mutton2",
+  "destination_relative_to_recipient_project": "runs/nfe-split-20270102/incoming/",
+  "approved_route": "existing_authorized_private_file_transfer_to_requester_only",
+  "on_no_route": "blocked_private_route",
+  "files": [
+    {
+      "id": "R041",
+      "posttrain_step": 6000,
+      "filename": "xl-6000-ema.pt",
+      "bytes": 2707133351,
+      "sha256": "6e4fe9c96d5ff4097a2d15f0aa17b1c9f1f04aa607bd26d0a7461a3a15177fef"
+    },
+    {
+      "id": "R041",
+      "posttrain_step": 6000,
+      "filename": "xl-6000-ema.json",
+      "bytes": 282,
+      "sha256": null
+    },
+    {
+      "id": "R040",
+      "posttrain_step": 24000,
+      "filename": "xl-24000-ema.pt",
+      "bytes": 2707133653,
+      "sha256": "04a6cfa7704ba3762f803b3b75cb2a6b3a1f6729b4ddbdccdee3db02747d365a"
+    },
+    {
+      "id": "R040",
+      "posttrain_step": 24000,
+      "filename": "xl-24000-ema.json",
+      "bytes": 283,
+      "sha256": null
+    }
+  ],
+  "allow_public_upload": false,
+  "allow_git_lfs": false,
+  "allow_credential_sharing": false,
+  "allow_overwrite": false,
+  "allow_delete": false,
+  "allow_export": false,
+  "allow_checkpoint_loading": false,
+  "allow_job_submission": false,
+  "allow_gpu": false,
+  "gpus": [],
+  "allow_training": false,
+  "allow_evaluation": false,
+  "allow_replay": false,
+  "allow_queue_changes": false,
+  "launch_experiments": false,
+  "experiment_owner": "requester",
+  "status_output": "results/mutton2-assets-20270102/delivery.json",
+  "allowed_status": [
+    "received",
+    "blocked_private_route",
+    "source_missing",
+    "partial",
+    "sent",
+    "hash_mismatch",
+    "verified_at_destination"
+  ]
+}

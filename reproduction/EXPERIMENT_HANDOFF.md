@@ -1,6 +1,6 @@
 # MeanFlow / Bellman 实验交接
 
-> **本次只交接现有文件 · [MUTTON2-ASSETS-20270102](MUTTON2-ASSETS-20270102.md)**。181、112 仅只读查找并回传[脱敏清单](MUTTON2-ASSETS-20270102.csv)。本单禁止在两台源服务器上训练、采样、评测、重放或改变队列。新实验由请求方收到资料后在 Mutton2 上完成。
+> **请交付 [MUTTON2-DELIVERY-20270102](MUTTON2-DELIVERY-20270102.md)**。首轮[盘点](results/mutton2-assets-20270102/status.json)已完成。请从 181 经私有通道交付 R041、R040 的 XL/2 EMA 和同名 JSON，GitHub 只回传脱敏进度。112 无需操作。两台源服务器均不运行实验，不改队列。
 
 > 既往单 [I-XL-EVAL-20270101](I-XL-EVAL-20270101.md) 的状态见[进度记录](results/posttrain-t12-01/status.json)。本次交接不触发旧任务。
 
