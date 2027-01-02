@@ -1,0 +1,19 @@
+{
+  "method": "imm",
+  "step": 0,
+  "source_sha256": "18eadd856c78d114caa863d2fac65640a8ca4e8168201234cbf9e7d8e94c9316",
+  "ema_sha256": "18eadd856c78d114caa863d2fac65640a8ca4e8168201234cbf9e7d8e94c9316",
+  "seed": 67,
+  "nfe": 2,
+  "grid": [
+    0.994,
+    0.5833333134651184,
+    0.006
+  ],
+  "samples": 50000,
+  "reference_sha256": "4ada108cdfd8e43409ed427f5f76631beac9b9617cdcaf416d41b1e161d85969",
+  "fid": 1.9931654342937009,
+  "seconds": 78.08566641807556,
+  "time": 1798871263.35234,
+  "spec": null
+}

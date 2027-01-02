@@ -44,26 +44,15 @@
   },
   "jobs": {
     "L-SB-0": {
-      "status": "waiting_for_imf",
-      "submitted": true,
+      "status": "cancelled_before_training",
+      "submitted": false,
       "host": "181",
-      "gpus": [
-        0,
-        2
-      ],
-      "after": "I-XL",
+      "gpus": [],
+      "after": null,
       "start_step": 0,
       "end_step": 120000,
-      "eval_steps": [
-        24000,
-        51000,
-        96000,
-        120000
-      ],
-      "estimate_hours": [
-        76,
-        80
-      ],
+      "eval_steps": [],
+      "estimate_hours": 0,
       "lr": 3e-06,
       "beta": 0,
       "p_equal": 0.5,
@@ -130,7 +119,25 @@
         0.0674758726285063,
         0.012494052746262696
       ],
-      "training_gpu_difference": "Single GPU control. Two GPUs from 54K for beta=0.1."
+      "training_gpu_difference": "Single GPU control. Two GPUs from 54K for beta=0.1.",
+      "replay_48k": {
+        "status": "waiting_for_B1024_epoch10_scores",
+        "gpu": 3,
+        "start_step": 24000,
+        "end_step": 48000,
+        "targets": [
+          48000
+        ],
+        "eval_seed": 0,
+        "samples": 50000,
+        "h": 0.36,
+        "nfe": [
+          1,
+          2
+        ],
+        "resume_sha256": "830b3ad7ebab5a9be011ad01754785014687f5a2a322284fdd168b065592f982",
+        "original_72k_retained": true
+      }
     }
   },
   "cleanup": {
@@ -154,7 +161,7 @@
       }
     }
   },
-  "updated_utc": "2027-01-02T03:49:02Z",
+  "updated_utc": "2027-01-02T06:31:11Z",
   "retained_mf_beta": [
     {
       "model": "CIFAR-10",

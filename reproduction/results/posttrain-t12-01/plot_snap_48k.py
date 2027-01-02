@@ -23,7 +23,7 @@ for p in (0, 50):
     assert (arm['p_equal'], arm['lr'], arm['beta'], arm['effective_batch']) == (p/100, 3e-6, .1, 256)
     pts = {0: start}
     for r in arm['trajectory']:
-        if r['step'] <= 96000:
+        if r['step'] <= 108000:
             assert r['step'] not in pts and r['samples'] == 50000
             pts[r['step']] = (*r['fid'], r['h'])
     saved = json.loads((base / name / 'fid-0048000.json').read_text())
@@ -40,6 +40,13 @@ for p in (0, 50):
         assert all(z['samples'] == 50000 and z['seed_start'] == 0 for z in [first, second])
         assert pts[96000] == (first['fid'], second['fid'], second['grid'][1])
         expected.add(96000)
+    if p == 50:
+        raw108 = json.loads((base / name / 'fid-0108000.json').read_bytes())
+        a, b = [v['selected'] for v in raw108['rows']]
+        assert raw108['step'] == 108000 and raw108['arm'] == 'snap_xt_p50'
+        assert all(x['seed_start'] == 0 and x['samples'] == 50000 for x in (a, b))
+        assert pts[108000] == (a['fid'], b['fid'], b['grid'][1]) and b['grid'][1] == .593122
+        expected.add(108000)
     assert set(pts) == expected
     series[p] = pts
 
@@ -62,7 +69,7 @@ assert replay == (*replayed['fid'], replayed['h'])
 fixed = json.loads((base / 'Snap-XL-p50/fid-0048000-h0593122.json').read_bytes())['selected']
 assert fixed['grid'] == [1, .593122, 0] and fixed['samples'] == 50000 and fixed['seed_start'] == 0
 assert series[50][96000][2] == fixed['grid'][1] and series[50][48000][2] == .5
-with (base / 'snap-xl-96k.csv').open('w', newline='', encoding='utf-8') as stream:
+with (base / 'snap-xl-108k.csv').open('w', newline='', encoding='utf-8') as stream:
     out = csv.writer(stream, lineterminator='\n')
     out.writerow(['p_equal', 'step', 'fid1', 'fid2', 'midpoint', 'images_per_nfe', 'origin'])
     for p, pts in series.items():
@@ -79,7 +86,7 @@ ink, muted = '#152941', '#475E75'
 styles = {50: ('#1058BE', 'o')}
 plt.rcParams.update({'font.family': 'DejaVu Sans', 'font.size': 11, 'text.color': ink,
                      'axes.labelcolor': muted, 'xtick.color': muted, 'ytick.color': muted})
-for max_k in (48, 96):
+for max_k in (48, 96, 108):
     fig, axes = plt.subplots(2, 1, figsize=(11.8, 8.7), sharex=True)
     fig.subplots_adjust(left=.083, right=.866, top=.816, bottom=.20, hspace=.41)
     fig.text(.043, .938, 'Snap XL/2   |   ImageNet-256', size=20, weight='bold')
@@ -89,7 +96,7 @@ for max_k in (48, 96):
                frameon=False, columnspacing=1.1, handlelength=1.4, fontsize=10)
     for j, ax in enumerate(axes):
         ax.set_xlim(-1, max_k + 2)
-        ax.set_xticks([x for x in [0, 6, 12, 18, 24, 30, 36, 42, 48, 60, 72, 84, 96] if x <= max_k])
+        ax.set_xticks([x for x in [0, 6, 12, 18, 24, 30, 36, 42, 48, 60, 72, 84, 96, 108] if x <= max_k])
         ax.set_ylim(*[(2.78, 5.85), (2.21, 2.62)][j])
         ax.set_yticks([[3, 3.5, 4, 4.5, 5, 5.5], [2.25, 2.30, 2.35, 2.40, 2.45, 2.50, 2.55, 2.60]][j])
         ax.yaxis.set_major_formatter(FormatStrFormatter('%.2f' if j else '%.1f'))
@@ -115,12 +122,15 @@ for max_k in (48, 96):
                 values[48000] = fixed['fid']
             xs = sorted(values)
             for s, t in zip(xs, xs[1:]):
-                if t - s == 6000 or (s, t) == (48000, 96000):
+                if t - s in (6000, 12000) or (s, t) == (48000, 96000):
                     ax.plot([s/1000, t/1000], [values[s], values[t]], color=c, lw=2.35)
             ax.scatter([s/1000 for s in xs[1:]], [values[s] for s in xs[1:]], s=48,
                        color=c, edgecolor='white', linewidth=1, marker=m, zorder=4)
             label(48, values[48000], f'48K   {values[48000]:.4f}', c, 15 if max_k > 48 else -12, -17 if j or max_k > 48 else 19)
-            if 96000 in pts:
+            if 108000 in pts:
+                label(96, values[96000], f'{values[96000]:.4f}', c, -8, -17, 10)
+                label(108, values[108000], f'{values[108000]:.4f}', c, -4, 17, 12)
+            elif 96000 in pts:
                 label(96, values[96000], f'{values[96000]:.4f}', c, 15, 0, 13)
         ax.scatter([0], [start[j]], s=55, edgecolor='white', lw=1.2, color=ink, zorder=6)
         if j == 1:
@@ -130,6 +140,6 @@ for max_k in (48, 96):
     axes[-1].set_xlabel('Post-training steps (thousands)', labelpad=11)
     fig.text(.043, .094, 'Paper FID  (1 / 2 NFE)      MeanFlow   3.43 / 2.93       ·       Snap MF reproduction   3.47 / 2.46       ·       α-Flow   2.95 / 2.34', color=muted, size=10)
     fig.text(.043, .057, 'The two-step series uses h = 0.593122 from 24K. The diamond shows the original selection at 48K.', color=muted, size=10)
-    fig.text(.043, .026, 'Only P = 50% is shown. No intermediate FID was measured between 48K and 96K.' if max_k == 96 else 'Only P = 50% is shown. The first 48K updates are shown here.', color=muted, size=10)
+    fig.text(.043, .026, 'Only P = 50% is shown. No intermediate FID was measured between 48K and 96K.' if max_k >= 96 else 'Only P = 50% is shown. The first 48K updates are shown here.', color=muted, size=10)
     fig.savefig(base / f'snap-xl-{max_k}k.png', dpi=150, facecolor='white')
     plt.close(fig)
