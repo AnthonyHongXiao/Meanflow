@@ -1,0 +1,10 @@
+{
+  "task": "MUTTON2-ASSETS-20270102",
+  "received_commit": "56addb6d1ca560f4b1024a346d344e5b64c02e7f",
+  "received_utc": "2027-01-02T09:59:28Z",
+  "status": "received",
+  "hosts": {
+    "181": "unchecked",
+    "112": "unchecked"
+  }
+}
