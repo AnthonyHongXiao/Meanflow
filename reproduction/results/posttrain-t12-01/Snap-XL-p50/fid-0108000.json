@@ -1,0 +1,128 @@
+{
+  "arm": "snap_xt_p50",
+  "step": 108000,
+  "sha": "f112e13e238ff708c6846697f0dcde56e56efd666100dbd273266330593fb36d",
+  "rows": [
+    {
+      "nfe": 1,
+      "selected": {
+        "grid": [
+          1,
+          0
+        ],
+        "samples": 50000,
+        "seed_start": 0,
+        "fid": 5.427645906972941,
+        "seconds": 476.71664624335244
+      },
+      "screen": []
+    },
+    {
+      "nfe": 2,
+      "selected": {
+        "grid": [
+          1,
+          0.593122,
+          0
+        ],
+        "samples": 50000,
+        "seed_start": 0,
+        "fid": 2.2452167608552713,
+        "seconds": 553.9480403210036
+      },
+      "screen": [
+        {
+          "grid": [
+            1,
+            0.12,
+            0
+          ],
+          "samples": 8192,
+          "seed_start": 950000,
+          "fid": 8.768469343068205,
+          "seconds": 92.972593894694
+        },
+        {
+          "grid": [
+            1,
+            0.2,
+            0
+          ],
+          "samples": 8192,
+          "seed_start": 950000,
+          "fid": 7.901916679618353,
+          "seconds": 92.45885858964175
+        },
+        {
+          "grid": [
+            1,
+            0.25,
+            0
+          ],
+          "samples": 8192,
+          "seed_start": 950000,
+          "fid": 7.636844113673249,
+          "seconds": 93.82132595404983
+        },
+        {
+          "grid": [
+            1,
+            0.35,
+            0
+          ],
+          "samples": 8192,
+          "seed_start": 950000,
+          "fid": 6.74412285650277,
+          "seconds": 93.46695627411827
+        },
+        {
+          "grid": [
+            1,
+            0.5,
+            0
+          ],
+          "samples": 8192,
+          "seed_start": 950000,
+          "fid": 6.074673033646832,
+          "seconds": 93.48537416476756
+        },
+        {
+          "grid": [
+            1,
+            0.68,
+            0
+          ],
+          "samples": 8192,
+          "seed_start": 950000,
+          "fid": 6.117165502998432,
+          "seconds": 93.49655417399481
+        },
+        {
+          "grid": [
+            1,
+            0.423232,
+            0
+          ],
+          "samples": 8192,
+          "seed_start": 950000,
+          "fid": 6.335709510267577,
+          "seconds": 93.35701524699107
+        },
+        {
+          "grid": [
+            1,
+            0.593122,
+            0
+          ],
+          "samples": 8192,
+          "seed_start": 950000,
+          "fid": 6.012660235570024,
+          "seconds": 93.23782813362777
+        }
+      ]
+    }
+  ],
+  "uniform2": null,
+  "policy": "Snap native uniform one step and per checkpoint geometric rollout",
+  "time": 1798868616.525259
+}
