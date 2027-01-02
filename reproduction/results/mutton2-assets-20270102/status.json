@@ -2,9 +2,61 @@
   "task": "MUTTON2-ASSETS-20270102",
   "received_commit": "56addb6d1ca560f4b1024a346d344e5b64c02e7f",
   "received_utc": "2027-01-02T09:59:28Z",
-  "status": "received",
+  "status": "partial",
   "hosts": {
-    "181": "unchecked",
-    "112": "unchecked"
-  }
+    "112": "checked",
+    "181": "checked"
+  },
+  "as_of_utc": {
+    "112": "2027-01-02T10:02:13Z",
+    "181": "2027-01-02T10:02:10Z"
+  },
+  "scope": "Read-only project inventory. No asset transfer or new experiment. No model loads or recomputed hashes.",
+  "evidence_rule": "verified uses existing matching checks and current metadata. listed_only means no matching file digest. Empty hashes are unknown. No integrity or replay guarantee.",
+  "xl_9k": {
+    "host": "112",
+    "step": 9000,
+    "next_step": 9001,
+    "file": "checkpoint-step0009000.pt",
+    "bytes": 10826248388,
+    "layout": "one checkpoint with both ranks' RNG states",
+    "shards": 1,
+    "missing_shards": [],
+    "file_sha256": null,
+    "source": "ZhuYu SiT-XL/2, shared-boundary iMF, state Bellman loss",
+    "training_state": {
+      "online": "yes",
+      "ema": "yes",
+      "steps": "yes",
+      "adam_moments": "yes",
+      "adam_step": "yes",
+      "adam_parameter_groups_and_order": "yes",
+      "separate_scheduler": "no",
+      "scaler": "no",
+      "per_rank_rng": {
+        "python": "yes",
+        "numpy": "yes",
+        "torch_cpu": "yes",
+        "cuda": "yes"
+      },
+      "stored_epoch": "yes",
+      "explicit_sampler_cursor": "no",
+      "shuffle_seed_in_args": "yes",
+      "augmentation_worker_state": "no",
+      "separate_time_dropout_noise_generators": "no",
+      "partial_accumulation": "no"
+    },
+    "evidence": "Original 6K to 9K save, 9K to 12K two-rank restore log, args-from-9000.json and xl-9000.json original key index. Adam state inferred from saved optimizer schema and successful restore, no new tensor inspection.",
+    "resume": "Historical restore at 9000 on ranks 0 and 1 with 295 optimizer states each, RNG restored True. Next update 9001. Step determines sampler epoch 1 and offset 3996 of 5004. No worker flip state or prefetch cursor. Bitwise data replay is unconfirmed."
+  },
+  "xl_ema": {
+    "host": "181",
+    "ids": [
+      "R041",
+      "R042",
+      "R040"
+    ],
+    "format": "EMA only. Each requested export has a matching sidecar and an unchanged indexed file identity. No Adam state in these exports."
+  },
+  "updated_utc": "2027-01-02T10:04:16Z"
 }
