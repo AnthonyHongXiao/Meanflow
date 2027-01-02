@@ -1,18 +1,22 @@
 \section{Training and evaluation details}
 \label{app:setup}
-\textbf{Model families.} Each starting FID in Tables~\ref{tab:paired-im} and~\ref{tab:paired-ci} comes from our evaluation of the release used for that row. In particular, iMF$_{\rm sb}$ starts from a single-head MeanFlow model. Native iMF starts from a two-head model. Table~\ref{tab:image}C gives published iMF scores for all four sizes.
+\textbf{Model families.} We evaluate the release in each row of Tables~\ref{tab:paired-im} and~\ref{tab:paired-ci} to obtain its starting FID. The shared-boundary variant iMF$_{\rm sb}$ uses the single-head MeanFlow backbone and its guidance protocol. Native iMF uses two heads (Appendix~\ref{app:transfer}). Table~\ref{tab:image}C lists published iMF scores.
 
 \textbf{Checkpoints.} CIFAR-10 uses the \href{https://github.com/Gsunshine/py-meanflow}{Gsunshine v1 SongUNet EMA1} release, operating on $3\times32\times32$ images. Our ImageNet MeanFlow experiments use \href{https://github.com/zhuyu-cs/MeanFlow}{ZhuYu SiT} releases and the \href{https://github.com/snap-research/alphaflow}{Snap MeanFlow-XL/2 CFG} release. These represent different pretraining runs. The reported ZhuYu pretraining durations are 240, 140 and 200 epochs for B/2, L/2 and XL/2. ImageNet models use $4\times32\times32$ latents and 1,000 classes. We retain the recorded ZhuYu convention of multiplying training latents by 0.18215 and dividing by 0.18125 before evaluation decoding. This increases decoder inputs by a factor $0.18215/0.18125\simeq1.00497$ relative to using the same constant twice. We have not measured its effect on FID. Snap uses native normalization.
 
 \textbf{Image samples.} Figure~\ref{fig:opening} uses the first four of eight prespecified draws. We pair zero-based classes 196, 281, 293 and 101 with seeds 314159--314162, respectively. For each seed we draw a standard normal $4\times32\times32$ tensor on CPU and reuse it at both budgets. Snap MeanFlow and $\alpha$-Flow use the same decoder. Native iMF uses its own normalization and MSE decoder. MeanFlow and iMF take the second step from $h=0.5$. For $\alpha$-Flow we use consistency sampling with $h=0.55$ and fresh noise after the first prediction. The Snap \mf{} scores use XT, $P=0$ and $h=0.297585$. All FIDs are computed independently of the displayed samples.
 
-\textbf{Evaluation.} ImageNet scores use 50,000 generated images for B/2 and Snap and 50,176 for ZhuYu L/2 and XL/2. Figure~\ref{fig:continuations} subtracts each release score from the corresponding one- or two-call score at every evaluation. For the native iMF XL/2 release we use guidance $(8,0.42,0.62)$ and $(4,0.36,0.64)$ for one and two calls, respectively, with $h=0.5$ for two calls.
+\textbf{Evaluation.} Our full ImageNet evaluations use 50,176 images for ZhuYu L/2 and XL/2 and 50,000 otherwise. Figure~\ref{fig:continuations} subtracts the release FID at the same NFE. Appendix~\ref{app:transfer} gives the native iMF and IMM guidance settings.
 
-\textbf{Times and guidance.} For CIFAR and ZhuYu, draw two independent logit-normal times, sort and set the smaller equal to the larger with probability $P$. The Gaussian mean and standard deviation are $(-2,2)$ and $(-0.4,1)$, respectively. Snap uses its native continuous MF recipe at $\alpha=0$, a fixed diagonal quota, and one fresh time per diagonal example. For ZhuYu and Snap, drop labels with probability 0.1. For retained labels inside the guidance interval form
+\textbf{Training times.} On CIFAR-10 and ZhuYu we sort two independent logit-normal draws and set the smaller equal to the larger with probability $P$. The Gaussian parameters $(\mu,\sigma)$ are $(-2,2)$ and $(-0.4,1)$, respectively. Snap uses continuous MF at $\alpha=0$, a fixed diagonal quota and a fresh time per diagonal example.
+
+\textbf{Guidance in the training target.} For ZhuYu and Snap, we drop the class label $y$ with probability 0.1. Following \citet[Sec.~4.2 and App.~B.1]{geng2025meanflow}, we combine the conditional and unconditional boundary velocities $b_y$ and $b_\varnothing$ when the label is retained and $t$ lies in the guidance interval. The target velocity is
 \begin{equation}
- g=\omega(\epsilon-X)+\kappa b_y+(1-\omega-\kappa)b_\varnothing,
+ g=\omega(\epsilon-X)+\kappa b_y+(1-\omega-\kappa)b_\varnothing.
 \end{equation}
-using the conditional and unconditional boundary velocities. Otherwise use $g=\epsilon-X$. The shared-boundary tangent uses the actual input label. Training-time guidance adds no unconditional call at inference. The guidance triples $(\omega,\kappa,\text{interval})$ are $(1,0.5,[0,1])$ for B/2, $(0.2,0.92,[0,0.8])$ for L/2, $(0.2,0.92,[0,0.75])$ for ZhuYu XL/2 and $(0.2,0.92,(0,0.75))$ for Snap.
+Otherwise $g=\epsilon-X$. The shared-boundary tangent uses the input label after dropout. The training parameters $(\omega,\kappa,\text{interval})$ are $(1,0.5,[0,1])$ for B/2, $(0.2,0.92,[0,0.8])$ for L/2, $(0.2,0.92,[0,0.75])$ for ZhuYu XL/2 and $(0.2,0.92,(0,0.75))$ for Snap.
+
+\textbf{Sampling.} The label $y$ selects a class. Classifier-free guidance (CFG) combines conditional and unconditional predictions \citep{ho2022cfg}. For the ImageNet MeanFlow models, the training target above incorporates this combination. At each step we evaluate only $u_\theta(z_t,r,t\mid y)$, so the guided update costs one NFE. The coefficients $\omega$ and $\kappa$ enter training only.
 
 \begin{table}[!htb]
 \caption{\textbf{Post-training on MeanFlow backbones.} The main MF residual is a velocity on CIFAR-10 and Snap and a state on ZhuYu MF-XT. The separate ImageNet diagnostics use a shared boundary tangent.}
@@ -20,6 +24,8 @@ using the conditional and unconditional boundary velocities. Otherwise use $g=\e
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lll@{}}
 \toprule
 Setting & CIFAR-10 & ImageNet-256 (ZhuYu and Snap)\\\midrule
+Class conditioning & None & One of 1,000 classes\\
+Guidance & None & CFG in the training target\\
 Effective batch, updates per epoch & 64, 781 in the main runs & 256, 5,004\\
 Training seed, main evaluation seed & 11, 67 (short runs) & 137, 0\\
 Adam moments, EMA decay & $(0.9,0.999)$, 0.99995 & $(0.9,0.95)$, 0.9999\\

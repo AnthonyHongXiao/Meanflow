@@ -1,6 +1,6 @@
 # β-Flow for MeanFlow Post-Training with Two-Step Targets
 
-Internal ICML 2027 draft v23. This source bundle includes author identifiers, provenance records and model-specific scripts. Keep it separate from anonymous submission materials. No manuscript has been submitted.
+Internal ICML 2027 draft v24. This source bundle includes author identifiers, provenance records and model-specific scripts. Keep it separate from anonymous submission materials. No manuscript has been submitted.
 
 ## Build and verify
 

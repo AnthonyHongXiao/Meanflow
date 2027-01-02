@@ -4,5 +4,5 @@
 \newcommand{\pairsep}{\specialrule{0.22pt}{2.3pt}{2.3pt}}
 \newcommand{\nfehead}[1]{\makebox[23pt][c]{\footnotesize NFE~#1}}
 \newcommand{\missfid}{\textcolor[gray]{.55}{--}}
-\newcommand{\imnotes}{Bold marks lower FID than the starting point at the same NFE. Dashes mark missing or inapplicable entries. We evaluate ZhuYu SiT, Snap DiT and IMM from their respective releases. $h_0$ and $h_1$ are the two-call midpoints. $^\dagger$The first of six L/2 evaluations gives both minima in this run.}
+\newcommand{\imnotes}{\textbf{Guidance.} ZhuYu SiT and Snap DiT learn CFG during training (one call per step). IMM takes two calls per step (CFG scale 1.25). Bold marks gains over the release at equal NFE. Dashes mark unavailable scores. $h_0,h_1$ are the two-step midpoints. $^\dagger$The first of six L/2 evaluations gives both minima.}
 \newcommand{\cinotes}{All rows start from Gsunshine v1 and use batch 64 and 50,000 samples per FID. Seed denotes the generation seed. At seed 67, $(h,\sigma_{\rm init})$ changes from $(0.283,1.014)$ to $(0.32,1.01)$ at two calls. Bold and dashes follow Table~\ref{tab:paired-im}.}

@@ -1,14 +1,14 @@
 \begin{table*}[t]
 \centering
-\caption{\textbf{Two-step FID falls in six of seven MeanFlow continuations on ImageNet-256.} Each row uses one checkpoint selected by two-step FID with $\beta=0.1$. A star marks a change in midpoint included in $\Delta_2$. Figure~\ref{fig:beta} isolates the penalty on B/2.}
+\caption{\textbf{Two-step FID falls in six of seven MeanFlow runs on class-conditional ImageNet-256.} We select each MeanFlow checkpoint by FID at NFE 2 ($\beta=0.1$). A star marks a midpoint change in $\Delta_2$. Figure~\ref{fig:beta} isolates the penalty on B/2.}
 \label{tab:paired-im}
 \small\setlength{\tabcolsep}{1.6pt}\renewcommand{\arraystretch}{1.17}
 \input{tables/paired-imagenet}
-\tabnotes{\textbf{Fixed midpoint.} On Snap DiT-XL/2 at $P=50\%$ and $h=0.50$, two-step FID falls from 2.58 at release to 2.43, 2.36 and 2.34 at 6k, 12k and 18k (Table~\ref{tab:ablate-time}). \imnotes\pending{\enspace Longer Snap and IMM runs and native iMF-B/2 and XL/2 endpoints are pending.}}
+\tabnotes{\textbf{Fixed midpoint.} Snap XL/2 ($P=50\%$, $h=0.50$) scores 2.58 at release and 2.43, 2.36 and 2.34 at 6k, 12k and 18k (Table~\ref{tab:ablate-time}). \imnotes\pending{\enspace Longer Snap and IMM runs and native iMF-B/2 and XL/2 endpoints are pending.}}
 \end{table*}
 \begin{table*}[t]
 \centering
-\caption{\textbf{Both fixed-grid runs improve all four budgets on CIFAR-10.} We use eight epochs (6,248 updates). $\Delta_2$ measures the relative change in two-step FID. Table~\ref{tab:ci-summary} compares $\beta=0.1$ with pure MeanFlow at seed 67.}
+\caption{\textbf{Both fixed-grid runs improve all four budgets on unconditional CIFAR-10.} Each run lasts eight epochs (6,248 updates). Sampling uses neither labels nor guidance. $\Delta_2$ gives the relative change at NFE 2. Table~\ref{tab:ci-summary} compares $\beta=0.1$ with pure MeanFlow at seed 67.}
 \label{tab:paired-ci}
 \small\setlength{\tabcolsep}{1.6pt}\renewcommand{\arraystretch}{1.17}
 \input{tables/paired-cifar}

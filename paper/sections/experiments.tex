@@ -5,11 +5,11 @@ A lower FID after post-training can come from further optimization, a change in 
 On images, exact endpoints are unavailable. We evaluate sample quality separately from the output test in Section~\ref{sec:analyze}.
 
 \subsection{Evaluation protocol}
-\textbf{Models.} We continue training MeanFlow on class-conditional ImageNet-256 \citep{imagenet} and unconditional CIFAR-10 \citep{krizhevsky2009cifar}. On ImageNet we use the ZhuYu SiT-B/2, L/2 and XL/2 checkpoints and the Snap DiT-XL/2 release. On CIFAR-10 we use the Gsunshine v1 SongUNet. We evaluate exponential moving average (EMA) weights. Appendix~\ref{app:setup} gives training and evaluation details.
+\textbf{Conditioning and guidance.} On ImageNet-256 \citep{imagenet}, we supply a class label at every step. The ZhuYu SiT models (B/2, L/2, XL/2) and Snap DiT-XL/2 incorporate classifier-free guidance (CFG) in the MeanFlow training target \citep{geng2025meanflow}. Each step then needs one conditional evaluation. On CIFAR-10 \citep{krizhevsky2009cifar}, Gsunshine v1 SongUNet samples without labels or guidance. We evaluate exponential moving average (EMA) weights (Appendix~\ref{app:setup}).
 
-\textbf{Matched comparisons.} Each pair shares its initialization, base loss, learning rate, diagonal probability $P$, training seed, update count and sampling grid. We change only $\beta$ in the training objective. The regularized run uses two additional forward passes without gradients. Training cost therefore differs. Each image configuration has one training seed.
+\textbf{Matched comparisons.} We vary only $\beta$ within each pair, fixing the initial weights, base loss, learning rate, $P$, training seed, updates and sampling grid. Computing the penalty requires two extra forward passes without gradients. Each configuration uses one training seed.
 
-\textbf{Metrics.} We report FID \citep{heusel2017fid} on 50,000 images, or 50,176 for ZhuYu L/2 and XL/2, and count each network evaluation (NFE), including guidance passes. We rank checkpoints and compute changes at stored precision. Absolute FIDs are truncated to two decimals, with four or six for the CIFAR-10 ablations. A negative paired change favors composition. For release comparisons we report the relative two-step change $\Delta_2=100(F_{\rm post}/F_{\rm start}-1)\%$. We specify both midpoints whenever the grids differ.
+\textbf{Metrics.} We count network evaluations (NFE) per sample, including both branches of explicit CFG. We compute FID \citep{heusel2017fid} on 50,000 images (50,176 for ZhuYu L/2 and XL/2). We rank and compare scores at stored precision, then truncate absolute FIDs to two decimals (four or six for CIFAR-10 ablations). A negative paired change favors composition. At NFE 2 we report $\Delta_2=100(F_{\rm post}/F_{\rm start}-1)\%$ and give both midpoints when they differ.
 
 
 \subsection{What improves a one-step model?}
