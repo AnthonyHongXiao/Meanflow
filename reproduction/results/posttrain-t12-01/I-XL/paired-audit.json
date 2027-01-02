@@ -1,0 +1,291 @@
+{
+  "baseline": "Official full checkpoint EMA",
+  "seed": 99,
+  "source": "Saved native 2048-dimensional Inception features in order. Five disjoint 125-batch groups, 10 images per class per group. Same seed across groups, not five independent seeds.",
+  "matched": [
+    {
+      "nfe": 1,
+      "step": 1000800,
+      "epoch": 0,
+      "seed": 99,
+      "official_fid": 1.7016142852348821,
+      "recomputed": {
+        "fid": 1.701614285234119,
+        "mean": 0.13361704636716776,
+        "cov": 1.5679972388669512
+      },
+      "blocks_10k": [
+        4.265300848195448,
+        4.26482705653071,
+        4.280318753471087,
+        4.209588531694624,
+        4.266169773182482
+      ]
+    },
+    {
+      "nfe": 1,
+      "step": 1005804,
+      "epoch": 1,
+      "seed": 99,
+      "official_fid": 1.7568967968369975,
+      "recomputed": {
+        "fid": 1.7568967968600462,
+        "mean": 0.1374547855393459,
+        "cov": 1.6194420113207002
+      },
+      "blocks_10k": [
+        4.336079760234844,
+        4.348972732267326,
+        4.348324352706136,
+        4.263516147573214,
+        4.39475885267386
+      ]
+    },
+    {
+      "nfe": 1,
+      "step": 1029237,
+      "epoch": 5.682853717026379,
+      "seed": 99,
+      "official_fid": 1.9826589121659026,
+      "recomputed": {
+        "fid": 1.9826589121696716,
+        "mean": 0.19038617403687708,
+        "cov": 1.7922727381327945
+      },
+      "blocks_10k": [
+        4.61590221569563,
+        4.570420730192422,
+        4.592729350554396,
+        4.49193905111217,
+        4.648989516390296
+      ]
+    },
+    {
+      "nfe": 2,
+      "step": 1000800,
+      "epoch": 0,
+      "seed": 99,
+      "official_fid": 1.5289597481637998,
+      "recomputed": {
+        "fid": 1.5289597481615522,
+        "mean": 0.11657056864785674,
+        "cov": 1.4123891795136956
+      },
+      "blocks_10k": [
+        4.06559582397665,
+        4.100333516113153,
+        4.0815003442922055,
+        4.068073700403642,
+        4.0995915588123335
+      ]
+    },
+    {
+      "nfe": 2,
+      "step": 1005804,
+      "epoch": 1,
+      "seed": 99,
+      "official_fid": 1.5597998943043194,
+      "recomputed": {
+        "fid": 1.5597998942864275,
+        "mean": 0.11448718931337926,
+        "cov": 1.4453127049730483
+      },
+      "blocks_10k": [
+        4.127889731647353,
+        4.16042352374127,
+        4.108580014086042,
+        4.103517444668041,
+        4.161572605208838
+      ]
+    },
+    {
+      "nfe": 2,
+      "step": 1029237,
+      "epoch": 5.682853717026379,
+      "seed": 99,
+      "official_fid": 1.7568353185630485,
+      "recomputed": {
+        "fid": 1.7568353185746806,
+        "mean": 0.1533342356804402,
+        "cov": 1.6035010828942404
+      },
+      "blocks_10k": [
+        4.373733175381238,
+        4.354712590469963,
+        4.308260005641436,
+        4.340945391409813,
+        4.410653565372021
+      ]
+    }
+  ],
+  "training": {
+    "records": 30556,
+    "through": 1031356,
+    "contiguous": true,
+    "all_replica_probes_equal": true,
+    "all_scalars_finite": true,
+    "epochs": [
+      {
+        "epoch": 1,
+        "median": {
+          "grad": 0.5267662405967712,
+          "loss_u": 6.299126625061035,
+          "loss_v": 0.8854556381702423,
+          "loss_xt": 0.000622806343017146,
+          "std": 0.996629536151886
+        },
+        "peak_raw_u": {
+          "loss_u": 8658.6484375,
+          "grad": 0.4762062132358551,
+          "step": 1002211,
+          "loss": 2.0000569820404053,
+          "loss_xt": 0.0006245342665351927
+        }
+      },
+      {
+        "epoch": 2,
+        "median": {
+          "grad": 0.5268726050853729,
+          "loss_u": 6.35642409324646,
+          "loss_v": 0.8848098516464233,
+          "loss_xt": 0.0006254668114706874,
+          "std": 0.9966326653957367
+        },
+        "peak_raw_u": {
+          "loss_u": 335032,
+          "grad": 1.3083827495574951,
+          "step": 1007193,
+          "loss": 2.000138759613037,
+          "loss_xt": 0.0014417058555409312
+        }
+      },
+      {
+        "epoch": 3,
+        "median": {
+          "grad": 0.5316309034824371,
+          "loss_u": 6.447137832641602,
+          "loss_v": 0.884526789188385,
+          "loss_xt": 0.0006262042443268001,
+          "std": 0.9968896806240082
+        },
+        "peak_raw_u": {
+          "loss_u": 2304823.75,
+          "grad": 1.2195472717285156,
+          "step": 1013344,
+          "loss": 2.0000343322753906,
+          "loss_xt": 0.00039749330608174205
+        }
+      },
+      {
+        "epoch": 4,
+        "median": {
+          "grad": 0.5341908633708954,
+          "loss_u": 6.73827600479126,
+          "loss_v": 0.8841655850410461,
+          "loss_xt": 0.000631363334832713,
+          "std": 0.9967144131660461
+        },
+        "peak_raw_u": {
+          "loss_u": 15506.2802734375,
+          "grad": 1.91224205493927,
+          "step": 1019108,
+          "loss": 2.000105381011963,
+          "loss_xt": 0.001107698306441307
+        }
+      },
+      {
+        "epoch": 5,
+        "median": {
+          "grad": 0.534490704536438,
+          "loss_u": 6.615909576416016,
+          "loss_v": 0.8838818073272705,
+          "loss_xt": 0.000632882583886385,
+          "std": 0.9967906177043915
+        },
+        "peak_raw_u": {
+          "loss_u": 185574.84375,
+          "grad": 0.8876891732215881,
+          "step": 1020878,
+          "loss": 2.00007700920105,
+          "loss_xt": 0.000823658425360918
+        }
+      },
+      {
+        "epoch": 6,
+        "median": {
+          "grad": 0.5335535705089569,
+          "loss_u": 6.341519594192505,
+          "loss_v": 0.883668065071106,
+          "loss_xt": 0.0006349530885927379,
+          "std": 0.996715635061264
+        },
+        "peak_raw_u": {
+          "loss_u": 421952,
+          "grad": 1.7101165056228638,
+          "step": 1028844,
+          "loss": 2.000154972076416,
+          "loss_xt": 0.0016017162706702948
+        }
+      }
+    ]
+  },
+  "weight_motion": {
+    "decay_per_step": 0.9999,
+    "origin": 1000800,
+    "formula": "d = E_k - E_0, g = theta_0 - E_0, r = d - (1 - decay**k)*g. Cosine compares d and g. Projection is dot(d,g)/dot(g,g). Residual uses norm(r)/norm(d).",
+    "scope": "Flattened inference parameter tree, dropping the eight auxiliary v_heads blocks as in score.py. CPU float64 aggregates. A directional diagnostic in parameter space, not an attribution of FID.",
+    "rows": [
+      {
+        "step": 1005804,
+        "parameters": 610433056,
+        "retained_release_ema": 0.6062729258150321,
+        "ema_move_relative_to_release_norm": 0.021353405280073404,
+        "initial_gap_relative_to_release_norm": 0.05433805312404057,
+        "cosine_move_vs_initial_gap": 0.999586628639913,
+        "projection_on_initial_gap": 0.3928108786887489,
+        "frozen_online_move_norm_over_actual": 1.0019180731515764,
+        "residual_norm_over_actual": 0.02884453982839939
+      },
+      {
+        "step": 1029237,
+        "parameters": 610433056,
+        "retained_release_ema": 0.05820161389471956,
+        "ema_move_relative_to_release_norm": 0.05072542561916902,
+        "initial_gap_relative_to_release_norm": 0.05433805312404057,
+        "cosine_move_vs_initial_gap": 0.9960256665639916,
+        "projection_on_initial_gap": 0.92980559588216,
+        "frozen_online_move_norm_over_actual": 1.0088725744863005,
+        "residual_norm_over_actual": 0.08998841363787646
+      }
+    ]
+  },
+  "ema_control_preflight": {
+    "scope": "Epoch 1 CPU preflight and parameter identity only. No FID measured in this preflight.",
+    "cases": [
+      {
+        "mode": "update_only",
+        "step": 1005804,
+        "decay": 0.9999,
+        "released": "d4dde967d5d5dc31ac90cc9e2b9d474b16054c4c163bd12db834c82eef21f8d2",
+        "actual": "122d649531cce7fac16bb338e0d9c76cbd008db4200b58495e445e9845419cb6",
+        "derived": "a56243532c83b8c8e83eec78739116a821579bedf588f97929f6ddabec44cdfc",
+        "online": "8fcfa1789f7a9fcfeba5d07dc7d431f9c7dcf1034ac091190c00b47eb1bbcc81",
+        "max_reconstruction_error": 1.1920928955078125e-07,
+        "coefficient": 0.3937270741849679,
+        "diagnostic_only": true
+      },
+      {
+        "mode": "frozen_online",
+        "step": 1005804,
+        "decay": 0.9999,
+        "released": "d4dde967d5d5dc31ac90cc9e2b9d474b16054c4c163bd12db834c82eef21f8d2",
+        "actual": "122d649531cce7fac16bb338e0d9c76cbd008db4200b58495e445e9845419cb6",
+        "derived": "8a2f2709f77e82245e8aaabb8b03782a8f6e7cd972ff860cdcbaa7803fa9d5a5",
+        "online": "8fcfa1789f7a9fcfeba5d07dc7d431f9c7dcf1034ac091190c00b47eb1bbcc81",
+        "max_reconstruction_error": 1.1920928955078125e-07,
+        "coefficient": 0.3937270741849679,
+        "diagnostic_only": true
+      }
+    ]
+  }
+}

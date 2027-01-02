@@ -7,6 +7,7 @@ import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import snap_rollout_check as check
+import snap_blue_12k as blue
 
 
 ROOT = Path(__file__).resolve().parents[1] / 'results/posttrain-t12-01'
@@ -22,6 +23,19 @@ def row(h, split, fid):
 
 
 class SnapTest(unittest.TestCase):
+    def test_blue_continuation(self):
+        expected = [108000, 120000, 132000, 144000, 156000, 168000,
+                    180000, 192000, 200160]
+        self.assertEqual(list(blue.remaining(107383, lambda _: False)), expected)
+        self.assertEqual(list(blue.remaining(108000, lambda _: False)), expected)
+        self.assertEqual(list(blue.remaining(120001, lambda n: n <= 120000)), expected[2:])
+        self.assertEqual(list(blue.remaining(200160, lambda _: True)), [])
+        self.assertEqual([s for s in expected if s in check.STEPS], [144000, 200160])
+        with self.assertRaises(ValueError):
+            list(blue.remaining(108001, lambda _: False))
+        with self.assertRaises(ValueError):
+            list(blue.remaining(107383, lambda _: True))
+
     def test_real_shortlist(self):
         self.assertEqual(check.shortlist(screen('Snap-XL-p50')), [.5, .593122])
         f = screen('Snap-XL-p0')

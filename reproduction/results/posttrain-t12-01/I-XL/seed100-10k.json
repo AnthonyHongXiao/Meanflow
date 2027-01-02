@@ -1,0 +1,133 @@
+{
+  "diagnostic_only": true,
+  "release": {
+    "samples": 10000,
+    "seed": 100,
+    "ema_sha256": "d4dde967d5d5dc31ac90cc9e2b9d474b16054c4c163bd12db834c82eef21f8d2",
+    "step": 1000800,
+    "replay_error": {
+      "1": 0.0,
+      "2": 0.0
+    },
+    "rows": [
+      {
+        "grid": [
+          1.0,
+          0.0
+        ],
+        "nfe": 1,
+        "fid": 4.3270317940356335
+      },
+      {
+        "grid": [
+          1.0,
+          0.5,
+          0.0
+        ],
+        "nfe": 2,
+        "fid": 4.105662678235433
+      },
+      {
+        "grid": [
+          1.0,
+          0.4,
+          0.0
+        ],
+        "nfe": 2,
+        "fid": 4.232492665727534
+      },
+      {
+        "grid": [
+          1.0,
+          0.6,
+          0.0
+        ],
+        "nfe": 2,
+        "fid": 4.204534024139889
+      }
+    ],
+    "diagnostic_only": true
+  },
+  "post": {
+    "samples": 10000,
+    "seed": 100,
+    "ema_sha256": "48a50b76afcabba7cd52640c8eef036de89ce31bd9004a0b1cf85d7f17b97b1a",
+    "step": 1029237,
+    "replay_error": {
+      "1": 0.0,
+      "2": 0.0
+    },
+    "rows": [
+      {
+        "grid": [
+          1.0,
+          0.0
+        ],
+        "nfe": 1,
+        "fid": 4.591408143377066
+      },
+      {
+        "grid": [
+          1.0,
+          0.5,
+          0.0
+        ],
+        "nfe": 2,
+        "fid": 4.328141552847853
+      },
+      {
+        "grid": [
+          1.0,
+          0.4,
+          0.0
+        ],
+        "nfe": 2,
+        "fid": 4.740825223118577
+      },
+      {
+        "grid": [
+          1.0,
+          0.6,
+          0.0
+        ],
+        "nfe": 2,
+        "fid": 4.2568501905475955
+      }
+    ],
+    "diagnostic_only": true
+  },
+  "contrasts": [
+    {
+      "grid": [
+        1.0,
+        0.0
+      ],
+      "delta": 0.2643763493414326
+    },
+    {
+      "grid": [
+        1.0,
+        0.5,
+        0.0
+      ],
+      "delta": 0.22247887461242044
+    },
+    {
+      "grid": [
+        1.0,
+        0.4,
+        0.0
+      ],
+      "delta": 0.5083325573910429
+    },
+    {
+      "grid": [
+        1.0,
+        0.6,
+        0.0
+      ],
+      "delta": 0.05231616640770653
+    }
+  ],
+  "protocol": "10K only, ten samples per class, official JAX Inception, batch 80, common seed 100. Each model reproduces its own 80 archived seed-99 images exactly at both standard grids. Do not compare these absolute scores to FID-50K."
+}

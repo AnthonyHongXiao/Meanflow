@@ -1,0 +1,59 @@
+{
+  "step": 1029237,
+  "added": 28437,
+  "epoch": 5.682853717026379,
+  "first_batch_sha256": [
+    "f0c907899a293b05fa7ee21d6e3dc61822fd029f86dbc9ff7058eb5c62890204",
+    "9900c84ed7f507874eaada1a381463284e862493c45607d4d5cc0e0e2bb9d76b"
+  ],
+  "scores": [
+    {
+      "model": "iMF-XL/2",
+      "ema_sha256": "48a50b76afcabba7cd52640c8eef036de89ce31bd9004a0b1cf85d7f17b97b1a",
+      "step": 1029237,
+      "epoch": 5.682853717026379,
+      "seed": 99,
+      "batch": 80,
+      "nfe": 1,
+      "omega": 8,
+      "interval": [
+        0.42,
+        0.62
+      ],
+      "grid": [
+        1,
+        0
+      ],
+      "samples": 50000,
+      "reference": "imagenet_256_fid_stats.npz",
+      "evaluator": "official JAX Inception, 2048 pooled features",
+      "fid": 1.9826589121659026,
+      "seconds": 700.4526770114899
+    },
+    {
+      "model": "iMF-XL/2",
+      "ema_sha256": "48a50b76afcabba7cd52640c8eef036de89ce31bd9004a0b1cf85d7f17b97b1a",
+      "step": 1029237,
+      "epoch": 5.682853717026379,
+      "seed": 99,
+      "batch": 80,
+      "nfe": 2,
+      "omega": 4,
+      "interval": [
+        0.36,
+        0.64
+      ],
+      "grid": [
+        1,
+        0.5,
+        0
+      ],
+      "samples": 50000,
+      "reference": "imagenet_256_fid_stats.npz",
+      "evaluator": "official JAX Inception, 2048 pooled features",
+      "fid": 1.7568353185630485,
+      "seconds": 1004.7453942298889
+    }
+  ],
+  "utc": "2027-01-02T04:14:35.888Z"
+}

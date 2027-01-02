@@ -6,51 +6,51 @@
     "total_MiB"
   ],
   "samples": 12,
-  "scope": "12 one-second device samples. GPU 3 on 181 validates the blue 96K midpoint and GPU 4 evaluates green 85068 after the training stop. On 112, GPUs 6 and 7 are shared, so memory and utilization are totals. Other devices on 112 are occupied by unrelated work.",
+  "scope": "12 one-second device samples. The 181 paired diagnostic is finished. No L/2 trainer on 3 or 4. No project jobs on 112.",
   "as_of_utc": {
-    "181": "2027-01-02T03:49:02Z",
-    "112": "2027-01-02T03:49:31Z"
+    "181": "2027-01-02T04:51:13Z",
+    "112": "2027-01-02T04:44:05Z"
   },
   "181": [
     [
       0,
-      97.2,
+      94.6,
       72343,
       81559
     ],
     [
       1,
-      95,
-      40543,
+      81.3,
+      40541,
       81559
     ],
     [
       2,
-      100,
+      96.5,
       72341,
       81559
     ],
     [
       3,
-      77.6,
-      16025,
+      0,
+      0,
       81559
     ],
     [
       4,
-      76.2,
-      16025,
+      0,
+      0,
       81559
     ],
     [
       5,
-      99.3,
+      83.2,
       28809,
       81559
     ],
     [
       6,
-      90.8,
+      91.2,
       22671,
       81559
     ]
@@ -58,7 +58,7 @@
   "112": [
     [
       0,
-      98.7,
+      99.7,
       73975,
       95830
     ],
@@ -94,14 +94,14 @@
     ],
     [
       6,
-      99.9,
-      42567,
+      99.8,
+      15309,
       95830
     ],
     [
       7,
-      100,
-      42567,
+      99.9,
+      15309,
       95830
     ]
   ]

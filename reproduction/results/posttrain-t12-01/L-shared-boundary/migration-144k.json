@@ -1,0 +1,157 @@
+{
+  "source_144k": {
+    "step": 144000,
+    "world": 2,
+    "model": 256,
+    "ema": 256,
+    "optimizer_states": 255,
+    "adam_step": 144000,
+    "rng_ranks": 2,
+    "ema_format": "state_dict",
+    "verified_utc": "2027-01-02T04:11:39.211525+00:00",
+    "files": {
+      "checkpoint-step0144000.pt": {
+        "bytes": 7348762832,
+        "sha256": "bb1ab428e901e59d96e58e12a421632f78358d3dfcb4e73bb30d8ce07e144788"
+      },
+      "ema-step0144000.pt": {
+        "bytes": 1837696639,
+        "sha256": "a1d513414648f443cf3836f78a3c6b0e8d30332b66aa100c9914c7522aa3c950"
+      }
+    },
+    "keep": true
+  },
+  "host": "181",
+  "from_host": "112",
+  "new_ranks": [
+    {
+      "restore": {
+        "step": 144000,
+        "rank": 0,
+        "model": 256,
+        "ema": 256,
+        "adam": 255,
+        "all_equal": true,
+        "rng_equal": true,
+        "source_at_144k": "bb1ab428e901e59d96e58e12a421632f78358d3dfcb4e73bb30d8ce07e144788"
+      },
+      "indices": {
+        "step": 144000,
+        "rank": 0,
+        "epoch0": 28,
+        "update0": 3888,
+        "count": 128,
+        "sha256": "d67dcfa734cd2ad2a2e7ee11a69bd854f0c9105931531453ce2024514046b5c2",
+        "order_equal": true
+      },
+      "first": {
+        "step": 144001,
+        "rank": 0,
+        "adam": 255,
+        "loss": 1.0001879930496216,
+        "grad": 0.8839327096939087,
+        "finite": true
+      }
+    },
+    {
+      "restore": {
+        "step": 144000,
+        "rank": 1,
+        "model": 256,
+        "ema": 256,
+        "adam": 255,
+        "all_equal": true,
+        "rng_equal": true,
+        "source_at_144k": "bb1ab428e901e59d96e58e12a421632f78358d3dfcb4e73bb30d8ce07e144788"
+      },
+      "indices": {
+        "step": 144000,
+        "rank": 1,
+        "epoch0": 28,
+        "update0": 3888,
+        "count": 128,
+        "sha256": "53a6d1531b37b36f5ddb2e85caa32890e773a8099d2a08e81858b35fc9a596cc",
+        "order_equal": true
+      },
+      "first": {
+        "step": 144001,
+        "rank": 1,
+        "adam": 255,
+        "loss": 1.0001879930496216,
+        "grad": 0.8839327096939087,
+        "finite": true
+      }
+    }
+  ],
+  "devices": [
+    3,
+    4
+  ],
+  "hold": {
+    "step": 144316,
+    "sha256": "5e5a95d313f39f17bc16e6e359127fc2603a2deed6c029f71c9583be0a3343af",
+    "size": 7348762768,
+    "rank_rng": 2,
+    "adam": 255,
+    "model": 256,
+    "ema": 256,
+    "protected": true,
+    "paused": true,
+    "metrics": {
+      "loss": 1.0000684261322021,
+      "main_loss": 0.9999954700469971,
+      "imf_loss": 0.9999954700469971,
+      "bellman_loss": 0.0007308960193768144,
+      "weighted_bellman_loss": 7.308959902729839e-05,
+      "eligible_bellman_loss": 0.0015398471150547266,
+      "bellman_if_enabled": 0.0007308960193768144,
+      "bellman_xt_raw": 0.0007308960193768144,
+      "bellman_vt_raw": 0.005475954152643681,
+      "raw_mse": 2.305877685546875,
+      "raw_mse_diag_sum": 0.08851729333400726,
+      "off_fraction": 0.50390625,
+      "off_mse_sum": 2.217360258102417,
+      "gap_mean": 0.12603098154067993,
+      "jvp_norm": 4.569984436035156,
+      "tangent_rms": 1.0212610960006714,
+      "guided_target_rms": 1.090080738067627,
+      "tangent_target_gap": 0.3823310136795044,
+      "teacher_selected_fraction": 0.48828125,
+      "valid_fraction": 0.48828125,
+      "bellman_active_fraction": 0.48828125,
+      "relax_started": 1,
+      "adaptive_weight_mean": 0.0045634726993739605,
+      "step": 144316,
+      "epoch": 28.840127897681853,
+      "learning_rate": 3e-06,
+      "p_equal": 0.5,
+      "lambda_value": 0.1,
+      "grad_norm": 1.0268142223358154,
+      "meanflow_loss": 0.9999954700469971,
+      "raw_mse_nondiag": 4.400342837784642,
+      "world_size": 2,
+      "sec_per_update": 2.213692866731435,
+      "timestamp": 1798864427.084356,
+      "eta_training_seconds": 345167.8465522323,
+      "eta_segment_seconds": 25864.787454890087,
+      "elapsed_training_seconds": 328946.4268584694
+    }
+  },
+  "continuation_schedule_if_resumed": [
+    156000,
+    168000,
+    180000,
+    192000,
+    204000,
+    216000,
+    228000,
+    240000,
+    252000,
+    264000,
+    276000,
+    288000,
+    300000,
+    300240
+  ],
+  "absolute_target": 300240
+}

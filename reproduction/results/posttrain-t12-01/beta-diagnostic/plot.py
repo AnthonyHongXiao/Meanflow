@@ -78,14 +78,45 @@ for i,m in enumerate(['I-B','I-XL']):
     if i==0:
         b=data('I-B/epoch-10-bs256.json')['scores']
         at.extend([b['epoch8_batch256'],b['batch256']])
+    else:
+        at.append(data('I-XL/step-1029237-bs256.json')['scores'])
     for j,c in [(1,blue),(2,gold)]:
         rr=[next(u for u in li if u['nfe']==j) for li in at]
         line(ax,[r['epoch'] for r in rr],[r['fid'] for r in rr],c,'NFE '+str(j))
         ax.annotate(f"{rr[0]['fid']:.4f}",(rr[0]['epoch'],rr[0]['fid']),xytext=(5,-10 if j==1 and i==0 else 10),
                     textcoords='offset points',va='center',color=c,fontsize=8.6)
-    ax.set(xlim=(-.2,12.1) if i==0 else (-.05,1.2),xticks=[0,1,8,10] if i==0 else [0,1])
+    ax.set(xlim=(-.2,12.1) if i==0 else (-.22,6.95),xticks=[0,1,8,10] if i==0 else [0,1,5.68])
     ax.margins(y=.27)
-    legend(ax,'center left' if i else 'upper right',2)
+    legend(ax,'upper left' if i else 'upper right',2)
+# Standalone native panels use the same series as the combined chart.
+    figx, xx = plt.subplots(figsize=(8.6, 4.3))
+    figx.subplots_adjust(left=.095, right=.95, top=.78, bottom=.2)
+    size = 'XL/2' if i else 'B/2'
+    figx.text(.095, .907, f'ImageNet-256    /    iMF-β {size}', size=17, weight='bold')
+    figx.text(.095, .836, '50K FID   ·   seed 99   ·   batch 256   ·   LR 3e−6   ·   β = 0.1   ·   P(r=t) = 50%', color=grey, fontsize=10)
+    xx.spines[:].set_visible(False)
+    xx.set_axisbelow(True)
+    xx.grid(axis='y', color='#DCE4EE')
+    xx.set(ylabel='FID  ↓', xlabel='Post-training epochs')
+    if i:
+        xx.set(xlim=(-.32, 6.76), ylim=(1.455, 2.08), xticks=[0,1,2,3,4,5,at[-1][0]['epoch']],
+               xticklabels=['0','1','2','3','4','5','5.68'])
+    else:
+        xx.set(xlim=(-.75, 11.9), ylim=(3.30, 3.85), xticks=[0,1,2,4,6,8,10])
+    xx.tick_params(length=0, pad=6)
+    for k, c, mark in [(1, blue, 'o'), (2, gold, 's')]:
+        actual = [next(u for u in li if u['nfe']==k) for li in at]
+        x = [a['epoch'] for a in actual]
+        y = [a['fid'] for a in actual]
+        xx.plot(x, y, color=c, lw=2.4, marker=mark, ms=6)
+        for ep, v in zip(x, y):
+            dy = 14 if v > next(u['fid'] for li in at for u in li if u['epoch']==ep and u['nfe']!=k) else -14
+            dx = 0 if i else (-6 if ep==0 else 7 if ep==1 else 0)
+            xx.annotate(f'{v:.4f}', (ep,v), xytext=(dx,dy), textcoords='offset points',
+                        ha='center', va='center', color=c, weight='bold')
+        xx.text(x[-1]+(.23 if i else .4), y[-1], f'NFE {k}', color=c, va='center', weight='bold')
+    figx.savefig(here/('imf-xl-568.png' if i else 'imf-b-10.png'), dpi=180, facecolor='white')
+    plt.close(figx)
 ax=axes[3,0]
 pane(ax,'IMM XL/2   ·   ImageNet-256   ·   NFE 2','Added updates')
 im0,im1=[data('IN-IMM/'+f+'.json') for f in ['epoch-01','step-001500']]

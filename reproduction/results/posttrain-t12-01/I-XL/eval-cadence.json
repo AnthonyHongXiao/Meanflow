@@ -3,27 +3,77 @@
   "received_commit": "72c6db0a5e47ffe610ec3c4e783863c8ceab739b",
   "received_utc": "2027-01-01T03:03:36Z",
   "accepted_commit": null,
-  "status": "blocked",
-  "step": 1020883,
-  "as_of_utc": "2027-01-01T04:03:34Z",
+  "status": "active",
+  "step": 1031487,
+  "as_of_utc": "2027-01-02T04:51:13Z",
   "requested_next_step": 1020816,
-  "next_eval": 1050840,
-  "eta_next_eval_start_utc": "2027-01-04T01:16:07Z",
+  "next_eval": 1035828,
+  "eta_next_eval_start_utc": "2027-01-02T15:06:29Z",
   "live_ema_epochs": [
     1,
+    7,
     8,
+    9,
     10
   ],
   "live_evaluation_epochs": [
     1,
+    7,
+    8,
+    9,
     10
   ],
   "training_changed": false,
-  "reason": "The active hourly task explicitly restricts sampling to the existing milestones. The live trainer exports EMA at epochs 1, 8 and 10 and its controller schedules evaluation at 1 and 10, with a conditional E8 review. The new per-epoch request awaits user confirmation. No trainer or queue changes.",
+  "reason": "User confirmed evaluation every 5004 updates. Next exact epoch is 7. The separate score at step 1029237 corresponds to 5.6829 epochs. No missing values interpolated.",
   "missing_epochs": [
-    4
+    2,
+    3,
+    4,
+    5,
+    6
   ],
   "epoch_4": "No exact EMA or checkpoint at step 1020816. No replay, interpolation or substitution.",
-  "next_requested_candidate": 1025820,
-  "estimated_epoch_5_utc": "2027-01-01T15:27:55Z"
+  "next_requested_candidate": 1035828,
+  "extra_evaluation": "I-XL/step-1029237-bs256.json",
+  "resume": {
+    "saved": 1031327,
+    "first_verified_update": 1031328,
+    "verified": true
+  },
+  "ema_control": {
+    "phase": "scheduled",
+    "epoch": 7,
+    "step": 1035828,
+    "host": "181",
+    "gpus": [
+      0,
+      2
+    ],
+    "after": "After standard E7 FID-50K and before E8 training",
+    "nfe": [
+      1,
+      2
+    ],
+    "samples_per_nfe": 50000,
+    "seed": 99,
+    "grids": [
+      [
+        1,
+        0
+      ],
+      [
+        1,
+        0.5,
+        0
+      ]
+    ],
+    "variants": [
+      "frozen_online",
+      "update_only"
+    ],
+    "excluded_from_training_and_extension": true,
+    "preflight": "I-XL/paired-audit.json",
+    "progress": "XL-ema-control/progress.json",
+    "review_sha256": "b746c240f4321d2d8b627bcb2044a976181c6c9b0da7bb108fc00e22545e7572"
+  }
 }
