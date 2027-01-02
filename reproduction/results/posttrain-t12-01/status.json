@@ -3,10 +3,10 @@
   "accepted_commit": "e371d76eb725400de484c16f32ff1e26ce3adebf",
   "received_utc": "2026-12-29T06:12:13Z",
   "paper_version": "5a4f742",
-  "updated_utc": "2027-01-02T06:31:11Z",
+  "updated_utc": "2027-01-02T07:05:52Z",
   "status": "running",
   "host": "181",
-  "priority": "Keep the three native iMF lineages isolated. B/2 batch 256 to epoch 20, B/2 and XL/2 batch 1024 to epoch 10 then review. Snap blue and ZhuYu L/2 continue. Snap green and XL/2 batch 256 stopped. IMM and CTM to 6000.",
+  "priority": "Snap blue to 60 post-training epochs. Preserve the individual iMF batches. Finish B/2 batch 256 at E20 and batch 1024 at E10 before the respective handoffs. L/2 schedule unchanged.",
   "jobs": {
     "B2-NFE2-PRE01": {
       "status": "completed",
@@ -622,8 +622,8 @@
       "source": "iMF-B-2-full.zip",
       "source_sha256": "c7c3f966385f6f9b6b2ffff767459d25cbc4188129e8a606e2d0a145ffff1e68",
       "resume_step": 800640,
-      "step": 851959,
-      "added": 51319,
+      "step": 852820,
+      "added": 52180,
       "target": 900720,
       "last_saved": 850680,
       "effective_batch": 256,
@@ -632,27 +632,27 @@
       "lr": 3e-06,
       "p_equal": 0.5,
       "beta": 0.1,
-      "as_of_utc": "2027-01-02T06:31:11Z",
+      "as_of_utc": "2027-01-02T07:05:49Z",
       "metrics": {
-        "loss": 2.0000529289245605,
-        "loss_native": 1.9999949932098389,
-        "loss_u": 5.3744096755981445,
-        "loss_v": 0.92433762550354,
-        "loss_xt": 0.0005806607659906149,
-        "std": 0.9993602633476257,
-        "step": 851959,
-        "added": 51319,
+        "loss": 2.0000391006469727,
+        "loss_native": 1.9999947547912598,
+        "loss_u": 3.296438217163086,
+        "loss_v": 0.9059289693832397,
+        "loss_xt": 0.00044269347563385963,
+        "std": 1.0052605867385864,
+        "step": 852820,
+        "added": 52180,
         "target": 100080,
-        "seconds": 2.4389448165893555,
-        "time": 1798871455.9117887,
-        "grad": 0.5723842978477478,
-        "delta": 1.911073923110962e-06,
+        "seconds": 2.436718225479126,
+        "time": 1798873549.86588,
+        "grad": 2.824723243713379,
+        "delta": 1.9669532775878906e-06,
         "beta": 0.1,
         "p": 0.5,
         "lr": 3e-06,
         "batch": 256,
         "micro": 32,
-        "cfg_beta": 1,
+        "cfg_beta": 1.0,
         "gpus": [
           0
         ],
@@ -660,13 +660,13 @@
         "accumulation": 8,
         "ema_decay": 0.9999
       },
-      "recent_sec_per_update": 2.433,
-      "eta_if_current_rate_utc": "2027-01-03T15:28:26Z",
+      "recent_sec_per_update": 2.432,
+      "eta_if_current_rate_utc": "2027-01-03T15:27:13Z",
       "note": "Independent batch history. Evaluate NFE 1 and 2 at every new epoch, 50k each, seed 99, h=0.5.",
       "updates_planned": 100080,
       "epochs_added_target": 20,
-      "progress_percent": 51.278,
-      "eta_basis": "Recent wall time over 29 updates, excluding future evaluations and handoffs.",
+      "progress_percent": 52.138,
+      "eta_basis": "Recent wall time over 89 updates at the current device count, excluding future evaluations and handoffs.",
       "cfg_beta": 1,
       "ema_decay": 0.9999,
       "seed": 42,
@@ -711,7 +711,7 @@
       "world_size": 1,
       "per_device_batch": 256,
       "global_microbatches": 8,
-      "eta_next_eval_start_utc": "2027-01-02T09:02:13Z",
+      "eta_next_eval_start_utc": "2027-01-02T09:01:54Z",
       "steps_per_epoch": 5004,
       "extension_target_if_qualified": 900720,
       "eval_recovery_epoch1": {
@@ -749,7 +749,7 @@
         "verified": true
       },
       "evaluation_recovery_utc": "2026-12-31T22:15:38Z",
-      "training_hours_remaining_at_recent_rate": 32.95,
+      "training_hours_remaining_at_recent_rate": 32.36,
       "epoch_1": {
         "fid": [
           3.4253397557486096,
@@ -1075,16 +1075,16 @@
         2.2452167608552713
       ],
       "h": 0.593122,
-      "step": 108450,
-      "target": 200160,
+      "step": 108810,
+      "target": 300240,
       "last_saved": 108000,
       "next_eval": 120000,
-      "as_of_utc": "2027-01-02T06:31:11Z",
-      "sec_per_update": 5.782209073379636,
-      "loss": 0.9817367196083069,
-      "grad_norm": 0.7595122456550598,
-      "bellman_loss": 0.0005591626977548003,
-      "eta_basis": "Recent wall time over 290 updates, excluding future evaluations and handoffs.",
+      "as_of_utc": "2027-01-02T07:05:23Z",
+      "sec_per_update": 5.671562168933451,
+      "loss": 0.9812970757484436,
+      "grad_norm": 0.9479926228523254,
+      "bellman_loss": 0.0012022188166156411,
+      "eta_basis": "Recent wall time over 690 updates at the current device count, excluding future evaluations and handoffs.",
       "trajectory": [
         {
           "step": 6000,
@@ -1186,16 +1186,16 @@
         5
       ],
       "single_gpu_from_checkpoint": 47197,
-      "note": "108K scored, continuing on GPU 1 every 12k plus final.",
+      "note": "Blue only. The first 40 epochs and the existing 200160 audit stay intact. A waiting process continues from the full state to 60 post-training epochs.",
       "host": "181",
-      "added": 108450,
-      "updates_planned": 200160,
-      "epochs_added_target": 40,
+      "added": 108810,
+      "updates_planned": 300240,
+      "epochs_added_target": 60,
       "lr": 3e-06,
       "beta": 0.1,
-      "recent_sec_per_update": 6.117,
-      "progress_percent": 54.182,
-      "eta_if_current_rate_utc": "2027-01-08T18:21:01Z",
+      "recent_sec_per_update": 5.988,
+      "progress_percent": 36.241,
+      "eta_if_current_rate_utc": "2027-01-15T13:30:39Z",
       "p_equal": 0.5,
       "remaining_eval_targets": [
         120000,
@@ -1205,9 +1205,19 @@
         168000,
         180000,
         192000,
-        200160
+        200160,
+        204000,
+        216000,
+        228000,
+        240000,
+        252000,
+        264000,
+        276000,
+        288000,
+        300000,
+        300240
       ],
-      "eta_next_eval_start_utc": "2027-01-03T02:08:42Z",
+      "eta_next_eval_start_utc": "2027-01-03T01:42:11Z",
       "evaluation": "Snap-XL-p50/fid-0108000.json",
       "fixed_midpoint_control": {
         "nfe": 2,
@@ -1419,7 +1429,26 @@
         "formal_samples_per_nfe": 50000,
         "screen_samples_per_grid": 8192
       },
-      "training_hours_remaining_at_recent_rate": 155.83
+      "training_hours_remaining_at_recent_rate": 318.42,
+      "continuation": {
+        "gpu": 1,
+        "phase": "waiting_40",
+        "from_step": 200160,
+        "steps_per_epoch": 5004,
+        "until_step": 300240,
+        "targets": [
+          204000,
+          216000,
+          228000,
+          240000,
+          252000,
+          264000,
+          276000,
+          288000,
+          300000,
+          300240
+        ]
+      }
     },
     "B40": {
       "status": "paused",
@@ -1578,7 +1607,32 @@
         "2": 0.00016270634563397834
       },
       "recovery": "EMA equality check compared CPU and GPU tensors. Verified the 96-step state and EMA on CPU and restored the scheduled evaluation with a same-device check. No further training updates or repeated release scores.",
-      "paired_evaluation_utc": "2027-01-02T06:30:07Z"
+      "paired_evaluation_utc": "2027-01-02T06:30:07Z",
+      "continuation": {
+        "gpu": 0,
+        "phase": "queued",
+        "after": "B-SB-0 48K",
+        "parent_step": 96,
+        "full_state_sha256": "7e08e44fca1796b05984acb8d70131efe14e31bdafbdc2d6976c31a6a80a4d86",
+        "global_batch": 4096,
+        "target": 6000,
+        "updates_left": 5904,
+        "steps": [
+          1500,
+          3000,
+          4500,
+          6000
+        ],
+        "nfe": [
+          1,
+          2,
+          4,
+          6
+        ],
+        "samples": 50000,
+        "seed": 67,
+        "unit": "student updates"
+      }
     },
     "C-CTM": {
       "status": "complete",
@@ -1668,7 +1722,32 @@
         "1": -0.05656251264671708,
         "2": -0.005649807605773383
       },
-      "paired_evaluation_utc": "2027-01-02T06:30:07Z"
+      "paired_evaluation_utc": "2027-01-02T06:30:07Z",
+      "continuation": {
+        "gpu": 0,
+        "phase": "queued",
+        "after": "C-IMM step 6000 scores",
+        "parent_step": 752,
+        "full_state_sha256": "f7fce5d60d59c72bf4ebd9b29c3cb16ad9873f834d93edc18a88c9f97263793a",
+        "global_batch": 528,
+        "target": 6000,
+        "updates_left": 5248,
+        "steps": [
+          1500,
+          3000,
+          4500,
+          6000
+        ],
+        "nfe": [
+          1,
+          2,
+          4,
+          6
+        ],
+        "samples": 50000,
+        "seed": 67,
+        "unit": "alternating student and discriminator updates counted together"
+      }
     },
     "IN-IMM": {
       "status": "running",
@@ -2107,15 +2186,15 @@
       "effective_batch": 1024,
       "microbatch": 8,
       "accumulation": 128,
-      "as_of_utc": "2027-01-02T06:31:11Z",
-      "step": 1001952,
-      "added": 1152,
+      "as_of_utc": "2027-01-02T07:05:24Z",
+      "step": 1001984,
+      "added": 1184,
       "steps_per_epoch": 1251,
       "epochs_added_target": 10,
       "updates_planned": 12510,
       "target": 1013310,
       "resume_step": 1000800,
-      "progress_percent": 9.209,
+      "progress_percent": 9.464,
       "next_eval": 1002051,
       "last_saved": 1001891,
       "loss": "Native dual-head iMF + 0.1 XT",
@@ -2123,25 +2202,25 @@
       "p_equal": 0.5,
       "beta": 0.1,
       "metrics": {
-        "loss": 2.000046730041504,
-        "loss_native": 1.9999945163726807,
-        "loss_u": 7.683516025543213,
-        "loss_v": 0.879629373550415,
-        "loss_xt": 0.0005219434387981892,
-        "std": 0.9917285442352295,
-        "step": 1001952,
-        "added": 1152,
+        "loss": 2.000049591064453,
+        "loss_native": 1.9999943971633911,
+        "loss_u": 6.404067039489746,
+        "loss_v": 0.8849523067474365,
+        "loss_xt": 0.000551290693692863,
+        "std": 0.9979764223098755,
+        "step": 1001984,
+        "added": 1184,
         "target": 12510,
-        "seconds": 65.10198163986206,
-        "time": 1798871438.9278684,
-        "grad": 0.355852335691452,
-        "delta": 2.0116567611694336e-06,
+        "seconds": 65.47776746749878,
+        "time": 1798873524.4168084,
+        "grad": 0.31854915618896484,
+        "delta": 2.086162567138672e-06,
         "beta": 0.1,
         "p": 0.5,
         "lr": 3e-06,
         "batch": 1024,
         "micro": 8,
-        "cfg_beta": 2,
+        "cfg_beta": 2.0,
         "world_size": 1,
         "gpus": [
           2
@@ -2150,13 +2229,13 @@
         "ema_decay": 0.9999
       },
       "world_size": 1,
-      "eta_if_current_rate_utc": "2027-01-10T20:17:42Z",
-      "eta_next_eval_start_utc": "2027-01-02T08:18:47Z",
-      "recent_sec_per_update": 65.222,
+      "eta_if_current_rate_utc": "2027-01-10T20:06:19Z",
+      "eta_next_eval_start_utc": "2027-01-02T08:18:10Z",
+      "recent_sec_per_update": 65.165,
       "note": "Independent batch history. Evaluate NFE 1 and 2 at every new epoch, 50k each, seed 99, h=0.5.",
       "cadence": "every epoch",
-      "eta_basis": "Recent wall time over 29 updates, excluding future evaluations and handoffs.",
-      "training_hours_remaining_at_recent_rate": 205.78
+      "eta_basis": "Recent wall time over 39 updates at the current device count, excluding future evaluations and handoffs.",
+      "training_hours_remaining_at_recent_rate": 205.02
     },
     "I-B-1024": {
       "latest_scored": 808146,
@@ -2180,15 +2259,15 @@
       "effective_batch": 1024,
       "microbatch": 32,
       "accumulation": 32,
-      "as_of_utc": "2027-01-02T06:31:11Z",
-      "step": 808283,
-      "added": 7643,
+      "as_of_utc": "2027-01-02T07:05:49Z",
+      "step": 808504,
+      "added": 7864,
       "steps_per_epoch": 1251,
       "epochs_added_target": 10,
       "updates_planned": 12510,
       "target": 813150,
       "resume_step": 800640,
-      "progress_percent": 61.095,
+      "progress_percent": 62.862,
       "next_eval": 809397,
       "last_saved": 808280,
       "loss": "Native dual-head iMF + 0.1 XT",
@@ -2196,25 +2275,25 @@
       "p_equal": 0.5,
       "beta": 0.1,
       "metrics": {
-        "loss": 2.000059127807617,
-        "loss_native": 1.9999949932098389,
-        "loss_u": 8.272302627563477,
-        "loss_v": 0.9191347360610962,
-        "loss_xt": 0.0006415921961888671,
-        "std": 1.0009548664093018,
-        "step": 808283,
-        "added": 7643,
+        "loss": 2.000072956085205,
+        "loss_native": 1.9999948740005493,
+        "loss_u": 4.226382255554199,
+        "loss_v": 0.911974310874939,
+        "loss_xt": 0.0007802802138030529,
+        "std": 0.995356559753418,
+        "step": 808504,
+        "added": 7864,
         "target": 12510,
-        "seconds": 9.257045030593872,
-        "time": 1798871456.567873,
-        "grad": 0.2607514560222626,
-        "delta": 2.205371856689453e-06,
+        "seconds": 9.585282325744629,
+        "time": 1798873549.2100108,
+        "grad": 0.3380718529224396,
+        "delta": 1.8775463104248047e-06,
         "beta": 0.1,
         "p": 0.5,
         "lr": 3e-06,
         "batch": 1024,
         "micro": 32,
-        "cfg_beta": 1,
+        "cfg_beta": 1.0,
         "world_size": 1,
         "gpus": [
           3
@@ -2223,13 +2302,13 @@
         "ema_decay": 0.9999
       },
       "world_size": 1,
-      "eta_if_current_rate_utc": "2027-01-02T19:03:27Z",
-      "eta_next_eval_start_utc": "2027-01-02T09:23:22Z",
-      "recent_sec_per_update": 9.274,
+      "eta_if_current_rate_utc": "2027-01-02T19:27:26Z",
+      "eta_next_eval_start_utc": "2027-01-02T09:28:21Z",
+      "recent_sec_per_update": 9.578,
       "note": "Independent batch history. Evaluate NFE 1 and 2 at every new epoch, 50k each, seed 99, h=0.5.",
       "cadence": "every epoch",
-      "eta_basis": "Recent wall time over 2 updates, excluding future evaluations and handoffs.",
-      "training_hours_remaining_at_recent_rate": 12.54,
+      "eta_basis": "Recent wall time over 59 updates at the current device count, excluding future evaluations and handoffs.",
+      "training_hours_remaining_at_recent_rate": 12.36,
       "delta_vs_release": [
         0.05169469552879491,
         -0.09939428265022343
@@ -2243,7 +2322,7 @@
       }
     }
   },
-  "next": "Score each new native iMF integer epoch and each scheduled Snap and L/2 checkpoint. GPU 3 next fills only the missing 48k shared-boundary control after the B/2 batch-1024 epoch-10 scores. Preserve the observed 72k point.",
+  "next": "GPU 0 after B256 E20 scores: yellow 48K replay, then CIFAR IMM, then CIFAR CTM. GPU 3 joins GPU 2 for XL/2 batch 1024 after B/2 batch 1024 E10 scores. Score both NFEs at each new iMF epoch. Continue Snap blue and L/2 every 12K.",
   "setup": "six-arms.md",
   "native_imf_eval_preflight": {
     "stage": "CPU preflight passed for both official EMA checkpoints and sampling grids. A synthetic latent passed through ft-MSE, official resize and 2048-dimensional JAX Inception. The local B/2 two-step protocol also passed preflight for both EMA checkpoints.",
@@ -2330,25 +2409,26 @@
   "gpu_queues": {
     "3": [
       "I-B-1024 E10",
-      "B-SB-0 replay 24k to 48k only",
-      "I-B-1024 E20 if qualified"
+      "I-XL-1024 paired on 2+3",
+      "I-B-1024 E20 only if qualified after XL releases GPU 3"
     ],
     "0+2": [],
     "phase": "see_per_queue",
-    "as_of_utc": "2027-01-02T06:31:11Z",
-    "gate": "No L/2 beta-zero control. GPU 3 waits for both B/2 E10 scores before the 48k replay.",
+    "as_of_utc": "2027-01-02T07:05:52Z",
+    "gate": "Verify both FIDs per epoch and the full training state before each handoff. Keep L-SB-0 on hold.",
     "gpu3": {
-      "phase": "waiting_for_10",
-      "job": "B-SB-0 replay",
-      "steps": [
-        48000
+      "phase": "waiting_B1024_E10",
+      "job": "I-XL-1024",
+      "gpus": [
+        2,
+        3
       ],
-      "published_endpoints_retained": true,
-      "nfe": [
-        1,
-        2
-      ],
-      "resume_step": 24000
+      "join_at": "full update boundary",
+      "global_batch": 1024,
+      "per_device_batch": 512,
+      "per_device_microbatch": 8,
+      "accumulation": 64,
+      "verification": "Two CPU devices tested with synthetic gradients. Physical handoff pending."
     },
     "dual": {
       "phase": "held",
@@ -2356,8 +2436,52 @@
       "reason": "cancelled by user"
     },
     "112_6+7": [],
-    "independent_XL": "XL/2 batch 256 stopped. Batch 1024 resumes on GPU 2.",
-    "3+4": []
+    "independent_XL": "XL/2 batch 256 stopped. XL/2 batch 1024 continues on GPU 2 and will use GPUs 2 and 3 with the same global batch.",
+    "3+4": [],
+    "0": [
+      "B256 E20",
+      "B-SB-0 48k only",
+      "C-IMM to 6000",
+      "C-CTM to 6000"
+    ],
+    "1": [
+      "Snap-XL-p50 200160 audit",
+      "Snap-XL-p50 300240 final"
+    ],
+    "2": [
+      "I-XL-1024 on GPU 2 pending join"
+    ],
+    "2+3": [
+      "I-XL-1024 E10, E20 if qualified"
+    ],
+    "gpu0": {
+      "phase": "waiting_B256_E20",
+      "order": [
+        "yellow48",
+        "IMM",
+        "CTM"
+      ],
+      "steps": [
+        1500,
+        3000,
+        4500,
+        6000
+      ],
+      "nfe": [
+        1,
+        2,
+        4,
+        6
+      ],
+      "steps_apply_to": "CIFAR only",
+      "yellow": {
+        "nfe": [
+          1,
+          2
+        ],
+        "step": 48000
+      }
+    }
   },
   "storage_snapshot": {
     "112": {

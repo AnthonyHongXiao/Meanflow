@@ -121,8 +121,8 @@
       ],
       "training_gpu_difference": "Single GPU control. Two GPUs from 54K for beta=0.1.",
       "replay_48k": {
-        "status": "waiting_for_B1024_epoch10_scores",
-        "gpu": 3,
+        "status": "waiting_for_B256_epoch20_scores",
+        "gpu": 0,
         "start_step": 24000,
         "end_step": 48000,
         "targets": [
